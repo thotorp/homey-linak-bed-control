@@ -65,15 +65,15 @@
         "username": "torpthomas"
       },
       "githubSponsors": {
-        "username": "torp93"
+        "username": "thotorp"
       }
     }
   },
-  "homepage": "https://github.com/torp93/homey-linak-bed-control",
-  "support": "https://github.com/torp93/homey-linak-bed-control/issues",
-  "source": "https://github.com/torp93/homey-linak-bed-control",
+  "homepage": "https://github.com/thotorp/homey-linak-bed-control",
+  "support": "https://github.com/thotorp/homey-linak-bed-control/issues",
+  "source": "https://github.com/thotorp/homey-linak-bed-control",
   "bugs": {
-    "url": "https://github.com/torp93/homey-linak-bed-control/issues"
+    "url": "https://github.com/thotorp/homey-linak-bed-control/issues"
   },
   "images": {
     "small": "/assets/images/small.png",
