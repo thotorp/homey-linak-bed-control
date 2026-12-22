@@ -21,7 +21,7 @@ esphome:
   name: linak-bed-proxy
   friendly_name: LINAK Bed Proxy
   project:
-    name: thotorp.linak_bed_proxy
+    name: torp93.linak_bed_proxy
     version: "1.0"
 
 logger:
