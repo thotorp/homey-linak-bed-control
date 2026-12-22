@@ -28,7 +28,7 @@ for (const file of files) {
     // by IP, not "added" from this page.
     //
     // name is a human title for the esp-web-tools dialog. The one copied from
-    // the ESPHome config is the namespaced project id (torp93.linak_bed_proxy),
+    // the ESPHome config is the namespaced project id (thotorp.linak_bed_proxy),
     // which reads badly as a heading.
     combined = {
       name: 'LINAK Bed Proxy',

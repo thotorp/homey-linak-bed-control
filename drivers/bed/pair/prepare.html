@@ -38,40 +38,146 @@
 (function () {
     const STRINGS = {
       en: {
-        title: 'Put the bed into pairing mode',
-        lead: 'The bed only lets a new controller in right after it has been without power '
-            + 'for a while. This is done once per bed.',
-        s1: 'Unplug the bed.',
-        s2: 'Wait two full minutes. Shorter breaks do nothing at all — the bed has to let go completely.',
-        s3: 'Plug it back in. The light under the bed blinks.',
-        s4: 'Press “Search for the bed” within three minutes.',
-        note: 'With two beds, do one at a time. A bed that has been added connects freely '
-            + 'from then on, without repeating this.',
-        search: 'Search for the bed',
+        title: "Put the bed into pairing mode",
+        lead: "The bed only lets a new controller in right after it has been without power for a while. This is done once per bed.",
+        s1: "Unplug the bed.",
+        s2: "Wait two full minutes. Shorter breaks do nothing at all, the bed has to let go completely.",
+        s3: "Plug it back in. The light under the bed blinks.",
+        s4: "Press “Search for the bed” within three minutes.",
+        note: "With two beds, do one at a time. A bed that has been added connects freely from then on, without repeating this.",
+        search: "Search for the bed",
       },
       no: {
-        title: 'Sett sengen i paringsmodus',
-        lead: 'Sengen slipper bare inn en ny styreenhet rett etter at den har vært uten '
-            + 'strøm en stund. Dette gjøres én gang per seng.',
-        s1: 'Trekk ut støpselet til sengen.',
-        s2: 'Vent to hele minutter. Kortere pauser gjør ingenting i det hele tatt — sengen må rekke å gi helt slipp.',
-        s3: 'Sett støpselet inn igjen. Lyset under sengen blinker.',
-        s4: 'Trykk «Søk etter sengen» innen tre minutter.',
-        note: 'Har du to senger, gjør du dette for én om gangen. En seng som er lagt til '
-            + 'kobler seg fritt til siden, uten at dette må gjentas.',
-        search: 'Søk etter sengen',
+        title: "Sett sengen i paringsmodus",
+        lead: "Sengen slipper bare inn en ny styreenhet rett etter at den har vært uten strøm en stund. Dette gjøres én gang per seng.",
+        s1: "Trekk ut støpselet til sengen.",
+        s2: "Vent to hele minutter. Kortere pauser gjør ingenting i det hele tatt, sengen må rekke å gi helt slipp.",
+        s3: "Sett støpselet inn igjen. Lyset under sengen blinker.",
+        s4: "Trykk «Søk etter sengen» innen tre minutter.",
+        note: "Har du to senger, gjør du dette for én om gangen. En seng som er lagt til kobler seg fritt til siden, uten at dette må gjentas.",
+        search: "Søk etter sengen",
+      },
+      ar: {
+        title: "اضبط السرير على وضع الاقتران",
+        lead: "لا يسمح السرير بوحدة تحكم جديدة إلا بعد انقطاع الكهرباء عنه مدةً ما مباشرة. ويُفعل ذلك مرة واحدة لكل سرير.",
+        s1: "افصل قابس السرير.",
+        s2: "انتظر دقيقتين كاملتين. الفترات الأقصر لا تفيد إطلاقًا، إذ يجب أن يفقد السرير الطاقة تمامًا.",
+        s3: "أعد توصيل القابس. يومض الضوء أسفل السرير.",
+        s4: "اضغط «ابحث عن السرير» خلال ثلاث دقائق.",
+        note: "مع سريرين، نفّذ ذلك لسرير واحد في كل مرة. السرير الذي أُضيف يتصل بعد ذلك بحرية دون تكرار هذه الخطوات.",
+        search: "ابحث عن السرير",
+      },
+      da: {
+        title: "Sæt sengen i parringstilstand",
+        lead: "Sengen lukker kun en ny styreenhed ind lige efter, at den har været uden strøm et stykke tid. Det gøres én gang pr. seng.",
+        s1: "Træk stikket ud af sengen.",
+        s2: "Vent to hele minutter. Kortere pauser gør ingenting, sengen skal slippe helt.",
+        s3: "Sæt det i igen. Lyset under sengen blinker.",
+        s4: "Tryk på«Søg efter sengen» inden for tre minutter.",
+        note: "Med to senge tager du én ad gangen. En seng, der er tilføjet, forbinder frit derefter uden at gentage dette.",
+        search: "Søg efter sengen",
+      },
+      de: {
+        title: "Das Bett in den Kopplungsmodus bringen",
+        lead: "Das Bett lässt eine neue Steuerung nur direkt danach zu, wenn es eine Weile ohne Strom war. Das machst du einmal pro Bett.",
+        s1: "Zieh den Stecker des Betts.",
+        s2: "Warte zwei volle Minuten. Kürzere Pausen bringen gar nichts, das Bett muss vollständig loslassen.",
+        s3: "Steck ihn wieder ein. Das Licht unter dem Bett blinkt.",
+        s4: "Drücke innerhalb von drei Minuten auf „Nach dem Bett suchen“.",
+        note: "Bei zwei Betten eins nach dem anderen. Ein hinzugefügtes Bett verbindet sich danach frei, ohne dass du das wiederholen musst.",
+        search: "Nach dem Bett suchen",
+      },
+      es: {
+        title: "Pon la cama en modo de emparejamiento",
+        lead: "La cama solo admite un mando nuevo justo después de haber estado sin corriente un rato. Esto se hace una vez por cama.",
+        s1: "Desenchufa la cama.",
+        s2: "Espera dos minutos completos. Las pausas más cortas no sirven de nada, la cama tiene que soltarse del todo.",
+        s3: "Vuelve a enchufarla. La luz bajo la cama parpadea.",
+        s4: "Pulsa «Buscar la cama» antes de tres minutos.",
+        note: "Con dos camas, hazlo de una en una. Una cama ya añadida se conecta libremente a partir de entonces, sin repetir esto.",
+        search: "Buscar la cama",
+      },
+      fr: {
+        title: "Mettre le lit en mode appairage",
+        lead: "Le lit n'accepte une nouvelle commande que juste après avoir été privé de courant un moment. Cela se fait une fois par lit.",
+        s1: "Débranchez le lit.",
+        s2: "Attendez deux minutes pleines. Des pauses plus courtes ne font rien du tout, le lit doit lâcher complètement.",
+        s3: "Rebranchez-le. La lumière sous le lit clignote.",
+        s4: "Appuyez sur « Rechercher le lit » dans les trois minutes.",
+        note: "Avec deux lits, faites-en un à la fois. Un lit ajouté se connecte ensuite librement, sans refaire cette manipulation.",
+        search: "Rechercher le lit",
+      },
+      it: {
+        title: "Metti il letto in modalità abbinamento",
+        lead: "Il letto accetta un nuovo telecomando solo subito dopo essere rimasto senza corrente per un po'. Si fa una volta per letto.",
+        s1: "Stacca la spina del letto.",
+        s2: "Aspetta due minuti interi. Pause più brevi non servono a nulla, il letto deve lasciar andare del tutto.",
+        s3: "Riattacca la spina. La luce sotto il letto lampeggia.",
+        s4: "Premi «Cerca il letto» entro tre minuti.",
+        note: "Con due letti, procedi uno alla volta. Un letto già aggiunto da quel momento si collega liberamente, senza ripetere questa procedura.",
+        search: "Cerca il letto",
+      },
+      ko: {
+        title: "침대를 페어링 모드로 두기",
+        lead: "침대는 한동안 전원이 끊겼다가 돌아온 직후에만 새 제어기를 받아들입니다. 침대마다 한 번만 하면 됩니다.",
+        s1: "침대의 전원 플러그를 뽑으세요.",
+        s2: "꼬박 2분을 기다리세요. 더 짧게 끊으면 아무 소용이 없습니다. 침대가 완전히 풀려야 합니다.",
+        s3: "다시 꽂으세요. 침대 밑 조명이 깜빡입니다.",
+        s4: "3분 안에 “침대 찾기”를 누르세요.",
+        note: "침대가 둘이면 한 번에 하나씩 하세요. 한 번 추가된 침대는 그 뒤로 이 과정 없이 자유롭게 연결됩니다.",
+        search: "침대 찾기",
+      },
+      nl: {
+        title: "Zet het bed in koppelmodus",
+        lead: "Het bed laat een nieuwe bediening alleen toe vlak nadat het een tijd zonder stroom heeft gestaan. Dit doe je één keer per bed.",
+        s1: "Haal de stekker van het bed eruit.",
+        s2: "Wacht twee volle minuten. Kortere pauzes doen helemaal niets, het bed moet volledig loslaten.",
+        s3: "Steek de stekker er weer in. Het licht onder het bed knippert.",
+        s4: "Druk binnen drie minuten op “Zoek het bed”.",
+        note: "Met twee bedden doe je er één tegelijk. Een bed dat is toegevoegd verbindt daarna vrij, zonder dit te herhalen.",
+        search: "Zoek het bed",
+      },
+      pl: {
+        title: "Ustaw łóżko w tryb parowania",
+        lead: "Łóżko wpuszcza nowe sterowanie tylko tuż po tym, jak przez chwilę było bez zasilania. Robi się to raz na łóżko.",
+        s1: "Wyciągnij wtyczkę łóżka.",
+        s2: "Odczekaj dwie pełne minuty. Krótsze przerwy nic nie dają, łóżko musi całkiem odpuścić.",
+        s3: "Włóż wtyczkę z powrotem. Światło pod łóżkiem miga.",
+        s4: "Naciśnij „Szukaj łóżka” w ciągu trzech minut.",
+        note: "Przy dwóch łóżkach rób po jednym. Dodane łóżko od tej pory łączy się swobodnie, bez powtarzania tego.",
+        search: "Szukaj łóżka",
+      },
+      ru: {
+        title: "Переведите кровать в режим сопряжения",
+        lead: "Кровать пускает новый пульт только сразу после того, как некоторое время была без питания. Это делается один раз для каждой кровати.",
+        s1: "Отключите кровать от розетки.",
+        s2: "Подождите полные две минуты. Более короткие паузы не дают ничего, кровать должна полностью отпустить.",
+        s3: "Включите обратно. Подсветка под кроватью мигает.",
+        s4: "Нажмите «Найти кровать» в течение трёх минут.",
+        note: "С двумя кроватями делайте по одной. Добавленная кровать дальше подключается свободно, без повторения этой процедуры.",
+        search: "Найти кровать",
+      },
+      sv: {
+        title: "Sätt sängen i parkopplingsläge",
+        lead: "Sängen släpper bara in en ny styrenhet precis efter att den varit utan ström en stund. Det här gör du en gång per säng.",
+        s1: "Dra ur sängens kontakt.",
+        s2: "Vänta två hela minuter. Kortare pauser gör ingenting alls, sängen måste släppa helt.",
+        s3: "Sätt i den igen. Lampan under sängen blinkar.",
+        s4: "Tryck på ”Sök efter sängen” inom tre minuter.",
+        note: "Med två sängar tar du en i taget. En säng som lagts till ansluter fritt därefter, utan att du upprepar det här.",
+        search: "Sök efter sängen",
       },
     };
 
     function pickLanguage() {
       try {
         if (typeof Homey !== 'undefined' && typeof Homey.getLanguage === 'function') {
-          if (Homey.getLanguage() === 'no') return STRINGS.no;
+          const picked = STRINGS[Homey.getLanguage()];
+          if (picked) return picked;
         }
       } catch (error) { /* faller gjennom til nettleserspråket */ }
-      const tag = String((navigator && navigator.language) || '').toLowerCase();
-      return (tag.indexOf('nb') === 0 || tag.indexOf('nn') === 0 || tag.indexOf('no') === 0)
-        ? STRINGS.no : STRINGS.en;
+      const tag = String((navigator && navigator.language) || '').toLowerCase().slice(0, 2);
+      return STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag] || STRINGS.en;
     }
 
     const T = pickLanguage();
