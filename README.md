@@ -11,14 +11,18 @@ which corrects several details that are wrong in the public documentation.
 LINAK's published TD4 procedure matched what the TD5 actually does, so TD4 is
 expected to work as well; reports from other beds are welcome.
 
+## Install
+
+In the Homey App Store: <https://homey.app/a/com.thomastorp.linak-bed/>
+
 ## Screenshots
 
 Click to enlarge.
 
 <p>
-  <a href="docs/screenshots/bed-controls.jpg"><img src="docs/screenshots/bed-controls.jpg" alt="Bed controls" width="200"></a>
-  <a href="docs/screenshots/bed-controls-scrolled.jpg"><img src="docs/screenshots/bed-controls-scrolled.jpg" alt="Combined positions" width="200"></a>
-  <a href="docs/screenshots/both-beds.jpg"><img src="docs/screenshots/both-beds.jpg" alt="Both beds" width="200"></a>
+  <a href="docs/screenshots/bed-controls.png"><img src="docs/screenshots/bed-controls.png" alt="Bed controls" width="250"></a>
+  <a href="docs/screenshots/bed-status.png"><img src="docs/screenshots/bed-status.png" alt="Connection and signal strength" width="250"></a>
+  <a href="docs/screenshots/both-beds.png"><img src="docs/screenshots/both-beds.png" alt="Both beds" width="250"></a>
 </p>
 
 ## Features
@@ -28,7 +32,10 @@ Click to enlarge.
 - Under-bed light
 - Stop — interrupts an ongoing movement immediately
 - A **Both beds** device that drives every paired bed in parallel
-- Flow cards for movement, stop and light, plus a light condition
+- An **Under-bed light** device, for using the light like any other lamp
+- Flow cards to move a section, stop, set the light, lay the bed flat or go to a
+  timed position, with triggers for movement, failed commands and a weak
+  Bluetooth signal
 - Signal strength and connection state per bed
 
 Buttons run until you press **Stop**, like the physical remote. A new press
