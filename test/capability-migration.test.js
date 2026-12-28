@@ -5,8 +5,8 @@ const assert = require('node:assert/strict');
 
 const { migrateCapabilities } = require('../lib/capability-migration');
 
-// Full riv-og-bygg sletter Insights-historikk og er ikke-atomisk — derfor er
-// kontrakten at den bare skjer når rekkefølgen faktisk krever det.
+// A full teardown and rebuild deletes Insights history and is non-atomic, so the
+// contract is that it only happens when the order actually requires it.
 
 function fakeDevice(initial) {
   const caps = [...initial];
@@ -27,14 +27,14 @@ function fakeDevice(initial) {
   return device;
 }
 
-test('ingen endring gir ingen kall og returnerer false', async () => {
+test('no change gives no calls and returns false', async () => {
   const device = fakeDevice(['a', 'b', 'c']);
   const changed = await migrateCapabilities(device, ['a', 'b', 'c']);
   assert.equal(changed, false);
   assert.equal(device.added.length + device.removed.length, 0);
 });
 
-test('ny kapabilitet SIST i lista legges til inkrementelt — ingen riving', async () => {
+test('a new capability LAST in the list is added incrementally, no teardown', async () => {
   const device = fakeDevice(['a', 'b']);
   const changed = await migrateCapabilities(device, ['a', 'b', 'c']);
   assert.equal(changed, true);
@@ -43,30 +43,30 @@ test('ny kapabilitet SIST i lista legges til inkrementelt — ingen riving', asy
   assert.deepEqual(device.getCapabilities(), ['a', 'b', 'c']);
 });
 
-test('fjerning midt i lista skjer inkrementelt — rekkefølgen består', async () => {
-  const device = fakeDevice(['a', 'gammel', 'b']);
+test('removal in the middle of the list is incremental, the order is preserved', async () => {
+  const device = fakeDevice(['a', 'old', 'b']);
   await migrateCapabilities(device, ['a', 'b']);
-  assert.deepEqual(device.removed, ['gammel']);
+  assert.deepEqual(device.removed, ['old']);
   assert.deepEqual(device.added, []);
   assert.deepEqual(device.getCapabilities(), ['a', 'b']);
 });
 
-test('ny kapabilitet MIDT i lista utløser ombygging, og sluttresultatet er riktig', async () => {
+test('a new capability in the MIDDLE of the list triggers a rebuild, with the correct end result', async () => {
   const device = fakeDevice(['a', 'c']);
   await migrateCapabilities(device, ['a', 'b', 'c']);
-  // addCapability legger sist -> [a, c, b] -> rekkefølge feil -> full ombygging.
+  // addCapability appends -> [a, c, b] -> wrong order -> full rebuild.
   assert.deepEqual(device.getCapabilities(), ['a', 'b', 'c']);
-  assert.ok(device.removed.length >= 2, 'ombyggingen fjernet eksisterende');
+  assert.ok(device.removed.length >= 2, 'the rebuild removed existing capabilities');
 });
 
-test('ren ombytting av rekkefølge bygger om', async () => {
+test('a pure swap of the order rebuilds', async () => {
   const device = fakeDevice(['b', 'a']);
   const changed = await migrateCapabilities(device, ['a', 'b']);
   assert.equal(changed, true);
   assert.deepEqual(device.getCapabilities(), ['a', 'b']);
 });
 
-test('en enkelt feilende kapabilitet velter ikke resten', async () => {
+test('a single failing capability does not take down the rest', async () => {
   const device = fakeDevice(['a']);
   const originalAdd = device.addCapability;
   device.addCapability = async (c) => {
@@ -74,6 +74,6 @@ test('en enkelt feilende kapabilitet velter ikke resten', async () => {
     return originalAdd(c);
   };
   await migrateCapabilities(device, ['a', 'b', 'c']);
-  // 'b' feilet, men 'c' skal likevel ha blitt forsøkt og lagt til.
+  // 'b' failed, but 'c' should still have been attempted and added.
   assert.ok(device.getCapabilities().includes('c'));
 });

@@ -1,18 +1,18 @@
 <!--
-  Steg 1: forutsetningene, samlet før brukeren blir bedt om noe som helst.
+  Step 1: the prerequisites, gathered before the user is asked for anything.
 
-  Å søke før proxy-adressen er satt ender alltid i «fant ingen seng», og
-  ingenting på den skjermen forklarer hvorfor. Butikkteksten får ikke inneholde
-  oppsettsanvisninger eller lenker (Homeys retningslinjer), så dette er første
-  og eneste stedet en ny bruker får vite at det kreves maskinvare i det hele
-  tatt.
+  Searching before the proxy address is set always ends in "no bed found", and
+  nothing on that screen explains why. The store text may not contain setup
+  instructions or links (Homey's guidelines), so this is the first and only
+  place a new user learns that hardware is needed at all.
 
-  Ingen <h2> her: Homey tegner tittelen selv i toppteksten, og en overskrift i
-  innholdet i tillegg gir tittelen to ganger på skjermen.
+  No <h2> here: Homey draws the title itself in the header, and a heading in the
+  content as well puts the title on screen twice.
 
-  Engelsk er appens grunnspråk — norsk vises kun når Homey står på norsk.
+  English is the app's base language: Norwegian only shows when Homey is set to
+  Norwegian.
 
-  Homey injiserer homey.js selv — ikke legg den inn her.
+  Homey injects homey.js itself, do not add it here.
 -->
 <style>
   .lb-intro { padding: 0 24px; line-height: 1.5; }
@@ -168,22 +168,22 @@
       },
     };
 
-    // getLanguage finnes ikke garantert i paringsvisninger, så nettleserspråket
-    // er reserven. Engelsk er grunnspråket når ingen av delene sier «no».
+    // getLanguage is not guaranteed to exist in pairing views, so the browser
+    // language is the fallback. English is the base when neither says "no".
     function pickLanguage() {
       try {
         if (typeof Homey !== 'undefined' && typeof Homey.getLanguage === 'function') {
           const picked = STRINGS[Homey.getLanguage()];
           if (picked) return picked;
         }
-      } catch (error) { /* faller gjennom til nettleserspråket */ }
+      } catch (error) { /* falls through to the browser language */ }
       const tag = String((navigator && navigator.language) || '').toLowerCase().slice(0, 2);
       return STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag] || STRINGS.en;
     }
 
-    // Homey.getLanguage finnes ikke i en paringsvisning, så gjetningen over kan
-    // bomme. Driveren vet hvilket språk Homeyen står på, og svarer på under et
-    // øyeblikk. Kommer det ikke svar, blir gjetningen stående.
+    // Homey.getLanguage does not exist in a pairing view, so the guess above can
+    // miss. The driver knows which language Homey is set to, and answers in a
+    // moment. If no answer comes, the guess stays.
     function withLanguage(done) {
       let answered = false;
       const finish = () => { if (answered) return; answered = true; done(); };
@@ -209,8 +209,8 @@
       try {
         Homey.setTitle(T.title);
       } catch (error) {
-        // Tittelen er pynt; teksten over står på egne ben. Neste-knappen kommer
-        // fra navigation.next i app.json uansett.
+        // The title is cosmetic; the text above stands on its own. The Next
+        // button comes from navigation.next in app.json anyway.
       }
     }
 

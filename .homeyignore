@@ -1,27 +1,27 @@
-# Hva som IKKE skal være med i pakken som installeres på Homey.
+# What must NOT be part of the package installed on Homey.
 #
-# Homey Pro kjører med lite ledig RAM, og alt herfra ble tidligere pakket med:
-# skjermbildene alene er ~290 kB som ingen på enheten noen gang åpner.
+# The Homey Pro runs with little free RAM, and everything here used to be packed
+# along: the screenshots alone are ~290 kB that nobody on the device ever opens.
 #
-# Ikke ta med grafikk under assets/ eller drivers/*/assets/ her — Homey og App
-# Store trenger de filene.
+# Do not add graphics under assets/ or drivers/*/assets/ here: Homey and the App
+# Store need those files.
 
-# Tester kjøres på utviklermaskinen, aldri på Homey.
+# Tests run on the development machine, never on Homey.
 test/
 
-# Måleverktøy som kjøres fra PC-en mot ESP32-en, aldri fra Homey.
+# Measurement tools run from the PC against the ESP32, never from Homey.
 tools/
 
-# Dokumentasjon og skjermbilder hører hjemme på GitHub. LICENSE og
-# THIRD_PARTY_NOTICES.md blir med — de hører til det som distribueres.
+# Documentation and screenshots belong on GitHub. LICENSE and
+# THIRD_PARTY_NOTICES.md are included: they belong to what is distributed.
 docs/
 README.md
 
-# ESPHome-konfigurasjonen beholdes bevisst: den er en del av oppsettet appen
-# beskriver, og paringsvisningen viser til den ved navn.
+# The ESPHome configuration is deliberately kept: it is part of the setup the app
+# describes, and the pairing view refers to it by name.
 
-# Nettleserinstallasjonen bygges og publiseres av GitHub Actions til Pages.
-# Ingenting av det kan nås fra en Homey, så det har ingenting i pakken å gjøre.
+# The browser installer is built and published to Pages by GitHub Actions. None of
+# it can be reached from a Homey, so it has no business in the package.
 esphome/webinstall/
 webinstall/
 .github/

@@ -8,57 +8,57 @@ const {
   FirmwareUpdater, PROJECT, chipOf, release, compare, refusal, imageOf, checkImage, notesFromJson,
 } = require('../lib/firmware-update');
 
-// Oppdatereren sender et bilde til et kort som ikke kan angre. Derfor handler
-// de fleste testene her om hva den NEKTER å gjøre, ikke om den glade stien.
+// The updater sends an image to a board that cannot undo it. So most of the
+// tests here are about what it REFUSES to do, not about the happy path.
 
-// ---- Versjoner ----------------------------------------------------------
+// ---- Versions -----------------------------------------------------------
 
-test('bare utgitte versjoner teller som versjoner', () => {
+test('only released versions count as versions', () => {
   assert.deepEqual(release('1.2'), [1, 2]);
   assert.deepEqual(release('v1.2.3'), [1, 2, 3]);
-  // Et testbygg ligger foran på måter tallet ikke forteller.
+  // A test build is ahead in ways the number does not tell.
   assert.equal(release('1.2.0-test4'), null);
   assert.equal(release(''), null);
   assert.equal(release(undefined), null);
 });
 
-test('sammenligning fyller ut manglende ledd med null', () => {
+test('comparison fills in missing parts with zero', () => {
   assert.equal(compare([1, 2], [1, 2, 0]), 0);
   assert.equal(compare([1, 3], [1, 2, 9]), 1);
   assert.equal(compare([1, 2], [1, 10]), -1);
 });
 
-// ---- Brikker ------------------------------------------------------------
+// ---- Chips --------------------------------------------------------------
 
-test('brikkefamilien kjennes igjen på ESPHome-kortnavnet', () => {
+test('the chip family is recognised from the ESPHome short name', () => {
   assert.equal(chipOf('esp32-c3-devkitm-1'), 'ESP32-C3');
   assert.equal(chipOf('esp32s3box'), 'ESP32-S3');
   assert.equal(chipOf('esp32dev'), 'ESP32');
   assert.equal(chipOf('nodemcu'), null);
 });
 
-// ---- Hva som nektes -----------------------------------------------------
+// ---- What is refused ----------------------------------------------------
 
-test('et kort uten prosjektnavn er noens eget bygg', () => {
-  // Dette er Thomas sitt eget kort: egen yaml uten project:-blokk, med
-  // web_server og fast IP som det publiserte bildet ikke har.
+test("a board without a project name is someone's own build", () => {
+  // This is the owner's own board: own yaml without a project: block, with
+  // web_server and a static IP that the published image does not have.
   assert.equal(refusal({ projectName: '', projectVersion: '', model: 'esp32-c3-devkitm-1' }), 'own_build');
-  assert.equal(refusal({ projectName: 'noen.andre', projectVersion: '1.0', model: 'esp32-c3-devkitm-1' }), 'own_build');
+  assert.equal(refusal({ projectName: 'someone.else', projectVersion: '1.0', model: 'esp32-c3-devkitm-1' }), 'own_build');
 });
 
-test('et testbygg oppdateres ikke, selv med riktig prosjektnavn', () => {
+test('a test build is not updated, even with the right project name', () => {
   assert.equal(refusal({ projectName: PROJECT, projectVersion: '1.0.0-test4', model: 'esp32-c3-devkitm-1' }), 'test_build');
 });
 
-test('en ukjent brikke nektes', () => {
+test('an unknown chip is refused', () => {
   assert.equal(refusal({ projectName: PROJECT, projectVersion: '1.0', model: 'nodemcu' }), 'chip');
 });
 
-test('riktig prosjekt, utgitt versjon og kjent brikke slipper gjennom', () => {
+test('the right project, a released version and a known chip pass', () => {
   assert.equal(refusal({ projectName: PROJECT, projectVersion: '1.0', model: 'esp32-c3-devkitm-1' }), null);
 });
 
-// ---- Manifestet ---------------------------------------------------------
+// ---- The manifest -------------------------------------------------------
 
 const MANIFEST = {
   name: 'LINAK Bed Proxy',
@@ -70,33 +70,33 @@ const MANIFEST = {
 };
 const MANIFEST_URL = 'https://example.test/firmware/manifest.json';
 
-test('bildet hentes for riktig brikke, med full adresse', () => {
+test('the image is fetched for the right chip, with the full address', () => {
   const bilde = imageOf(MANIFEST, 'ESP32-C3', MANIFEST_URL);
   assert.equal(bilde.version, '1.1');
   assert.equal(bilde.url, 'https://example.test/firmware/linak-bed-proxy-esp32c3.ota.bin');
   assert.equal(bilde.md5, 'a'.repeat(32));
 });
 
-test('en brikke manifestet ikke har gir NOT_PUBLISHED', () => {
+test('a chip the manifest does not have gives NOT_PUBLISHED', () => {
   assert.throws(() => imageOf(MANIFEST, 'ESP32-C6', MANIFEST_URL), (e) => e.code === 'NOT_PUBLISHED');
 });
 
-test('en oppføring uten sjekksum godtas ikke', () => {
+test('an entry without a checksum is not accepted', () => {
   const uten = { version: '1.1', builds: [{ chipFamily: 'ESP32-C3', ota: { path: 'x.ota.bin' } }] };
   assert.throws(() => imageOf(uten, 'ESP32-C3', MANIFEST_URL), (e) => e.code === 'NOT_PUBLISHED');
 });
 
-test('en sti som peker vekk fra manifestet godtas ikke', () => {
+test('a path that points away from the manifest is not accepted', () => {
   const rar = {
     version: '1.1',
-    builds: [{ chipFamily: 'ESP32-C3', ota: { path: '../../annet/sted.bin', md5: 'a'.repeat(32) } }],
+    builds: [{ chipFamily: 'ESP32-C3', ota: { path: '../../other/place.bin', md5: 'a'.repeat(32) } }],
   };
   assert.throws(() => imageOf(rar, 'ESP32-C3', MANIFEST_URL), (e) => e.code === 'NOT_PUBLISHED');
 });
 
-// ---- Bildet selv --------------------------------------------------------
+// ---- The image itself ---------------------------------------------------
 
-/** Et bilde som ser ut som ESPHome-bygg for en gitt brikke. */
+/** An image that looks like an ESPHome build for a given chip. */
 function lagBilde(chipId, fyll = 0x00) {
   const bilde = Buffer.alloc(2048, fyll);
   bilde[0] = 0xe9;
@@ -105,28 +105,28 @@ function lagBilde(chipId, fyll = 0x00) {
 }
 const md5av = (buffer) => crypto.createHash('md5').update(buffer).digest('hex');
 
-test('riktig bilde for riktig brikke slipper gjennom', () => {
+test('the right image for the right chip passes', () => {
   const bilde = lagBilde(5);
   assert.doesNotThrow(() => checkImage(bilde, { md5: md5av(bilde), sha256: null }, 'ESP32-C3'));
 });
 
-test('feil sjekksum stopper bildet', () => {
+test('a wrong checksum stops the image', () => {
   const bilde = lagBilde(5);
   assert.throws(() => checkImage(bilde, { md5: 'f'.repeat(32), sha256: null }, 'ESP32-C3'), (e) => e.code === 'DAMAGED');
 });
 
-test('et C3-bilde sendes aldri til en S3', () => {
-  // Siste skanse: hodet i bildet sier hvilken brikke det er bygget for.
+test('a C3 image is never sent to an S3', () => {
+  // Last line of defence: the header in the image says which chip it was built for.
   const bilde = lagBilde(5);
   assert.throws(() => checkImage(bilde, { md5: md5av(bilde), sha256: null }, 'ESP32-S3'), (e) => e.code === 'DAMAGED');
 });
 
-test('noe som ikke er et ESP-bilde stoppes', () => {
+test('something that is not an ESP image is stopped', () => {
   const sop = Buffer.alloc(2048, 0x41);
   assert.throws(() => checkImage(sop, { md5: md5av(sop), sha256: null }, 'ESP32-C3'), (e) => e.code === 'DAMAGED');
 });
 
-// ---- Endringsloggen -----------------------------------------------------
+// ---- The changelog ------------------------------------------------------
 
 const LOGG = {
   '1.0': { en: 'first', no: 'første' },
@@ -134,29 +134,29 @@ const LOGG = {
   '1.2': { en: 'third' },
 };
 
-test('bare det som kom mellom installert og ny, nyeste først', () => {
+test('only what came between installed and new, newest first', () => {
   const notater = notesFromJson(LOGG, '1.0', '1.2', 'en');
   assert.deepEqual(notater.map((n) => n.version), ['1.2', '1.1']);
 });
 
-test('teksten kommer på brukerens språk, med engelsk som reserve', () => {
+test("the text comes in the user's language, with English as the fallback", () => {
   assert.equal(notesFromJson(LOGG, '1.0', '1.1', 'no')[0].text, 'andre');
-  // 1.2 finnes bare på engelsk.
+  // 1.2 only exists in English.
   assert.equal(notesFromJson(LOGG, '1.1', '1.2', 'no')[0].text, 'third');
-  // Homey sier «nb» for norsk noen steder.
+  // Homey says "nb" for Norwegian in some places.
   assert.equal(notesFromJson(LOGG, '1.0', '1.1', 'nb')[0].text, 'andre');
 });
 
-// ---- Hele forløpet ------------------------------------------------------
+// ---- The whole flow -----------------------------------------------------
 
-/** Et kort og en nettside som svarer slik testen vil. */
+/** A board and a website that answer the way the test wants. */
 function lagOmgivelser({
   info = { projectName: PROJECT, projectVersion: '1.0', model: 'esp32-c3-devkitm-1' },
   etterOmstart = null,
   manifestVersjon = '1.1',
   bildeChip = 5,
   ready = () => {},
-  // null betyr «dette kortet har ingen automatikk»; et objekt er det lagrede valget.
+  // null means "this board has no automation"; an object is the stored choice.
   autoLagret = null,
   time = 3,
   now = Date.now,
@@ -179,7 +179,7 @@ function lagOmgivelser({
   const versjoner = [manifestVersjon, '1.0'].filter((v, i, a) => a.indexOf(v) === i);
   const fetch = async (url) => {
     if (url.endsWith('versions.json')) return Buffer.from(JSON.stringify({ versions: versjoner }));
-    // Hver eldre versjon ligger i sin egen mappe, med sitt eget manifest.
+    // Every older version sits in its own folder, with its own manifest.
     const eldre = /\/firmware\/([\d.]+)\/manifest\.json$/.exec(url);
     if (eldre) {
       if (!versjoner.includes(eldre[1])) throw Object.assign(new Error('404'), { code: 'NOT_PUBLISHED' });
@@ -209,7 +209,7 @@ function lagOmgivelser({
   };
 }
 
-test('en nyere versjon på siden kalles en oppdatering', async () => {
+test('a newer version on the site is called an update', async () => {
   const { oppdaterer } = lagOmgivelser();
   const status = await oppdaterer.look();
   assert.equal(status.found.state, 'newer');
@@ -219,19 +219,19 @@ test('en nyere versjon på siden kalles en oppdatering', async () => {
   assert.deepEqual(status.found.notes.map((n) => n.text), ['andre']);
 });
 
-test('samme versjon er ingen oppdatering', async () => {
+test('the same version is no update', async () => {
   const { oppdaterer } = lagOmgivelser({ manifestVersjon: '1.0' });
   assert.equal((await oppdaterer.look()).found.state, 'same');
 });
 
-test('et kort foran siden kalles aldri en oppdatering', async () => {
+test('a board ahead of the site is never called an update', async () => {
   const { oppdaterer } = lagOmgivelser({
     info: { projectName: PROJECT, projectVersion: '1.2', model: 'esp32-c3-devkitm-1' },
   });
   assert.equal((await oppdaterer.look()).found.state, 'ahead');
 });
 
-test('eget bygg spør aldri nettsiden', async () => {
+test('an own build never asks the website', async () => {
   let spurt = 0;
   const { board } = lagOmgivelser();
   const oppdaterer = new FirmwareUpdater({
@@ -241,31 +241,31 @@ test('eget bygg spør aldri nettsiden', async () => {
   });
   const status = await oppdaterer.look();
   assert.equal(status.found.state, 'own_build');
-  assert.equal(spurt, 0, 'ingen grunn til å hente et manifest for et kort vi uansett lar stå');
+  assert.equal(spurt, 0, 'no reason to fetch a manifest for a board we leave alone anyway');
 });
 
-test('et kort som ikke svarer gir OFFLINE', async () => {
+test('a board that does not answer gives OFFLINE', async () => {
   const { board } = lagOmgivelser();
   const oppdaterer = new FirmwareUpdater({
-    board: { ...board, info: async () => { throw new Error('ingen svar'); } },
+    board: { ...board, info: async () => { throw new Error('no response'); } },
     fetch: async () => Buffer.from('{}'),
     send: async () => {},
   });
   await assert.rejects(() => oppdaterer.look(), (e) => e.code === 'OFFLINE');
 });
 
-test('ingenting installeres før noen har sett etter', async () => {
+test('nothing is installed before anyone has checked', async () => {
   const { oppdaterer } = lagOmgivelser();
   await assert.rejects(() => oppdaterer.install(), (e) => e.code === 'NOT_LOOKED');
 });
 
-test('ingenting installeres når det ikke finnes noe nyere', async () => {
+test('nothing is installed when there is nothing newer', async () => {
   const { oppdaterer } = lagOmgivelser({ manifestVersjon: '1.0' });
   await oppdaterer.look();
   await assert.rejects(() => oppdaterer.install(), (e) => e.code === 'NOT_NEWER');
 });
 
-test('en seng i bevegelse stopper oppdateringen', async () => {
+test('a moving bed stops the update', async () => {
   const { oppdaterer, sendt } = lagOmgivelser({
     ready: () => { throw Object.assign(new Error('a bed is moving'), { code: 'BUSY' }); },
   });
@@ -274,10 +274,10 @@ test('en seng i bevegelse stopper oppdateringen', async () => {
   await new Promise((r) => setImmediate(r));
   assert.equal(oppdaterer.status().job.phase, 'failed');
   assert.equal(oppdaterer.status().job.code, 'BUSY');
-  assert.equal(sendt.length, 0, 'kortet skal ikke ha fått en byte');
+  assert.equal(sendt.length, 0, 'the board must not have received a single byte');
 });
 
-test('den glade stien ender på done, med bildet sendt én gang', async () => {
+test('the happy path ends in done, with the image sent once', async () => {
   const omgivelser = lagOmgivelser();
   await omgivelser.oppdaterer.look();
   omgivelser.oppdaterer.install();
@@ -290,7 +290,7 @@ test('den glade stien ender på done, med bildet sendt én gang', async () => {
   assert.deepEqual(omgivelser.sendt[0], omgivelser.bilde);
 });
 
-test('et kort som kommer tilbake på gammel versjon er ikke oppdatert', async () => {
+test('a board that comes back on the old version is not updated', async () => {
   const omgivelser = lagOmgivelser({
     etterOmstart: { projectName: PROJECT, projectVersion: '1.0', model: 'esp32-c3-devkitm-1' },
   });
@@ -302,8 +302,8 @@ test('et kort som kommer tilbake på gammel versjon er ikke oppdatert', async ()
   assert.equal(job.code, 'NOT_UPDATED');
 });
 
-test('et ødelagt bilde sendes aldri videre', async () => {
-  // Manifestet lover C3, men filen er bygget for S3.
+test('a damaged image is never passed on', async () => {
+  // The manifest promises C3, but the file is built for S3.
   const omgivelser = lagOmgivelser({ bildeChip: 9 });
   await omgivelser.oppdaterer.look();
   omgivelser.oppdaterer.install();
@@ -312,15 +312,15 @@ test('et ødelagt bilde sendes aldri videre', async () => {
   assert.equal(omgivelser.sendt.length, 0);
 });
 
-// ---- Eldre versjoner ----------------------------------------------------
+// ---- Older versions -----------------------------------------------------
 
-test('versjonene siden holder blir med ut av søket', async () => {
+test('the versions the site holds come out of the check', async () => {
   const { oppdaterer } = lagOmgivelser();
   const status = await oppdaterer.look();
   assert.deepEqual(status.found.versions, ['1.1', '1.0']);
 });
 
-test('et kort kan settes tilbake til en eldre versjon med vitende vilje', async () => {
+test('a board can be put back to an older version deliberately', async () => {
   const { oppdaterer, sendt, board } = lagOmgivelser({
     info: { projectName: PROJECT, projectVersion: '1.1', model: 'esp32-c3-devkitm-1' },
   });
@@ -333,25 +333,25 @@ test('et kort kan settes tilbake til en eldre versjon med vitende vilje', async 
   assert.equal(sendt.length, 1);
 });
 
-test('en versjon siden ikke holder nektes', async () => {
+test('a version the site does not hold is refused', async () => {
   const { oppdaterer } = lagOmgivelser();
   await oppdaterer.look();
   await assert.rejects(() => oppdaterer.install('9.9'), (e) => e.code === 'NOT_PUBLISHED');
 });
 
-test('samme versjon kan installeres på nytt', async () => {
-  // Et avbrutt bilde ser ut som riktig versjon utenfra. Da er ominstallering
-  // hele poenget, så den skal ikke avvises.
+test('the same version can be installed again', async () => {
+  // An interrupted image looks like the right version from outside. Then a reinstall
+  // is the whole point, so it must not be rejected.
   const { oppdaterer, sendt } = lagOmgivelser();
   await oppdaterer.look();
   await oppdaterer.install('1.0');
   await oppdaterer._running;
-  assert.equal(sendt.length, 1, 'bildet skal ha gått til kortet');
+  assert.equal(sendt.length, 1, 'the image must have gone to the board');
 });
 
-test('en ominstallering av samme versjon rører ikke automatikken', async () => {
-  // Bare tilbakeveien skal slå den av: å legge samme versjon inn igjen er
-  // ikke i strid med at nyere skal hentes når de kommer.
+test('a reinstall of the same version does not touch the automation', async () => {
+  // Only going back should turn it off: putting the same version in again is
+  // not at odds with newer ones being fetched when they arrive.
   const { oppdaterer, lager } = lagOmgivelser({ autoLagret: { on: true, hour: null, failed: null } });
   await oppdaterer.look();
   await oppdaterer.install('1.0');
@@ -359,7 +359,7 @@ test('en ominstallering av samme versjon rører ikke automatikken', async () => 
   assert.equal(lager.verdi.on, true);
 });
 
-test('et eget bygg kan heller ikke settes tilbake', async () => {
+test('an own build cannot be put back either', async () => {
   const { board, fetch, send } = lagOmgivelser();
   const oppdaterer = new FirmwareUpdater({
     board: { ...board, info: async () => ({ projectName: '', projectVersion: '', model: 'esp32-c3-devkitm-1' }) },
@@ -370,22 +370,22 @@ test('et eget bygg kan heller ikke settes tilbake', async () => {
   await assert.rejects(() => oppdaterer.install('1.0'), (e) => e.code === 'NOT_LOOKED');
 });
 
-// ---- Automatisk oppdatering ---------------------------------------------
+// ---- Automatic update ---------------------------------------------------
 
-test('uten automatikk svarer status null, og tick gjør ingenting', async () => {
+test('without automation status answers null, and tick does nothing', async () => {
   const { oppdaterer } = lagOmgivelser();
   assert.equal(oppdaterer.status().auto, null);
   await oppdaterer.tick();
   assert.equal(oppdaterer.status().job, null);
 });
 
-test('automatikk som står av installerer aldri noe', async () => {
+test('automation that is off never installs anything', async () => {
   const { oppdaterer, sendt } = lagOmgivelser({ autoLagret: { on: false, hour: null, failed: null } });
   await oppdaterer.tick();
-  assert.equal(sendt.length, 0, 'av er av, uansett hva siden tilbyr');
+  assert.equal(sendt.length, 0, 'off is off, whatever the site offers');
 });
 
-test('et kort uten varselkrok lar siden være i fred når automatikken står av', async () => {
+test('a board without a notify hook leaves the site alone when automation is off', async () => {
   let spurt = 0;
   const { board, send } = lagOmgivelser({ autoLagret: { on: false, hour: null, failed: null } });
   delete board.notify;
@@ -395,10 +395,10 @@ test('et kort uten varselkrok lar siden være i fred når automatikken står av'
     send,
   });
   await oppdaterer.tick();
-  assert.equal(spurt, 0, 'ingen å si det til, ingen grunn til å spørre');
+  assert.equal(spurt, 0, 'nobody to tell, no reason to ask');
 });
 
-test('feil time er ingen time', async () => {
+test('the wrong hour is no hour', async () => {
   let spurt = 0;
   const { board, send } = lagOmgivelser({ autoLagret: { on: true, hour: 4 }, time: 3 });
   const oppdaterer = new FirmwareUpdater({
@@ -410,7 +410,7 @@ test('feil time er ingen time', async () => {
   assert.equal(spurt, 0);
 });
 
-test('riktig time, nyere versjon: kortet oppdateres av seg selv', async () => {
+test('right hour, newer version: the board updates by itself', async () => {
   const { oppdaterer, sendt, lager } = lagOmgivelser({ autoLagret: { on: true, hour: 3 }, time: 3 });
   await oppdaterer.tick();
   assert.equal(sendt.length, 1);
@@ -418,16 +418,16 @@ test('riktig time, nyere versjon: kortet oppdateres av seg selv', async () => {
   assert.equal(lager.verdi.failed, null);
 });
 
-test('uten valgt time duger hver time', async () => {
+test('without a chosen hour any hour will do', async () => {
   const { oppdaterer, sendt } = lagOmgivelser({ autoLagret: { on: true, hour: null }, time: 17 });
   await oppdaterer.tick();
   assert.equal(sendt.length, 1);
 });
 
-test('en ekte feil telles, og etter tre forsøk får versjonen ligge', async () => {
+test('a real error is counted, and after three attempts the version is left alone', async () => {
   const omgivelser = lagOmgivelser({
     autoLagret: { on: true, hour: null },
-    send: async () => { throw Object.assign(new Error('nektet'), { code: 'OTA_REFUSED' }); },
+    send: async () => { throw Object.assign(new Error('refused'), { code: 'OTA_REFUSED' }); },
   });
   const { oppdaterer, lager } = omgivelser;
   for (let i = 1; i <= 3; i += 1) {
@@ -435,46 +435,46 @@ test('en ekte feil telles, og etter tre forsøk får versjonen ligge', async () 
     await oppdaterer.tick();
     assert.equal(lager.verdi.failed.count, i);
   }
-  // Fjerde runde: nå skal den la være.
+  // Fourth round: now it should leave it be.
   oppdaterer._autoLookedAt = null;
   await oppdaterer.tick();
   assert.equal(lager.verdi.failed.count, 3);
 });
 
-test('en forbigående feil brenner ikke av et forsøk', async () => {
+test('a transient error does not use up an attempt', async () => {
   const { oppdaterer, lager } = lagOmgivelser({
     autoLagret: { on: true, hour: null, failed: null },
-    send: async () => { throw Object.assign(new Error('ingen svar'), { code: 'OTA_CONNECT' }); },
+    send: async () => { throw Object.assign(new Error('no response'), { code: 'OTA_CONNECT' }); },
   });
   await oppdaterer.tick();
   assert.equal(lager.verdi.failed, null);
 });
 
-test('automatikken ser på siden høyst én gang i timen', async () => {
+test('the automation checks the site at most once an hour', async () => {
   let klokke = 1000;
   const omgivelser = lagOmgivelser({
     autoLagret: { on: true, hour: null },
     now: () => klokke,
-    send: async () => { throw Object.assign(new Error('ingen svar'), { code: 'OTA_CONNECT' }); },
+    send: async () => { throw Object.assign(new Error('no response'), { code: 'OTA_CONNECT' }); },
   });
   const { oppdaterer } = omgivelser;
   await oppdaterer.tick();
   const forste = oppdaterer._autoLookedAt;
   klokke += 60 * 1000;
   await oppdaterer.tick();
-  assert.equal(oppdaterer._autoLookedAt, forste, 'et minutt senere er for tidlig');
+  assert.equal(oppdaterer._autoLookedAt, forste, 'one minute later is too early');
   klokke += 60 * 60 * 1000;
   await oppdaterer.tick();
   assert.notEqual(oppdaterer._autoLookedAt, forste);
 });
 
-test('et valg som lagres nullstiller telleren', () => {
+test('a choice that is saved resets the counter', () => {
   const { oppdaterer, lager } = lagOmgivelser({ autoLagret: { on: true, hour: null, failed: { version: '1.1', count: 2 } } });
   oppdaterer.setAuto({ on: true, hour: 4 });
   assert.deepEqual(lager.verdi, { on: true, hour: 4, failed: null, told: null });
 });
 
-test('en umulig time blir til «når som helst»', () => {
+test('an impossible hour becomes "any time"', () => {
   const { oppdaterer, lager } = lagOmgivelser({ autoLagret: { on: false, hour: null } });
   oppdaterer.setAuto({ on: true, hour: 24 });
   assert.equal(lager.verdi.hour, null);
@@ -484,12 +484,12 @@ test('en umulig time blir til «når som helst»', () => {
   assert.equal(lager.verdi.hour, 23);
 });
 
-test('automatikken kan ikke slås på for et kort som ikke har den', () => {
+test('automation cannot be turned on for a board that does not have it', () => {
   const { oppdaterer } = lagOmgivelser();
   assert.throws(() => oppdaterer.setAuto({ on: true }), (e) => e.code === 'NO_AUTO');
 });
 
-test('en tilbakegang slår automatikken av, ellers er den nyere inne igjen innen timen', async () => {
+test('a downgrade turns automation off, otherwise the newer one is back within the hour', async () => {
   const { oppdaterer, lager, board } = lagOmgivelser({
     info: { projectName: PROJECT, projectVersion: '1.1', model: 'esp32-c3-devkitm-1' },
     autoLagret: { on: true, hour: null, failed: null },
@@ -501,7 +501,7 @@ test('en tilbakegang slår automatikken av, ellers er den nyere inne igjen innen
   assert.equal(lager.verdi.on, false);
 });
 
-test('en vanlig oppdatering rører ikke automatikken', async () => {
+test('an ordinary update does not touch the automation', async () => {
   const { oppdaterer, lager } = lagOmgivelser({ autoLagret: { on: true, hour: null, failed: null } });
   await oppdaterer.look();
   await oppdaterer.install();
@@ -509,21 +509,21 @@ test('en vanlig oppdatering rører ikke automatikken', async () => {
   assert.equal(lager.verdi.on, true);
 });
 
-test('en oppdatering som skjer av seg selv sier fra etterpå', async () => {
+test('an update that happens by itself reports it afterwards', async () => {
   const { oppdaterer, varsler } = lagOmgivelser({ autoLagret: { on: true, hour: null, failed: null } });
   await oppdaterer.tick();
   assert.deepEqual(varsler, ['installed 1.1']);
 });
 
-test('står automatikken av, sies det fra om en nyere versjon i stedet', async () => {
+test('with automation off, a newer version is announced instead', async () => {
   const { oppdaterer, varsler, sendt, lager } = lagOmgivelser({ autoLagret: { on: false, hour: null, failed: null } });
   await oppdaterer.tick();
-  assert.deepEqual(varsler, ['news 1.1'], 'brukeren skal få vite at det finnes noe nytt');
-  assert.equal(sendt.length, 0, 'men ingenting skal installeres');
+  assert.deepEqual(varsler, ['news 1.1'], 'the user should learn that there is something new');
+  assert.equal(sendt.length, 0, 'but nothing should be installed');
   assert.equal(lager.verdi.told, '1.1');
 });
 
-test('den beskjeden kommer bare én gang per versjon', async () => {
+test('that message comes only once per version', async () => {
   let klokke = 1000;
   const { oppdaterer, varsler } = lagOmgivelser({
     autoLagret: { on: false, hour: null, failed: null },
@@ -535,13 +535,13 @@ test('den beskjeden kommer bare én gang per versjon', async () => {
   assert.equal(varsler.length, 1);
 });
 
-test('og høyst én gang i døgnet, selv om noe nytt skulle komme', async () => {
+test('and at most once a day, even if something new should appear', async () => {
   let klokke = 1000;
   let spurt = 0;
   const { board, send } = lagOmgivelser({ autoLagret: { on: false, hour: null, failed: null } });
   const oppdaterer = new FirmwareUpdater({
     board,
-    fetch: async () => { spurt += 1; throw Object.assign(new Error('nede'), { code: 'DOWNLOAD' }); },
+    fetch: async () => { spurt += 1; throw Object.assign(new Error('down'), { code: 'DOWNLOAD' }); },
     send,
     now: () => klokke,
   });
@@ -549,5 +549,5 @@ test('og høyst én gang i døgnet, selv om noe nytt skulle komme', async () => 
   const etterForste = spurt;
   klokke += 60 * 60 * 1000;
   await oppdaterer.tick();
-  assert.equal(spurt, etterForste, 'en time senere er for tidlig for en ny runde');
+  assert.equal(spurt, etterForste, 'one hour later is too early for a new round');
 });

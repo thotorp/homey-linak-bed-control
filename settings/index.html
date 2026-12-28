@@ -40,7 +40,7 @@
   <p class="hint" data-i18n="hint"></p>
 
   <label data-i18n="hostLabel">Address</label>
-  <input type="text" id="host" placeholder="192.168.10.14" autocapitalize="off" spellcheck="false" />
+  <input type="text" id="host" placeholder="192.168.1.50" autocapitalize="off" spellcheck="false" />
 
   <label data-i18n="portLabel">Port</label>
   <input type="number" id="port" placeholder="6053" min="1" max="65535" />
@@ -1039,18 +1039,18 @@
 
     let T = STRINGS.en;
     let languageTag = 'en';
-    // Siste svar fra firmwareLook. Bekreftelsen trenger aa vite hvilken
-    // versjon kortet staar paa for aa velge ordlyd.
+    // Last response from firmwareLook. The confirmation needs to know which
+    // version the board is on in order to choose its wording.
     let siste = null;
 
     function onHomeyReady(Homey) {
-      // Engelsk i bunnen: en nøkkel som mangler i et språk faller tilbake
-      // til engelsk i stedet for å vise ordet undefined.
+      // English at the bottom: a key missing in a language falls back to
+      // English instead of showing the word undefined.
       function useLanguage(tag) {
         const valgt = STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag];
         if (!valgt) return;
-        // Intl trenger den ekte merkelappen, ikke «no» for nb: begge finnes,
-        // men datoformatene skiller seg.
+        // Intl needs the real tag, not "no" for nb: both exist, but the date
+        // formats differ.
         languageTag = tag;
         T = Object.assign({}, STRINGS.en, valgt);
         document.querySelectorAll('[data-i18n]').forEach(function (el) {
@@ -1059,23 +1059,23 @@
         });
       }
 
-      // Homey.getLanguage er ikke en del av API-et for en innstillingsvisning.
-      // Den falt stille gjennom, og siden ble engelsk selv om Homeyen står på
-      // norsk. Appen vet det, så den spørres. Svaret kommer på et øyeblikk, og
-      // ingenting annet enn disse tekstene er tegnet før brukeren trykker på
-      // noe, så en omtegning her rekker alt som står på skjermen.
+      // Homey.getLanguage is not part of the API for a settings view. It fell
+      // through silently, and the page came out English even though Homey is set
+      // to Norwegian. The app knows, so it is asked. The answer arrives in a
+      // moment, and nothing but these texts is drawn before the user presses
+      // anything, so a redraw here reaches everything on the screen.
       useLanguage(String(navigator.language || 'en').toLowerCase().slice(0, 2));
       try {
         if (Homey.getLanguage) useLanguage(Homey.getLanguage());
-      } catch (error) { /* svaret under er fasiten uansett */ }
+      } catch (error) { /* the answer below is authoritative anyway */ }
       Homey.api('GET', '/language', null, function (err, res) {
         if (!err && res && res.ok && res.language) useLanguage(res.language);
         renderBeds();
       });
 
-      // Sengenes signal. Rene lagrede verdier i appen, så dette koster ingen
-      // radiotid og kan hentes med én gang siden åpnes. Alderen skrives av
-      // Intl.RelativeTimeFormat, så «5 minutter siden» slipper egen oversettelse.
+      // The beds' signal. Purely stored values in the app, so this costs no radio
+      // time and can be fetched as soon as the page opens. The age is written by
+      // Intl.RelativeTimeFormat, so "5 minutes ago" needs no translation.
       const bedsEl = document.getElementById('beds');
 
       function ageText(at) {
@@ -1127,7 +1127,7 @@
         const port = Number(portEl.value || 6053);
         if (!/^[a-zA-Z0-9._-]+$/.test(host)) { show(T.invalidHost, 'bad'); return null; }
         if (!Number.isInteger(port) || port < 1 || port > 65535) { show(T.invalidPort, 'bad'); return null; }
-        // Tom er gyldig: proxyen fra nettinstallasjonen kjorer ukryptert.
+        // Empty is valid: the proxy from the web installer runs unencrypted.
         const key = keyEl.value.trim().replace(/^["']|["']$/g, '');
         if (key && !/^[A-Za-z0-9+/]{43}=$/.test(key)) { show(T.invalidKey, 'bad'); return null; }
         return { host: host, port: port, key: key };
@@ -1178,7 +1178,7 @@
         });
       });
 
-      // ---- Kortets tilstand og firmware ---------------------------------
+      // ---- Board status and firmware ------------------------------------
       const fwResultEl = document.getElementById('fwResult');
       const checkEl = document.getElementById('check');
       const installEl = document.getElementById('install');
@@ -1198,8 +1198,8 @@
         });
       }
 
-      // Feilkodene kommer fra appen, teksten bor her. En kode uten tekst
-      // faller tilbake til den generelle, aldri til et rått kodeord.
+      // The error codes come from the app, the text lives here. A code without
+      // text falls back to the generic one, never to a raw code word.
       function errorText(code) {
         return T['err_' + code] || T.err_OTHER;
       }
@@ -1209,7 +1209,8 @@
         fwResultEl.className = cls || '';
       }
 
-      // `found` er det siste søket fant, og er null før noen har sett etter.
+      // `found` is what the last search found, and is null before anyone has
+      // looked.
       function renderDiag(d, found) {
         const rader = [
           [T.fwBoard, [d.name, d.model].filter(Boolean).join(' · ')],
@@ -1240,9 +1241,10 @@
           }
           return html;
         }
-        // Kortet er oppdatert, men bildet kan likevel være skadet: et avbrutt
-        // opplasting ser ut som riktig versjon utenfra. Derfor tilbys den samme
-        // versjonen på nytt her, i stedet for å la brukeren stå uten utvei.
+        // The board is up to date, but the image may still be damaged: an
+        // interrupted upload looks like the right version from outside. So the
+        // same version is offered again here, instead of leaving the user with
+        // no way out.
         if (found.state === 'same' && found.installed) {
           installEl.textContent = T.fwReinstall;
           installEl.dataset.version = found.installed;
@@ -1294,8 +1296,9 @@
       const earlierEl = document.getElementById('fwEarlier');
       const versionsEl = document.getElementById('fwVersions');
 
-      // Både knappen og en valgt versjon går hit. Uten versjon installeres det
-      // søket fant, og bare hvis det er nyere; med versjon nettopp den.
+      // Both the button and a chosen version go here. Without a version, what the
+      // search found is installed, and only if it is newer; with a version,
+      // exactly that one.
       const barEl = document.getElementById('fwBar');
       const fillEl = document.getElementById('fwFill');
       const closeEl = document.getElementById('fwClose');
@@ -1307,8 +1310,8 @@
         fillEl.style.width = Math.round((andel || 0) * 100) + '%';
       }
 
-      // Tallsammenligning, ikke tekst: «1.10» er nyere enn «1.9», men sorterer
-      // foran som streng. Brukes bare til å velge ordlyd i bekreftelsen.
+      // Numeric comparison, not text: "1.10" is newer than "1.9", but sorts
+      // before it as a string. Only used to choose the confirmation wording.
       function olderThanBoard(version) {
         const a = String(version || '').split('.').map(Number);
         const b = String((siste && siste.installed) || '').split('.').map(Number);
@@ -1320,8 +1323,9 @@
         return false;
       }
 
-      // Homey.confirm har hatt både callback- og løftesignatur. Begge håndteres,
-      // og `svart` passer på at et dobbelt svar ikke starter to installasjoner.
+      // Homey.confirm has had both a callback and a promise signature. Both are
+      // handled, and `svart` makes sure a double answer does not start two
+      // installations.
       function confirmThen(text, done) {
         let svart = false;
         const en = function (ja) { if (svart) return; svart = true; if (ja) done(); };
@@ -1335,8 +1339,9 @@
         }
       }
 
-      // En OTA kan ikke angres halvveis, og kortet er utilgjengelig mens den
-      // går. Derfor spørres det først, med egen ordlyd når valget er bakover.
+      // An OTA cannot be undone halfway, and the board is unavailable while it
+      // runs. So it asks first, with its own wording when the choice is a
+      // downgrade.
       function askThenInstall(version) {
         const vist = version || (siste && siste.latest) || '';
         const back = version && olderThanBoard(version);
@@ -1363,7 +1368,7 @@
 
       installEl.addEventListener('click', function () { askThenInstall(installEl.dataset.version || null); });
 
-      // Automatikken finnes bare for et kort som er på det publiserte sporet.
+      // Automation only exists for a board that is on the published track.
       function renderAuto(auto) {
         if (!auto) {
           autoEl.style.display = 'none';
@@ -1400,8 +1405,8 @@
       autoOnEl.addEventListener('change', sendAuto);
       autoHourEl.addEventListener('change', sendAuto);
 
-      // Siden holder de siste versjonene. Den som står på kortet nå får ingen
-      // knapp: å sende et kort den versjonen det allerede kjører er bortkastet.
+      // The page keeps the latest versions. The one on the board now gets no
+      // button: sending a board the version it already runs is wasted.
       function renderVersions(found) {
         const liste = (found && found.versions) || [];
         if (!liste.length) {
@@ -1421,8 +1426,8 @@
         earlierEl.style.display = '';
       }
 
-      // Jobben lever i appen, ikke i denne siden: lukker brukeren
-      // innstillingene midt i, går oppdateringen videre.
+      // The job lives in the app, not in this page: if the user closes the
+      // settings halfway, the update carries on.
       function followJob() {
         if (poller) clearInterval(poller);
         poller = setInterval(function () {

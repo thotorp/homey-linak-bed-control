@@ -9,24 +9,24 @@ const {
   SymmetricState, TransportKey, x25519, HANDSHAKE_STATUS_OK,
 } = require('../lib/esphome-noise');
 
-// Krypteringen kan ikke prøves halvveis: enten går håndtrykket igjennom og alt
-// virker, eller så faller alt. Testene her bygger derfor RESPONDEREN, altså
-// ESP-ens side, av de samme byggeklossene og kjører et helt håndtrykk mot
-// klienten. Det beviser at tilstandsmaskinen vår er konsistent. At den er
-// riktig mot ekte ESPHome er noe bare maskinvaren kan si, og det er gjort.
+// The encryption cannot be tried halfway: either the handshake goes through and
+// everything works, or everything fails. So the tests here build the RESPONDER, that
+// is the ESP's side, from the same building blocks and run a whole handshake against
+// the client. That proves our state machine is consistent. Whether it is
+// correct against real ESPHome only the hardware can say, and that has been done.
 
 const PROLOGUE = Buffer.from('NoiseAPIInit', 'ascii');
 const EMPTY = Buffer.alloc(0);
 
-// Skreller rammehodet av: 0x01 + lengde (2 byte, big endian).
+// Peels off the frame header: 0x01 + length (2 bytes, big endian).
 function unframe(buf) {
-  assert.equal(buf[0], 0x01, 'rammen skal starte med indikatorbyten');
+  assert.equal(buf[0], 0x01, 'the frame must start with the indicator byte');
   const length = buf.readUInt16BE(1);
-  assert.equal(buf.length, 3 + length, 'lengden i hodet skal stemme med rammen');
+  assert.equal(buf.length, 3 + length, 'the length in the header must match the frame');
   return buf.subarray(3);
 }
 
-// ESP-ens side av håndtrykket, bygget av de samme primitivene.
+// The ESP's side of the handshake, built from the same primitives.
 function responder(psk, clientHello = EMPTY) {
   const ss = new SymmetricState(PROTOCOL_NAME);
   const helloLength = Buffer.alloc(2);
@@ -35,7 +35,7 @@ function responder(psk, clientHello = EMPTY) {
   ss.mixKeyAndHash(psk);
 
   return {
-    // Serveren svarer først med navn og MAC.
+    // The server answers first with name and MAC.
     hello(name = 'linak-bed-proxy', mac = 'E8:3D:C1:83:E7:E4') {
       return frame(Buffer.concat([
         Buffer.from([0x01]),
@@ -44,7 +44,7 @@ function responder(psk, clientHello = EMPTY) {
       ]));
     },
 
-    // Leser klientens melding og svarer med sin egen.
+    // Reads the client's message and answers with its own.
     answer(clientFrame) {
       const payload = unframe(clientFrame);
       assert.equal(payload[0], HANDSHAKE_STATUS_OK);
@@ -75,31 +75,31 @@ function handshake(key = crypto.randomBytes(32), responderKey = key) {
   const esp = responder(responderKey);
 
   const [hello] = session.start();
-  assert.equal(unframe(hello).length, 0, 'klient-hello er tom');
+  assert.equal(unframe(hello).length, 0, 'the client hello is empty');
 
   const [clientHandshake] = session.readHandshakeFrame(unframe(esp.hello()));
   const sent = session.readHandshakeFrame(unframe(esp.answer(clientHandshake)));
-  assert.deepEqual(sent, [], 'ingenting mer skal sendes når håndtrykket er ferdig');
+  assert.deepEqual(sent, [], 'nothing more should be sent once the handshake is done');
 
   return { session, esp };
 }
 
-test('håndtrykket fullfører og setter opp begge retninger', () => {
+test('the handshake completes and sets up both directions', () => {
   const { session } = handshake();
   assert.equal(session.isReady, true);
   assert.equal(session.serverName, 'linak-bed-proxy');
   assert.equal(session.serverMac, 'E8:3D:C1:83:E7:E4');
 });
 
-test('melding fra appen leses riktig av den andre siden', () => {
+test('a message from the app is read correctly by the other side', () => {
   const { session, esp } = handshake();
 
-  // DeviceInfoRequest, type 9, uten nyttelast, slik appen faktisk sender den.
+  // DeviceInfoRequest, type 9, without payload, the way the app actually sends it.
   const empty = esp.open.open(unframe(session.encodeMessage(9, EMPTY)));
   assert.equal(empty.readUInt16BE(0), 9);
   assert.equal(empty.readUInt16BE(2), 0);
 
-  // Og en med innhold: BLE-skriving er den største meldingen appen sender.
+  // And one with content: a BLE write is the largest message the app sends.
   const payload = Buffer.from([0x08, 0x0b, 0x10, 0x00]);
   const plain = esp.open.open(unframe(session.encodeMessage(75, payload)));
   assert.equal(plain.readUInt16BE(0), 75);
@@ -107,7 +107,7 @@ test('melding fra appen leses riktig av den andre siden', () => {
   assert.deepEqual(plain.subarray(4), payload);
 });
 
-test('melding fra proxyen leses riktig av appen', () => {
+test('a message from the proxy is read correctly by the app', () => {
   const { session, esp } = handshake();
 
   const body = Buffer.from([0x0d, 0x0a, 0x01]);
@@ -121,29 +121,29 @@ test('melding fra proxyen leses riktig av appen', () => {
   assert.deepEqual(message.payload, body);
 });
 
-test('tellerne går oppover, så to like meldinger ikke gir like rammer', () => {
+test('the counters go up, so two identical messages do not give identical frames', () => {
   const { session, esp } = handshake();
 
   const first = unframe(session.encodeMessage(7, EMPTY));
   const second = unframe(session.encodeMessage(7, EMPTY));
-  assert.notDeepEqual(first, second, 'samme nyttelast skal ikke gi samme chiffertekst');
+  assert.notDeepEqual(first, second, 'the same payload must not give the same ciphertext');
 
-  // Og begge skal fortsatt kunne åpnes, i rekkefølge.
+  // And both must still be openable, in order.
   assert.equal(esp.open.open(first).readUInt16BE(0), 7);
   assert.equal(esp.open.open(second).readUInt16BE(0), 7);
 });
 
-test('feil nøkkel: responderen klarer ikke å åpne klientens melding', () => {
+test("wrong key: the responder cannot open the client's message", () => {
   const session = new NoiseSession(crypto.randomBytes(32));
   const esp = responder(crypto.randomBytes(32));
 
   session.start();
   const [clientHandshake] = session.readHandshakeFrame(unframe(esp.hello()));
-  // Dette er nøyaktig det ESP-en gjør når nøkkelen er feil: MAC-en stemmer ikke.
+  // This is exactly what the ESP does when the key is wrong: the MAC does not match.
   assert.throws(() => esp.answer(clientHandshake), /unable to authenticate|bad decrypt|Unsupported state/i);
 });
 
-test('avvisning med MAC failure forklares som feil nøkkel, ikke som rekkevidde', () => {
+test('a rejection with MAC failure is explained as a wrong key, not as range', () => {
   const session = new NoiseSession(crypto.randomBytes(32));
   session.start();
   session.readHandshakeFrame(unframe(responder(crypto.randomBytes(32)).hello()));
@@ -155,20 +155,20 @@ test('avvisning med MAC failure forklares som feil nøkkel, ikke som rekkevidde'
   assert.throws(() => session.readHandshakeFrame(reject), /encryption key is wrong/);
 });
 
-test('ukjent API-protokoll fra proxyen sier fra i stedet for å henge', () => {
+test('an unknown API protocol from the proxy is reported instead of hanging', () => {
   const session = new NoiseSession(crypto.randomBytes(32));
   session.start();
   assert.throws(() => session.readHandshakeFrame(Buffer.from([0x02, 0x61, 0x00])), /protocol 2/);
 });
 
-test('nøkkelen tåler hermetegn og mellomrom fra YAML-en', () => {
+test('the key tolerates quotes and spaces from the YAML', () => {
   const key = crypto.randomBytes(32).toString('base64');
   assert.deepEqual(parseKey(`  "${key}"  `), Buffer.from(key, 'base64'));
-  assert.throws(() => parseKey('hallo'), /32 bytes of base64/);
+  assert.throws(() => parseKey('hello'), /32 bytes of base64/);
   assert.throws(() => parseKey(''), /No encryption key/);
 });
 
-test('rammehodet er indikator pluss lengde i big endian', () => {
+test('the frame header is indicator plus length in big endian', () => {
   const payload = Buffer.alloc(300, 0x41);
   const built = frame(payload);
   assert.equal(built[0], 0x01);
@@ -176,14 +176,14 @@ test('rammehodet er indikator pluss lengde i big endian', () => {
   assert.equal(built.length, 303);
 });
 
-test('for kort melding avvises i stedet for å leses som søppel', () => {
+test('a message that is too short is rejected instead of being read as garbage', () => {
   const { session, esp } = handshake();
   const short = esp.seal.seal(Buffer.from([0x00, 0x09]));
   assert.throws(() => session.decodeMessage(short), /too short/);
 });
-// Og så hele klienten, mot en falsk kryptert ESPHome over ekte TCP. Det er
-// denne som fanger feil i sammenkoblingen: rammelesing, rekkefølgen på
-// håndtrykk og HELLO, og at meldinger etterpå går begge veier.
+// And then the whole client, against a fake encrypted ESPHome over real TCP. This
+// is the one that catches errors in the wiring: frame reading, the order of
+// handshake and HELLO, and that messages afterwards flow both ways.
 const net = require('node:net');
 const { EsphomeApiClient } = require('../lib/esphome-api');
 
@@ -221,7 +221,7 @@ function fakeProxy(key, { name = 'linak-bed-proxy' } = {}) {
         rx = rx.subarray(3 + length);
 
         if (!ready && !esp.seal) {
-          // Første ramme er klient-hello, andre er selve håndtrykket.
+          // The first frame is the client hello, the second is the handshake itself.
           if (payload.length === 0) {
             socket.write(esp.hello(name));
           } else {
@@ -229,7 +229,7 @@ function fakeProxy(key, { name = 'linak-bed-proxy' } = {}) {
               socket.write(esp.answer(frame(payload)));
               ready = true;
             } catch (error) {
-              // Slik ESPHome gjør det: statusbyte 1 og begrunnelsen, så lukk.
+              // The way ESPHome does it: status byte 1 and the reason, then close.
               socket.write(frame(Buffer.concat([
                 Buffer.from([0x01]), Buffer.from('Handshake MAC failure', 'utf8'),
               ])));
@@ -261,7 +261,7 @@ function fakeProxy(key, { name = 'linak-bed-proxy' } = {}) {
   return server;
 }
 
-test('klienten kobler til en kryptert proxy og snakker med den', async () => {
+test('the client connects to an encrypted proxy and talks to it', async () => {
   const key = crypto.randomBytes(32);
   const server = fakeProxy(key);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -288,7 +288,7 @@ test('klienten kobler til en kryptert proxy og snakker med den', async () => {
   }
 });
 
-test('feil nøkkel gir en feil som peker på nøkkelen', async () => {
+test('a wrong key gives an error that points to the key', async () => {
   const server = fakeProxy(crypto.randomBytes(32));
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();

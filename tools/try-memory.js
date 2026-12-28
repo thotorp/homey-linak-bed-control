@@ -1,25 +1,26 @@
 'use strict';
 
-// Måleverktøy: har kontrollboksen minneposisjoner, og stemmer de publiserte
-// hent-kodene?
+// Measurement tool: does the control box have memory positions, and are the
+// published recall codes right?
 //
-// Bakgrunnen: `ha-adjustable-bed` oppgir seks minneplasser med hent-kodene
-// 0x0E, 0x0F, 0x0C, 0x44, 0x83, 0x84. Ingen av dem er noen gang bekreftet
-// fysisk her. Dokumentet tar dessuten feil om merkelappene på de vanlige
-// kommandoene (0x03/0x02 er ikke «head»), så kodene må prøves, ikke antas.
+// Background: `ha-adjustable-bed` states six memory slots with the recall codes
+// 0x0E, 0x0F, 0x0C, 0x44, 0x83, 0x84. None of them has ever been confirmed
+// physically here. The document is also wrong about the labels of the ordinary
+// commands (0x03/0x02 is not "head"), so the codes must be tried, not assumed.
 //
-// På TD5 hører minnefunksjonen til Advanced-boksen. Er boksen standard, skjer
-// det ingenting uansett hvor riktig koden er, og et negativt resultat sier da
-// ingenting om kodene. Det er en egenskap ved testen, ikke en feil.
+// On TD5 the memory function belongs to the Advanced box. If the box is
+// standard, nothing happens however right the code is, and a negative result then
+// says nothing about the codes. That is a property of the test, not a bug.
 //
-// LAGRE-kodene prøves IKKE. De ville overskrevet det brukeren har lagret med
-// håndkontrollen, og det er ikke vårt å røre. Hent-kodene endrer ingenting.
+// The STORE codes are NOT tried. They would overwrite what the user has saved
+// with the handset, and that is not ours to touch. The recall codes change
+// nothing.
 //
-//   node tools/try-memory.js --host 192.168.10.14 --mac D7:CC:F2:D7:8A:4E
+//   node tools/try-memory.js --host <proxy ip> --mac <AA:BB:CC:DD:EE:FF>
 //
-// Sengen forteller selv hvilken kode som prøves, ved å blinke med
-// undersengslyset: ett blink før kode 1, to før kode 2, og så videre. Da kan
-// den som ser på stå ved sengen i stedet for ved skjermen.
+// The bed itself says which code is being tried, by blinking the under-bed
+// light: one blink before code 1, two before code 2, and so on. That way whoever
+// is watching can stand by the bed instead of by the screen.
 
 const { EsphomeApiClient } = require('../lib/esphome-api');
 const { ADDRESS_TYPE, BED_COMMANDS, resolveHandles } = require('../lib/linak-bed-protocol');
@@ -35,8 +36,8 @@ for (let i = 2; i < process.argv.length; i += 1) {
 const host = args.get('host');
 const mac = (args.get('mac') || '').toUpperCase();
 const port = Number(args.get('port') || 6053);
-// Krypteringsnokkelen fra `api: encryption: key:`, naar proxyen har en. Nye
-// ESPHome-oppsett lager den av seg selv.
+// The encryption key from `api: encryption: key:`, when the proxy has one. New
+// ESPHome setups generate it by default.
 const encryptionKey = args.get('key') || '';
 
 const holdSeconds = Number(args.get('hold') || 6);
@@ -51,8 +52,8 @@ if (!host || !mac) {
   process.exit(2);
 }
 
-// Rekkefølgen er den dokumentet oppgir, og nummeret er det antall blink
-// sengen gir før koden prøves.
+// The order is the one the document states, and the number is how many blinks the
+// bed gives before the code is tried.
 const RECALL_CODES = [
   { slot: 1, code: 0x0e },
   { slot: 2, code: 0x0f },
@@ -83,14 +84,14 @@ const stamp = () => String(((Date.now() - started) / 1000).toFixed(1)).padStart(
     await client.connect();
     console.log(stamp(), `connected to ${host}:${port}`);
 
-    // Uten aktivt annonseringsabonnement river ESPHome tilkoblingen med én
-    // gang. Bekreftet med prober mot ekte maskinvare, og det ser ut som
-    // rekkeviddefeil når det skjer.
+    // Without an active advertisement subscription ESPHome tears the connection down
+    // at once. Confirmed with probes against real hardware, and it looks like a range
+    // fault when it happens.
     client._acquireAdvertisements();
 
-    // Tjenesteoppdagelsen kan henge hvis en annen økt holder sengen i det
-    // øyeblikket. Da hjelper det å slippe linken og koble opp på nytt, i
-    // stedet for å gi opp hele kjøringen.
+    // Service discovery can hang if another session holds the bed at that moment.
+    // Then it helps to release the link and connect again, instead of giving up the
+    // whole run.
     let handles = null;
     for (let attempt = 1; attempt <= 3 && !handles; attempt += 1) {
       try {
@@ -99,20 +100,21 @@ const stamp = () => String(((Date.now() - started) / 1000).toFixed(1)).padStart(
       } catch (error) {
         console.log(stamp(), `attempt ${attempt} failed: ${error.message}`);
         if (attempt === 3) throw error;
-        try { client.bleDisconnect(mac); } catch { /* ignorert */ }
+        try { client.bleDisconnect(mac); } catch { /* ignored */ }
         await sleep(4000);
       }
     }
 
-    // Bonding låser opp kommandokanalen, og den følger økten, ikke enheten.
+    // Bonding unlocks the command channel, and it follows the session, not the
+    // device.
     await client.blePair(mac);
     console.log(stamp(), `bed open, command handle ${handles.commandHandle}`);
 
     const frame = (code) => client.buildGattWriteFrame(mac, handles.commandHandle, payload(code));
     const write = (code) => client.gattWrite(mac, handles.commandHandle, payload(code));
 
-    // Blinker med lyset. Lyskommandoer skal IKKE etterfølges av 0xFF: det er
-    // en motorkommando, og den slår lyset av igjen.
+    // Blinks the light. Light commands must NOT be followed by 0xFF: that is a motor
+    // command, and it turns the light off again.
     async function blink(times) {
       for (let i = 0; i < times; i += 1) {
         await write(BED_COMMANDS.lightOn);
@@ -134,8 +136,8 @@ const stamp = () => String(((Date.now() - started) / 1000).toFixed(1)).padStart(
       await blink(slot);
       await sleep(1500);
 
-      // Første skriving MED svar: da kommer en avvisning fram som ATT-feil i
-      // stedet for å bli kvittert lokalt av ESP-en.
+      // The first write WITH response: then a rejection surfaces as an ATT error
+      // instead of being acknowledged locally by the ESP.
       try {
         await write(code);
       } catch (error) {
@@ -143,7 +145,7 @@ const stamp = () => String(((Date.now() - started) / 1000).toFixed(1)).padStart(
         continue;
       }
 
-      // Hent krever trolig at kommandoen holdes, slik motorkommandoene gjør.
+      // Recall probably requires the command to be held, as motor commands do.
       const raw = frame(code);
       const until = Date.now() + holdSeconds * 1000;
       while (Date.now() < until) {
@@ -151,7 +153,7 @@ const stamp = () => String(((Date.now() - started) / 1000).toFixed(1)).padStart(
         await sleep(REPEAT_MS);
       }
 
-      // Stopp uansett, i tilfelle noe faktisk beveget seg.
+      // Stop regardless, in case something actually moved.
       await write(BED_COMMANDS.stop).catch(() => {});
       await sleep(2500);
     }
@@ -162,8 +164,8 @@ const stamp = () => String(((Date.now() - started) / 1000).toFixed(1)).padStart(
     console.error(stamp(), 'FAILED:', error.message);
     process.exitCode = 1;
   } finally {
-    try { client.bleDisconnect(mac); } catch { /* ignorert */ }
-    try { client._releaseAdvertisements(); } catch { /* ignorert */ }
+    try { client.bleDisconnect(mac); } catch { /* ignored */ }
+    try { client._releaseAdvertisements(); } catch { /* ignored */ }
     await client.close().catch(() => {});
   }
 })();

@@ -6,8 +6,8 @@ const { EventEmitter } = require('node:events');
 
 const { BedProxy } = require('../lib/bed-proxy');
 
-// Kø-, billett- og dvele-logikken er der samtlige driftsfeil i appens historie
-// har bodd. Fake-klienten lar oss teste den uten seng og uten proxy.
+// The queue, ticket and linger logic is where every production bug in the app's
+// history has lived. The fake client lets us test it without a bed or a proxy.
 
 const MAC = 'D7:CC:F2:D7:8A:4E';
 const HANDLES = { commandHandle: 16, statusHandle: 18, statusCccdHandle: 19, dpgHandle: 22 };
@@ -16,11 +16,11 @@ class FakeClient extends EventEmitter {
   constructor() {
     super();
     this.isConnected = true;
-    this.calls = [];                 // [navn, ...args] i kallrekkefølge
-    this.failNextWrites = 0;         // antall gattWrite som skal feile
-    this.failWriteWith = -1;         // attError de feilende skrivingene bærer
-    this.writes = [];                // { mac, handle, hex } — hvem fikk hva
-    this.frames = [];                // { mac, hex } fra buildGattWriteFrame
+    this.calls = [];                 // [name, ...args] in call order
+    this.failNextWrites = 0;         // number of gattWrite calls that should fail
+    this.failWriteWith = -1;         // attError carried by the failing writes
+    this.writes = [];                // { mac, handle, hex }: who got what
+    this.frames = [];                // { mac, hex } from buildGattWriteFrame
   }
 
   _note(name, ...args) { this.calls.push([name, ...args]); }
@@ -70,38 +70,38 @@ function makeProxy() {
   return { proxy, client, createdCount: () => created };
 }
 
-// Kommandoene bruker lagrede handles og kjent adressetype, som i normal drift.
+// The commands use stored handles and a known address type, as in normal operation.
 const OPTS = { addressType: 1, storedHandles: HANDLES, lingerMs: 0 };
 
-test('motorkommando: første skriving med svar, resten rå rammer, sluttstopp', async () => {
+test('motor command: first write with response, the rest raw frames, final stop', async () => {
   const { proxy, client } = makeProxy();
   const result = await proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 0.35 });
 
   assert.equal(result.stoppedBy, 'tidsgrense');
-  assert.ok(result.repeats >= 3, `forventet flere repetisjoner, fikk ${result.repeats}`);
-  assert.equal(client.count('buildFrame'), 1, 'rammen bygges nøyaktig én gang');
-  assert.ok(client.count('writeRaw') >= 2, 'repetisjonene går som rå rammer');
-  // Første skriving (0900) og sluttstopp (ff00) går med svar.
+  assert.ok(result.repeats >= 3, `expected several repetitions, got ${result.repeats}`);
+  assert.equal(client.count('buildFrame'), 1, 'the frame is built exactly once');
+  assert.ok(client.count('writeRaw') >= 2, 'repetitions are sent as raw frames');
+  // The first write (0900) and the final stop (ff00) are sent with response.
   const writes = client.calls.filter(([n]) => n === 'gattWrite').map(([, , hex]) => hex);
   assert.deepEqual(writes, ['0900', 'ff00']);
-  // Kjent adressetype -> ingen annonseringsventing. Og ALLTID uten cache:
-  // with-cache ga umiddelbar frakoblingsloop i drift (revertert i v0.10.1).
+  // Known address type -> no waiting for advertisements. And ALWAYS without cache:
+  // with-cache caused an immediate disconnect loop in production (reverted in v0.10.1).
   assert.equal(client.count('waitForDevice'), 0);
-  assert.ok(!client.calls.find(([n]) => n === 'bleConnect')[2].useCache, 'skal koble uten cache');
+  assert.ok(!client.calls.find(([n]) => n === 'bleConnect')[2].useCache, 'must connect without cache');
 });
 
-test('nytt trykk erstatter det som kjører', async () => {
+test('a new press replaces the one that is running', async () => {
   const { proxy } = makeProxy();
   const first = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 });
   await new Promise((r) => setTimeout(r, 120));
   const second = proxy.sendCommand(MAC, 'legDown', { ...OPTS, durationSeconds: 0.25 });
 
   const [a, b] = await Promise.all([first, second]);
-  assert.equal(a.stoppedBy, 'erstattet', 'den gamle bevegelsen ble erstattet');
-  assert.equal(b.stoppedBy, 'tidsgrense', 'den nye kjørte ferdig');
+  assert.equal(a.stoppedBy, 'erstattet', 'the old movement was replaced');
+  assert.equal(b.stoppedBy, 'tidsgrense', 'the new one ran to completion');
 });
 
-test('bare det nyeste av flere køede trykk kjører', async () => {
+test('only the newest of several queued presses runs', async () => {
   const { proxy } = makeProxy();
   const first = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 0.3 });
   const second = proxy.sendCommand(MAC, 'backUp', { ...OPTS, durationSeconds: 0.3 });
@@ -109,19 +109,19 @@ test('bare det nyeste av flere køede trykk kjører', async () => {
 
   const [a, b, c] = await Promise.all([first, second, third]);
   assert.equal(a.stoppedBy, 'erstattet');
-  assert.equal(b.repeats, 0, 'det midterste trykket kjørte aldri');
+  assert.equal(b.repeats, 0, 'the middle press never ran');
   assert.equal(b.stoppedBy, 'erstattet');
   assert.equal(c.stoppedBy, 'tidsgrense');
 });
 
-test('stopp uten noe å stoppe er en no-op uten oppkobling', async () => {
+test('stop with nothing to stop is a no-op without connecting', async () => {
   const { proxy, createdCount } = makeProxy();
   const result = await proxy.stop(MAC, { lingerMs: 20000 });
   assert.equal(result.noop, true);
-  assert.equal(createdCount(), 0, 'ingen klient ble opprettet');
+  assert.equal(createdCount(), 0, 'no client was created');
 });
 
-test('stopp avbryter det som kjører', async () => {
+test('stop interrupts what is running', async () => {
   const { proxy } = makeProxy();
   const moving = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 });
   await new Promise((r) => setTimeout(r, 120));
@@ -133,26 +133,26 @@ test('stopp avbryter det som kjører', async () => {
   assert.equal(result.stoppedBy, 'stopp');
 });
 
-test('etter stopp beveger ingenting seg — verken kjørende eller køede trykk', async () => {
+test('after stop nothing moves, neither running nor queued presses', async () => {
   const { proxy, client } = makeProxy();
-  // Bruker trykker opp, så ned, så stopp — raskt etter hverandre. Uansett
-  // hvilket trykk som rakk å starte, skal INGENTING kjøre videre etter stopp.
+  // The user presses up, then down, then stop, in quick succession. Whichever
+  // press managed to start, NOTHING may keep running after stop.
   const first = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 });
   const second = proxy.sendCommand(MAC, 'legDown', { ...OPTS, durationSeconds: 5 });
   await new Promise((r) => setTimeout(r, 60));
   await proxy.stop(MAC, { lingerMs: 0 });
 
   const [a, b] = await Promise.all([first, second]);
-  assert.notEqual(a.stoppedBy, 'tidsgrense', 'første trykket løp ikke ut tiden');
-  assert.notEqual(b.stoppedBy, 'tidsgrense', 'andre trykket løp ikke ut tiden');
+  assert.notEqual(a.stoppedBy, 'tidsgrense', 'the first press did not run out its time');
+  assert.notEqual(b.stoppedBy, 'tidsgrense', 'the second press did not run out its time');
 
-  // Og ingen flere bevegelsesrammer skrives etter at stoppen har landet.
+  // And no more movement frames are written after the stop has landed.
   const writesAtStop = client.count('writeRaw');
   await new Promise((r) => setTimeout(r, 300));
-  assert.equal(client.count('writeRaw'), writesAtStop, 'ingen skrivinger etter stopp');
+  assert.equal(client.count('writeRaw'), writesAtStop, 'no writes after stop');
 });
 
-test('lys under bevegelse går i side-kanalen, ikke i kø bak den', async () => {
+test('light during movement goes through the side channel, not queued behind it', async () => {
   const { proxy, client } = makeProxy();
   const started = Date.now();
   const moving = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 0.6 });
@@ -162,20 +162,20 @@ test('lys under bevegelse går i side-kanalen, ikke i kø bak den', async () => 
   const lightDoneAfter = Date.now() - started;
 
   assert.equal(light.repeats, 1);
-  assert.ok(lightDoneAfter < 500, `lyset ventet ikke på bevegelsen (${lightDoneAfter} ms)`);
+  assert.ok(lightDoneAfter < 500, `the light did not wait for the movement (${lightDoneAfter} ms)`);
 
   const result = await moving;
-  assert.equal(result.stoppedBy, 'tidsgrense', 'bevegelsen ble IKKE avbrutt av lyset');
+  assert.equal(result.stoppedBy, 'tidsgrense', 'the movement was NOT interrupted by the light');
   const writes = client.calls.filter(([n]) => n === 'gattWrite').map(([, , hex]) => hex);
-  assert.ok(writes.includes('9200'), 'lyskommandoen ble faktisk skrevet');
+  assert.ok(writes.includes('9200'), 'the light command was actually written');
 });
 
-test('annonseringsabonnementet følger BLE-økten, og slippes ETTER frakobling', async () => {
-  // Bevist mot maskinvare 2026-08-14: uten aktivt abonnement river ESPHome
-  // tilkoblingsforsøket umiddelbart. Og slippes abonnementet FØR frakobling,
-  // river det linken. Begge invariantene låses her.
+test('the advertisement subscription follows the BLE session and is released AFTER disconnect', async () => {
+  // Proven against hardware 2026-08-14: without an active subscription ESPHome
+  // tears down the connection attempt immediately. And if the subscription is
+  // released BEFORE disconnect, it tears down the link. Both invariants are locked here.
   const { proxy, client } = makeProxy();
-  await proxy.sendCommand(MAC, 'lightOn', OPTS);   // lingerMs 0 -> full syklus
+  await proxy.sendCommand(MAC, 'lightOn', OPTS);   // lingerMs 0 -> full cycle
 
   const names = client.calls.map(([n]) => n);
   const acquire = names.indexOf('advAcquire');
@@ -183,27 +183,27 @@ test('annonseringsabonnementet følger BLE-økten, og slippes ETTER frakobling',
   const disconnect = names.indexOf('bleDisconnect');
   const release = names.indexOf('advRelease');
 
-  assert.ok(acquire >= 0 && acquire < connect, 'abonner FØR tilkobling');
-  assert.ok(disconnect >= 0, 'BLE kobles ned');
-  assert.ok(release > disconnect, 'abonnementet slippes ETTER BLE-frakobling');
-  assert.equal(client.count('advAcquire'), client.count('advRelease'), 'balansert refcount');
+  assert.ok(acquire >= 0 && acquire < connect, 'subscribe BEFORE connecting');
+  assert.ok(disconnect >= 0, 'BLE is disconnected');
+  assert.ok(release > disconnect, 'the subscription is released AFTER the BLE disconnect');
+  assert.equal(client.count('advAcquire'), client.count('advRelease'), 'balanced refcount');
 });
 
-test('feilet tilkobling slipper abonnementet igjen', async () => {
+test('a failed connection releases the subscription again', async () => {
   const { proxy, client } = makeProxy();
-  client.bleConnect = async () => { throw new Error('BLE-tilkobling avvist (error=62)'); };
+  client.bleConnect = async () => { throw new Error('BLE connection refused (error=62)'); };
   await assert.rejects(proxy.sendCommand(MAC, 'lightOn', OPTS));
-  assert.equal(client.count('advAcquire'), client.count('advRelease'), 'ingen lekkasje ved feil');
+  assert.equal(client.count('advAcquire'), client.count('advRelease'), 'no leak on failure');
 });
 
-// En bevegelseskommando er ikke idempotent: skrives den to ganger, kan sengen
-// gå lenger enn brukeren ba om. Den eneste tillatte gjentakelsen er etter ATT 5
-// (Insufficient Authentication), som betyr at skrivingen ble AVVIST, ikke utført.
+// A movement command is not idempotent: written twice, the bed may move further
+// than the user asked for. The only permitted retry is after ATT 5
+// (Insufficient Authentication), which means the write was REJECTED, not executed.
 
-test('en fersk økt replayer ikke en bevegelseskommando som feilet', async () => {
+test('a fresh session does not replay a movement command that failed', async () => {
   const { proxy, client } = makeProxy();
   client.failNextWrites = 1;
-  client.failWriteWith = -1;        // lokal ESP-feil: utfallet er ukjent
+  client.failWriteWith = -1;        // local ESP error: the outcome is unknown
 
   await assert.rejects(
     proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 }),
@@ -211,22 +211,22 @@ test('en fersk økt replayer ikke en bevegelseskommando som feilet', async () =>
   );
 
   const movement = client.writes.filter((w) => w.hex === '0900');
-  assert.equal(movement.length, 1, 'bevegelsen ble forsøkt nøyaktig én gang');
-  assert.equal(client.count('writeRaw'), 0, 'ingen repetisjoner ble sendt');
+  assert.equal(movement.length, 1, 'the movement was attempted exactly once');
+  assert.equal(client.count('writeRaw'), 0, 'no repetitions were sent');
 });
 
-test('ATT 5 bonder på nytt og skriver om — den skrivingen ble avvist, ikke utført', async () => {
+test('ATT 5 bonds again and rewrites: that write was rejected, not executed', async () => {
   const { proxy, client } = makeProxy();
   client.failNextWrites = 1;
   client.failWriteWith = 5;
 
   const result = await proxy.sendCommand(MAC, 'lightOn', OPTS);
   assert.equal(result.repeats, 1);
-  assert.equal(client.count('blePair'), 2, 'bonding ble gjort på nytt');
+  assert.equal(client.count('blePair'), 2, 'bonding was done again');
   assert.equal(client.writes.filter((w) => w.hex === '9200').length, 2);
 });
 
-test('to senger er isolert: kommandoer krysser ikke, og den ene avbryter ikke den andre', async () => {
+test('two beds are isolated: commands do not cross, and one does not interrupt the other', async () => {
   const OTHER = 'F9:A0:BE:5F:BF:A6';
   const { proxy, client } = makeProxy();
 
@@ -234,19 +234,19 @@ test('to senger er isolert: kommandoer krysser ikke, og den ene avbryter ikke de
   const b = proxy.sendCommand(OTHER, 'backDown', { ...OPTS, durationSeconds: 0.4 });
   const [ra, rb] = await Promise.all([a, b]);
 
-  // Billettlogikken er per seng — ingen av dem skal ha blitt «erstattet».
+  // The ticket logic is per bed: neither of them should have been "erstattet".
   assert.equal(ra.stoppedBy, 'tidsgrense');
   assert.equal(rb.stoppedBy, 'tidsgrense');
 
-  // Og hver seng fikk kun sine egne bytes.
+  // And each bed got only its own bytes.
   const forA = client.writes.concat(client.frames).filter((w) => w.mac === MAC).map((w) => w.hex);
   const forB = client.writes.concat(client.frames).filter((w) => w.mac === OTHER).map((w) => w.hex);
-  assert.ok(forA.includes('0900') && !forA.includes('0a00'), 'seng A fikk bare sin kommando');
-  assert.ok(forB.includes('0a00') && !forB.includes('0900'), 'seng B fikk bare sin kommando');
-  assert.equal(client.calls.filter(([n]) => n === 'bleConnect').length, 2, 'én økt per seng');
+  assert.ok(forA.includes('0900') && !forA.includes('0a00'), 'bed A got only its command');
+  assert.ok(forB.includes('0a00') && !forB.includes('0900'), 'bed B got only its command');
+  assert.equal(client.calls.filter(([n]) => n === 'bleConnect').length, 2, 'one session per bed');
 });
 
-test('stopp på én seng rører ikke den andre', async () => {
+test('stop on one bed does not touch the other', async () => {
   const OTHER = 'F9:A0:BE:5F:BF:A6';
   const { proxy } = makeProxy();
 
@@ -256,25 +256,25 @@ test('stopp på én seng rører ikke den andre', async () => {
   await proxy.stop(MAC, { lingerMs: 0 });
 
   assert.equal((await a).stoppedBy, 'stopp');
-  assert.equal((await b).stoppedBy, 'tidsgrense', 'den andre sengen kjørte ferdig');
+  assert.equal((await b).stoppedBy, 'tidsgrense', 'the other bed ran to completion');
 });
 
-test('to samtidige kommandoer gir ÉN TCP-oppkobling, ikke to', async () => {
+test('two simultaneous commands give ONE TCP connection, not two', async () => {
   const OTHER = 'F9:A0:BE:5F:BF:A6';
   const { proxy, client, createdCount } = makeProxy();
 
-  // Begge treffer _ensureClient før den første er ferdig — dette er racen som
-  // ellers ville gitt to sockets mot samme proxy.
+  // Both hit _ensureClient before the first has finished: this is the race that
+  // would otherwise give two sockets against the same proxy.
   await Promise.all([
     proxy.sendCommand(MAC, 'lightOn', OPTS),
     proxy.sendCommand(OTHER, 'lightOn', OPTS),
   ]);
 
-  assert.equal(createdCount(), 1, 'nøyaktig én klient ble opprettet');
-  assert.equal(client.count('connect'), 1, 'nøyaktig én oppkobling');
+  assert.equal(createdCount(), 1, 'exactly one client was created');
+  assert.equal(client.count('connect'), 1, 'exactly one connection');
 });
 
-test('100 raske trykk: alle settles, bare det siste kjører, køen vokser ikke', async () => {
+test('100 rapid presses: all settle, only the last one runs, the queue does not grow', async () => {
   const { proxy, client } = makeProxy();
 
   const presses = [];
@@ -283,43 +283,43 @@ test('100 raske trykk: alle settles, bare det siste kjører, køen vokser ikke',
       { ...OPTS, durationSeconds: i === 99 ? 0.25 : 5 }));
   }
 
-  const results = await Promise.all(presses);   // ingen henger, ingen kaster
+  const results = await Promise.all(presses);   // none hang, none throw
   const ran = results.filter((r) => r.repeats > 0);
 
   assert.equal(results.length, 100);
-  assert.equal(ran.length, 1, 'nøyaktig ett trykk beveget sengen');
-  assert.equal(results[99].stoppedBy, 'tidsgrense', 'det siste trykket er det som kjørte');
-  assert.ok(client.count('bleConnect') <= 2, `få oppkoblinger, ikke 100 (${client.count('bleConnect')})`);
+  assert.equal(ran.length, 1, 'exactly one press moved the bed');
+  assert.equal(results[99].stoppedBy, 'tidsgrense', 'the last press is the one that ran');
+  assert.ok(client.count('bleConnect') <= 2, `few connections, not 100 (${client.count('bleConnect')})`);
 
-  // Køen er per seng — én kjede, ikke 100 akkumulerte.
+  // The queue is per bed: one chain, not 100 accumulated ones.
   assert.equal(proxy._queues.size, 1);
-  assert.equal(proxy._running.size, 0, 'ingenting står igjen som kjørende');
+  assert.equal(proxy._running.size, 0, 'nothing is left running');
 });
 
-test('ATT 1 forkaster de lagrede handles og replayer ikke kommandoen', async () => {
+test('ATT 1 discards the stored handles and does not replay the command', async () => {
   const { proxy, client } = makeProxy();
   client.failNextWrites = 1;
   client.failWriteWith = 1;                    // Invalid Handle
 
   await assert.rejects(proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 }));
 
-  assert.equal(client.writes.filter((w) => w.hex === '0900').length, 1, 'ingen replay');
-  assert.equal(proxy._handles.has(MAC), false, 'handle-cachen ble kastet');
+  assert.equal(client.writes.filter((w) => w.hex === '0900').length, 1, 'no replay');
+  assert.equal(proxy._handles.has(MAC), false, 'the handle cache was thrown away');
 });
 
-test('handles fra én seng brukes aldri på en annen', async () => {
+test('handles from one bed are never used on another', async () => {
   const OTHER = 'F9:A0:BE:5F:BF:A6';
   const { proxy, client } = makeProxy();
 
-  // Seng A har lagrede handles på 16. Seng B oppdager sine egne, som ligger
-  // et annet sted — de to skal ikke kunne blandes.
+  // Bed A has stored handles at 16. Bed B discovers its own, which are
+  // somewhere else: the two must not be able to get mixed up.
   client.getServices = async () => ([{
     uuid: '99fa0001338a10248a49009c0215f78a',
     characteristics: [{ uuid: '99fa0002338a10248a49009c0215f78a', handle: 41, descriptors: [] }],
   }]);
 
   await proxy.sendCommand(MAC, 'lightOn', OPTS);                              // handles = 16
-  await proxy.sendCommand(OTHER, 'lightOn', { ...OPTS, storedHandles: null }); // oppdager 41
+  await proxy.sendCommand(OTHER, 'lightOn', { ...OPTS, storedHandles: null }); // discovers 41
 
   assert.equal(proxy._handles.get(MAC).commandHandle, 16);
   assert.equal(proxy._handles.get(OTHER).commandHandle, 41);
@@ -327,24 +327,24 @@ test('handles fra én seng brukes aldri på en annen', async () => {
   assert.deepEqual(client.writes.filter((w) => w.mac === OTHER).map((w) => w.handle), [41]);
 });
 
-// Sletting av en seng. Proxyen kjenner ingen Homey-enheter, så uten forget()
-// ville bevegelsen fortsatt til sikkerhetsgrensen etter at enheten var borte.
+// Deleting a bed. The proxy knows nothing about Homey devices, so without forget()
+// the movement would continue to the safety limit after the device was gone.
 
-test('uten forget() ville bevegelsen fortsatt etter sletting — defekten', async () => {
+test('without forget() the movement would continue after deletion: the defect', async () => {
   const { proxy, client } = makeProxy();
   const moving = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 });
   await new Promise((r) => setTimeout(r, 150));
 
-  // Ingen forget: dette er tilstanden slik den var før fiksen.
+  // No forget: this is the state as it was before the fix.
   const at = client.count('writeRaw');
   await new Promise((r) => setTimeout(r, 200));
-  assert.ok(client.count('writeRaw') > at, 'motoren drives fortsatt');
+  assert.ok(client.count('writeRaw') > at, 'the motor is still being driven');
 
-  await proxy.stop(MAC, { lingerMs: 0 });   // rydd opp etter testen
+  await proxy.stop(MAC, { lingerMs: 0 });   // clean up after the test
   await moving;
 });
 
-test('forget() stopper bevegelsen straks og slipper økten', async () => {
+test('forget() stops the movement at once and releases the session', async () => {
   const { proxy, client } = makeProxy();
   const moving = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 });
   await new Promise((r) => setTimeout(r, 150));
@@ -354,24 +354,24 @@ test('forget() stopper bevegelsen straks og slipper økten', async () => {
   const result = await moving;
   assert.equal(result.stoppedBy, 'slettet');
 
-  // Ingen skrivinger etter at sengen ble sluppet.
+  // No writes after the bed has been released.
   const at = client.count('writeRaw');
   await new Promise((r) => setTimeout(r, 300));
-  assert.equal(client.count('writeRaw'), at, 'motoren drives ikke videre');
+  assert.equal(client.count('writeRaw'), at, 'the motor is not driven any further');
 
-  assert.equal(proxy._live.has(MAC), false, 'BLE-økten er sluppet');
+  assert.equal(proxy._live.has(MAC), false, 'the BLE session is released');
   assert.equal(proxy._running.has(MAC), false);
   assert.equal(proxy._handles.has(MAC), false);
-  assert.ok(client.count('bleDisconnect') >= 1, 'linken ble koblet ned');
+  assert.ok(client.count('bleDisconnect') >= 1, 'the link was disconnected');
 });
 
-test('forget() kobler ikke opp på nytt bare for å sende stopp', async () => {
+test('forget() does not reconnect just to send stop', async () => {
   const { proxy, createdCount } = makeProxy();
-  proxy.forget(MAC);                       // ingenting kjører, ingen økt
-  assert.equal(createdCount(), 0, 'ingen klient ble opprettet');
+  proxy.forget(MAC);                       // nothing running, no session
+  assert.equal(createdCount(), 0, 'no client was created');
 });
 
-test('forget() er idempotent', async () => {
+test('forget() is idempotent', async () => {
   const { proxy } = makeProxy();
   const moving = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 });
   await new Promise((r) => setTimeout(r, 120));
@@ -381,9 +381,9 @@ test('forget() er idempotent', async () => {
   assert.doesNotThrow(() => proxy.forget(MAC));
 });
 
-test('sletting midt i en rekke trykk lar ingen av dem løpe videre', async () => {
-  // Det andre trykket overtar med én gang (billettlogikken), så det er DET som
-  // kjører når slettingen kommer. Poenget er at ingen av dem overlever den.
+test('deletion in the middle of a series of presses lets none of them keep running', async () => {
+  // The second press takes over at once (the ticket logic), so THAT is the one
+  // running when the deletion arrives. The point is that neither survives it.
   const { proxy, client } = makeProxy();
   const first = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 });
   const second = proxy.sendCommand(MAC, 'legDown', { ...OPTS, durationSeconds: 5 });
@@ -392,17 +392,17 @@ test('sletting midt i en rekke trykk lar ingen av dem løpe videre', async () =>
   proxy.forget(MAC);
   const [a, b] = await Promise.all([first, second]);
 
-  assert.notEqual(a.stoppedBy, 'tidsgrense', 'det første trykket løp ikke ut tiden');
-  assert.equal(b.stoppedBy, 'slettet', 'det kjørende trykket ble avbrutt av slettingen');
+  assert.notEqual(a.stoppedBy, 'tidsgrense', 'the first press did not run out its time');
+  assert.equal(b.stoppedBy, 'slettet', 'the running press was interrupted by the deletion');
 
   const at = client.count('writeRaw');
   await new Promise((r) => setTimeout(r, 250));
-  assert.equal(client.count('writeRaw'), at, 'ingen skrivinger etter slettingen');
+  assert.equal(client.count('writeRaw'), at, 'no writes after the deletion');
 });
 
-test('et trykk som kommer ETTER sletting starter ikke bevegelsen på nytt', async () => {
-  // Billetten ble bumpet av forget(), så et trykk som allerede lå i kjeden når
-  // slettingen skjedde blir forbigått i stedet for å starte motoren etterpå.
+test('a press that arrives AFTER deletion does not restart the movement', async () => {
+  // The ticket was bumped by forget(), so a press that was already in the chain when
+  // the deletion happened is passed over instead of starting the motor afterwards.
   const { proxy } = makeProxy();
   const moving = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 });
   const ticketBefore = proxy._latest.get(MAC);
@@ -411,10 +411,10 @@ test('et trykk som kommer ETTER sletting starter ikke bevegelsen på nytt', asyn
   proxy.forget(MAC);
   await moving;
 
-  assert.ok(proxy._latest.get(MAC) > ticketBefore, 'billetten ble ugyldiggjort');
+  assert.ok(proxy._latest.get(MAC) > ticketBefore, 'the ticket was invalidated');
 });
 
-test('sletting av seng A rører ikke seng B', async () => {
+test('deleting bed A does not touch bed B', async () => {
   const OTHER = 'F9:A0:BE:5F:BF:A6';
   const { proxy, client } = makeProxy();
 
@@ -425,32 +425,32 @@ test('sletting av seng A rører ikke seng B', async () => {
   proxy.forget(MAC);
 
   assert.equal((await a).stoppedBy, 'slettet');
-  assert.equal((await b).stoppedBy, 'tidsgrense', 'seng B kjørte ferdig som normalt');
+  assert.equal((await b).stoppedBy, 'tidsgrense', 'bed B ran to completion as normal');
 
-  // B fikk sine egne bytes hele veien, og bare A ble koblet ned.
-  assert.ok(client.writes.some((w) => w.mac === OTHER && w.hex === 'ff00'), 'B fikk sin sluttstopp');
+  // B got its own bytes all the way, and only A was disconnected.
+  assert.ok(client.writes.some((w) => w.mac === OTHER && w.hex === 'ff00'), 'B got its final stop');
   const disconnects = client.calls.filter(([n]) => n === 'bleDisconnect').map(([, mac]) => mac);
   assert.ok(disconnects.includes(MAC));
 });
 
-test('sletting av en seng som står stille rører ikke den andre', async () => {
+test('deleting a bed that is standing still does not touch the other', async () => {
   const OTHER = 'F9:A0:BE:5F:BF:A6';
   const { proxy } = makeProxy();
   const b = proxy.sendCommand(OTHER, 'legUp', { ...OPTS, durationSeconds: 0.4 });
-  proxy.forget(MAC);                       // A har aldri gjort noe
+  proxy.forget(MAC);                       // A has never done anything
   assert.equal((await b).stoppedBy, 'tidsgrense');
 });
 
-// Adressetypen er et gjett når annonseringen ikke oppgir den, og et bomgjett
-// ser nøyaktig ut som «sengen er utenfor paringsvinduet». Derfor ett forsøk til.
+// The address type is a guess when the advertisement does not state it, and a
+// wrong guess looks exactly like "the bed is outside the pairing window". Hence one more try.
 
-test('tilkobling avvist med 133 prøves på nytt med motsatt adressetype', async () => {
+test('a connection refused with 133 is retried with the opposite address type', async () => {
   const { proxy, client } = makeProxy();
   const tried = [];
   client.bleConnect = async (mac, options) => {
     tried.push(options.addressType);
     if (tried.length === 1) {
-      const error = new Error('BLE-tilkobling avvist');
+      const error = new Error('BLE connection refused');
       error.bleError = 133;
       throw error;
     }
@@ -458,37 +458,37 @@ test('tilkobling avvist med 133 prøves på nytt med motsatt adressetype', async
   };
 
   const result = await proxy.sendCommand(MAC, 'lightOn', { ...OPTS, addressType: 1 });
-  assert.deepEqual(tried, [1, 0], 'først den lagrede typen, så den motsatte');
-  assert.equal(result.addressType, 0, 'typen som virket rapporteres tilbake');
+  assert.deepEqual(tried, [1, 0], 'first the stored type, then the opposite one');
+  assert.equal(result.addressType, 0, 'the type that worked is reported back');
 });
 
-test('andre tilkoblingsfeil prøves ikke på nytt', async () => {
+test('other connection errors are not retried', async () => {
   const { proxy, client } = makeProxy();
   let calls = 0;
   client.bleConnect = async () => {
     calls++;
-    const error = new Error('proxyen er nede');
+    const error = new Error('the proxy is down');
     error.bleError = 5;
     throw error;
   };
 
-  await assert.rejects(proxy.sendCommand(MAC, 'lightOn', OPTS), /proxyen er nede/);
-  assert.equal(calls, 1, 'ingen blind gjentakelse på feil som ikke handler om adressetype');
+  await assert.rejects(proxy.sendCommand(MAC, 'lightOn', OPTS), /the proxy is down/);
+  assert.equal(calls, 1, 'no blind retry on errors that are not about the address type');
 });
 
-test('probe kobler til, bonder og legger på — uten å bevege sengen', async () => {
+test('probe connects, bonds and disconnects without moving the bed', async () => {
   const { proxy, client } = makeProxy();
   const result = await proxy.probe(MAC, { addressType: 1, storedHandles: HANDLES });
 
   assert.equal(client.count('bleConnect'), 1);
-  assert.equal(client.count('blePair'), 1, 'bondingen er selve beviset på at sengen slipper oss inn');
-  assert.equal(client.count('bleDisconnect'), 1, 'økten legges på igjen');
-  assert.equal(client.writes.length, 0, 'ingen skriving = sengen rører seg ikke');
-  assert.equal(client.count('advAcquire'), client.count('advRelease'), 'balansert refcount');
+  assert.equal(client.count('blePair'), 1, 'the bonding itself is the proof that the bed lets us in');
+  assert.equal(client.count('bleDisconnect'), 1, 'the session is closed again');
+  assert.equal(client.writes.length, 0, 'no write = the bed does not move');
+  assert.equal(client.count('advAcquire'), client.count('advRelease'), 'balanced refcount');
   assert.equal(result.addressType, 1);
 });
 
-test('probe lar feilen fra sengen slippe gjennom til paringen', async () => {
+test('probe lets the error from the bed pass through to pairing', async () => {
   const { proxy, client } = makeProxy();
   client.bleConnect = async () => {
     const error = new Error('The bed did not accept the connection (error 133)');
@@ -499,24 +499,24 @@ test('probe lar feilen fra sengen slippe gjennom til paringen', async () => {
   await assert.rejects(proxy.probe(MAC, { addressType: 1 }), /did not accept/);
 });
 
-test('forgetBond legger ned økten først, så fjerner bindingen', async () => {
+test('forgetBond closes the session first, then removes the bond', async () => {
   const { proxy, client } = makeProxy();
   await proxy.sendCommand(MAC, 'lightOn', { ...OPTS, lingerMs: 5000 });
-  assert.equal(proxy._live.has(MAC), true, 'dvele-økten står åpen');
+  assert.equal(proxy._live.has(MAC), true, 'the linger session is open');
 
   await proxy.forgetBond(MAC);
 
   assert.equal(client.count('bleUnpair'), 1);
-  assert.equal(proxy._live.has(MAC), false, 'økten er lagt ned');
-  assert.equal(proxy._handles.has(MAC), false, 'handles hørte til den gamle økten');
+  assert.equal(proxy._live.has(MAC), false, 'the session is closed');
+  assert.equal(proxy._handles.has(MAC), false, 'the handles belonged to the old session');
 
-  // Rekkefølgen er poenget: bindingen kan ikke fjernes mens den er i bruk.
+  // The order is the point: the bond cannot be removed while it is in use.
   const names = client.calls.map(([n]) => n);
   assert.ok(names.indexOf('bleDisconnect') < names.indexOf('bleUnpair'),
-    'nedkobling skal komme før unpair');
+    'the disconnect must come before unpair');
 });
 
-test('forgetBond rører ikke den andre sengen', async () => {
+test('forgetBond does not touch the other bed', async () => {
   const OTHER = 'F9:A0:BE:5F:BF:A6';
   const { proxy, client } = makeProxy();
   await proxy.sendCommand(OTHER, 'lightOn', { ...OPTS, lingerMs: 5000 });
@@ -524,19 +524,19 @@ test('forgetBond rører ikke den andre sengen', async () => {
   await proxy.forgetBond(MAC);
 
   assert.deepEqual(client.calls.filter(([n]) => n === 'bleUnpair').map(([, mac]) => mac), [MAC]);
-  assert.equal(proxy._live.has(OTHER), true, 'den andre sengens økt står urørt');
+  assert.equal(proxy._live.has(OTHER), true, "the other bed's session is untouched");
 });
 
-test('død dvele-økt gjenåpnes automatisk med ett nytt forsøk', async () => {
+test('a dead linger session is reopened automatically with one new attempt', async () => {
   const { proxy, client } = makeProxy();
-  // Første kommando etablerer økten og lar den dvele.
+  // The first command establishes the session and lets it linger.
   await proxy.sendCommand(MAC, 'lightOn', { ...OPTS, lingerMs: 5000 });
   assert.equal(client.count('bleConnect'), 1);
 
-  // Neste kommando treffer en gjenbrukt økt der linken i virkeligheten er død.
+  // The next command hits a reused session where the link is in reality dead.
   client.failNextWrites = 1;
   const result = await proxy.sendCommand(MAC, 'lightOff', { ...OPTS, lingerMs: 0 });
 
   assert.equal(result.repeats, 1);
-  assert.equal(client.count('bleConnect'), 2, 'økten ble kastet og åpnet på nytt');
+  assert.equal(client.count('bleConnect'), 2, 'the session was thrown away and opened again');
 });

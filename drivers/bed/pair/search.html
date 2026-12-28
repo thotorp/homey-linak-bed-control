@@ -1,17 +1,19 @@
 <!--
-  Steg 4: finn sengen og legg den til.
+  Step 4: find the bed and add it.
 
-  Egen visning i stedet for list_devices-malen, fordi malen viser samme tomme
-  skjerm i to situasjoner som krever helt ulik handling: sengen svarte ikke
-  (ta strømbruddet på nytt), eller sengen er allerede lagt til (gjør ingenting).
+  A custom view instead of the list_devices template, because the template shows
+  the same empty screen in two situations that call for completely different
+  action: the bed did not answer (redo the power cut), or the bed is already
+  added (do nothing).
 
-  Mekanikken følger Geberit-appen, som er verifisert på denne Homeyen:
-  callback-stil på Homey.emit og egen CSS. Homey injiserer homey.js selv.
+  The mechanics follow the Geberit app, which is verified on this Homey:
+  callback style on Homey.emit and own CSS. Homey injects homey.js itself.
 
-  Filtreringen av allerede parede senger gjøres i driveren — den er malens
-  jobb, og den gjør den ikke for oss her.
+  Filtering out already paired beds is done in the driver: it is the template's
+  job, and it does not do it for us here.
 
-  Engelsk er appens grunnspråk — norsk vises kun når Homey står på norsk.
+  English is the app's base language: Norwegian only shows when Homey is set to
+  Norwegian.
 -->
 <style>
   .lb { padding: 0 24px; line-height: 1.5; }
@@ -490,14 +492,14 @@
           const picked = STRINGS[Homey.getLanguage()];
           if (picked) return picked;
         }
-      } catch (error) { /* faller gjennom til nettleserspråket */ }
+      } catch (error) { /* falls through to the browser language */ }
       const tag = String((navigator && navigator.language) || '').toLowerCase().slice(0, 2);
       return STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag] || STRINGS.en;
     }
 
-    // Homey.getLanguage finnes ikke i en paringsvisning, så gjetningen over kan
-    // bomme. Driveren vet hvilket språk Homeyen står på, og svarer på under et
-    // øyeblikk. Kommer det ikke svar, blir gjetningen stående.
+    // Homey.getLanguage does not exist in a pairing view, so the guess above can
+    // miss. The driver knows which language Homey is set to, and answers in a
+    // moment. If no answer comes, the guess stays.
     function withLanguage(done) {
       let answered = false;
       const finish = () => { if (answered) return; answered = true; done(); };
@@ -516,7 +518,7 @@
 
     let T = pickLanguage();
 
-    const titleEl = { set textContent(text) { try { Homey.setTitle(text); } catch (error) { /* pynt */ } } };
+    const titleEl = { set textContent(text) { try { Homey.setTitle(text); } catch (error) { /* cosmetic */ } } };
     const subtitleEl = document.getElementById('subtitle');
     const listEl = document.getElementById('list');
     const noteEl = document.getElementById('note');
@@ -540,8 +542,8 @@
       titleEl.textContent = T.adding;
       subtitleEl.textContent = device.name;
 
-      // rssi følger med fra driveren kun for visningen. Det skal ikke inn i
-      // enheten, så bare de fire feltene Homey faktisk bruker sendes videre.
+      // rssi comes along from the driver for the view only. It must not go into
+      // the device, so only the four fields Homey actually uses are passed on.
       Homey.createDevice({
         name: device.name,
         data: device.data,
@@ -557,10 +559,10 @@
       });
     }
 
-    // Prøv en EKTE tilkobling før enheten opprettes. Annonseringen beviser bare
-    // at sengen finnes; det er denne som avgjør om den lar seg styre. Feiler
-    // den, står brukeren fortsatt ved sengen og kan ta strømbruddet på nytt —
-    // i stedet for å oppdage det dagen etter, med vinduet for lengst ute.
+    // Try a REAL connection before the device is created. The advertisement only
+    // proves the bed exists; this is what decides whether it can be controlled.
+    // If it fails, the user is still standing by the bed and can redo the power
+    // cut, instead of finding out the next day, with the window long closed.
     function add(device) {
       listEl.innerHTML = '';
       retryEl.style.display = 'none';
@@ -575,8 +577,8 @@
           subtitleEl.textContent = '';
           note(String(error.message || error) + ' ' + T.probeHint, 'bad');
 
-          // Å legge til likevel er et gyldig valg: adressen er riktig, og
-          // Reparer-skjermen kan nullstille tilkoblingen senere.
+          // Adding anyway is a valid choice: the address is right, and the
+          // Repair screen can reset the connection later.
           const anyway = document.createElement('button');
           anyway.className = 'retry';
           anyway.textContent = T.addAnyway;
@@ -625,8 +627,8 @@
         return;
       }
 
-      // Ingen NYE senger. De to årsakene krever helt ulik handling, så de skal
-      // ikke se like ut.
+      // No NEW beds. The two causes call for completely different action, so
+      // they must not look alike.
       if (known) {
         titleEl.textContent = T.alreadyTitle;
         subtitleEl.textContent = known === 1 ? T.alreadyOne : T.alreadyMany(known);
@@ -639,11 +641,12 @@
       note(T.noneNote, 'bad');
     }
 
-    // Knapp for å liste ALT proxyen hører. Gjenkjenningen krever navnet
-    // «Bed <tall>», og det er bekreftet på TD5, men vi vet ikke at hver
-    // LINAK-boks annonserer slik. En seng som ikke matcher var før helt usynlig.
-    // Tilkoblingsprøven i add() er sikkerhetsnettet: velger brukeren noe som
-    // ikke er en seng, feiler den der, ikke etterpå.
+    // Button for listing EVERYTHING the proxy hears. Recognition requires the
+    // name "Bed <number>", and that is confirmed on TD5, but we do not know
+    // that every LINAK box advertises like this. A bed that did not match used
+    // to be completely invisible. The connection test in add() is the safety
+    // net: if the user picks something that is not a bed, it fails there, not
+    // afterwards.
     function renderAll(result) {
       const devices = (result && result.devices) || [];
 
@@ -726,8 +729,8 @@
 
     retryEl.addEventListener('click', search);
 
-    // Søket skriver sin egen statustekst i et halvt minutt, så det venter
-    // på språket. Ellers står den teksten på feil språk hele veien.
+    // The search writes its own status text for half a minute, so it waits for
+    // the language. Otherwise that text is in the wrong language all along.
     withLanguage(() => { paintTexts(); search(); });
 })();
 </script>

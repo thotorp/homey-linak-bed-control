@@ -3,9 +3,9 @@
 const Homey = require('homey');
 const { migrateCapabilities } = require('../../lib/capability-migration');
 
-// Homey har ingen «hold inne»-hendelse — en knapp gir ett trykk, uten noe
-// signal om at brukeren slapp. Derfor kjører knappene til stopp trykkes,
-// i stedet for en fast varighet.
+// Homey has no "press and hold" event: a button gives a single press, with no
+// signal that the user let go. So the buttons run until stop is pressed,
+// instead of for a fixed duration.
 const MOTOR_CAPABILITIES = Object.freeze({
   linak_bed_leg_up: 'legUp',
   linak_bed_leg_down: 'legDown',
@@ -17,8 +17,8 @@ const MOTOR_CAPABILITIES = Object.freeze({
   linak_bed_leg_relief: 'legRelief',
 });
 
-// Hva Flow-tokenet skal si om hvilken seksjon som gikk. Engelsk, som resten
-// av det brukeren ser.
+// What the Flow token says about which section moved. English, like the rest
+// of what the user sees.
 const SECTION_LABELS = Object.freeze({
   legUp: 'legs up',
   legDown: 'legs down',
@@ -30,40 +30,41 @@ const SECTION_LABELS = Object.freeze({
   legRelief: 'leg relief',
 });
 
-// Hvorfor bevegelsen tok slutt. Proxyen bruker norske interne navn, og dette
-// er oversettelsen til det som havner i en Flow. 'erstattet' står ikke her:
-// da overtok et nyere trykk, og sengen går fortsatt.
+// Why the movement ended. The proxy uses Norwegian internal names, and this is
+// the translation into what ends up in a Flow. 'erstattet' (replaced) is not
+// listed: a newer press took over then, and the bed is still moving.
 const STOP_REASONS = Object.freeze({
   stopp: 'stop was pressed',
   tidsgrense: 'the maximum run time was reached',
   slettet: 'the bed was removed',
 });
 
-// Knappene kjører til brukeren trykker stopp. Grensen er et sikkerhetsnett,
-// ikke en normal kjøretid — den slår bare inn hvis stoppen aldri kommer.
+// The buttons run until the user presses stop. The limit is a safety net, not
+// a normal run time: it only kicks in if the stop never arrives.
 const DEFAULT_MAX_RUN_SECONDS = 45;
 
-// Hvor lenge «flat» kjører nedover. Lang nok til å nå endestopp fra høyeste
-// stilling; vel framme stopper motorene av seg selv, så for mye koster
-// ingenting utover tiden.
+// How long "flat" drives downwards. Long enough to reach the end stop from the
+// highest position; once there the motors stop by themselves, so overshooting
+// costs nothing but the time.
 const DEFAULT_FLAT_SECONDS = 30;
 
-// Signalstyrke hadde ingen kilde i normal drift: RSSI følger annonseringen,
-// og en vanlig kommando hopper over annonseringsventingen fordi adressetypen
-// er lagret fra paringen. Flisen ble derfor stående på samme tall i dagevis.
+// Signal strength had no source in normal operation: RSSI follows the
+// advertisement, and an ordinary command skips the advertisement wait because
+// the address type is stored from pairing. So the tile showed the same number
+// for days.
 //
-// Et kort skann med jevne mellomrom fyller den, og forteller samtidig om
-// sengen svarer i det hele tatt. Skanning låser IKKE ut sengens fjernkontroll
-// — det er bare BLE-tilkobling som gjør det — så dette koster ingenting annet
-// enn noen sekunder med annonseringer.
+// A short scan at regular intervals fills it, and also tells whether the bed
+// answers at all. Scanning does NOT lock out the bed's remote (only a BLE
+// connection does that), so this costs nothing beyond a few seconds of
+// advertisements.
 const DEFAULT_SIGNAL_INTERVAL_MINUTES = 6 * 60;
-// 12 sekunder, ikke 8. Paringen bruker 12, og det er den lengden som er bevist
-// å finne begge sengene her — den svakeste ligger på -87 dBm og rakk ikke å
-// annonsere innenfor 8 sekunder.
+// 12 seconds, not 8. Pairing uses 12, and that is the length proven to find
+// both beds here: the weaker one is at -87 dBm and did not manage to
+// advertise within 8 seconds.
 const SIGNAL_SCAN_MS = 12000;
 const SIGNAL_FIRST_DELAY_MS = 90 * 1000;
 
-// Rekkefølgen her er den enheten skal ende opp med i appen.
+// The order here is the order the device should end up with in the app.
 const REQUIRED_CAPABILITIES = Object.freeze([
   'linak_bed_back_up',
   'linak_bed_back_down',
@@ -76,17 +77,17 @@ const REQUIRED_CAPABILITIES = Object.freeze([
   'linak_bed_both_up',
   'linak_bed_both_down',
   'linak_bed_connection',
-  // De to siste står i denne rekkefølgen fordi migreringen fjerner først og
-  // legger til etterpå: en enhet som hadde measure_signal_strength ender opp
-  // nøyaktig slik av seg selv, uten at rekkefølgen må bygges om.
+  // The last two are in this order because the migration removes first and
+  // adds afterwards: a device that had measure_signal_strength ends up exactly
+  // like this by itself, without the order having to be rebuilt.
   //
-  // measure_signal_strength er Homeys innebygde kapabilitet, og den tegner et
-  // WiFi-ikon som ikke kan overstyres. Dette er Bluetooth-signalet mellom
-  // ESP32-en og sengen, så det fikk sin egen kapabilitet med riktig ikon.
+  // measure_signal_strength is Homey's built-in capability, and it draws a
+  // WiFi icon that cannot be overridden. This is the Bluetooth signal between
+  // the ESP32 and the bed, so it got its own capability with the right icon.
   'linak_bed_signal_refresh',
   'linak_bed_signal',
-  // ESP32-ens eget WiFi-signal. Her er Homeys innebygde kapabilitet riktig
-  // brukt — dette ER WiFi, og WiFi-ikonet hører hjemme på den.
+  // The ESP32's own WiFi signal. Here Homey's built-in capability is the right
+  // one: this IS WiFi, and the WiFi icon belongs on it.
   'measure_signal_strength',
 ]);
 
@@ -96,8 +97,8 @@ class BedDevice extends Homey.Device {
     this._addressType = this.getStoreValue('addressType');
     if (this._addressType === undefined) this._addressType = null;
 
-    // GATT-handles lagret etter første tjenesteoppdagelse — sparer ~1 s per
-    // oppkobling. Forkastes i _onCommandError hvis de viser seg å være feil.
+    // GATT handles stored after the first service discovery, saving ~1 s per
+    // connection. Discarded in _onCommandError if they turn out to be wrong.
     this._storedHandles = this.getStoreValue('gattHandles') || null;
 
     await migrateCapabilities(this, REQUIRED_CAPABILITIES);
@@ -112,11 +113,11 @@ class BedDevice extends Homey.Device {
 
     await this._setConnection('idle');
     this._startSignalRefresh();
-    this.log(`LINAK-seng klar — ${this._mac}`);
+    this.log(`LINAK bed ready: ${this._mac}`);
   }
 
-  // Ulagret innstilling er udefinert på enheter som ble paret før den fantes.
-  // Standarden er på for begge.
+  // A setting that was never saved is undefined on devices paired before it
+  // existed. The default is on for both.
   _bluetoothAutoEnabled() {
     return this.getSetting('signalAutoRefresh') !== false;
   }
@@ -135,16 +136,16 @@ class BedDevice extends Homey.Device {
 
   _signalIntervalMs() {
     const minutes = Number(this.getSetting('signalIntervalMinutes'));
-    // Nedre grense 5 min: hvert skann tar 12 s, og knappen dekker behovet for
-    // et svar med én gang.
+    // Lower limit 5 min: each scan takes 12 s, and the button covers the need
+    // for an immediate answer.
     const safe = Number.isFinite(minutes) && minutes >= 5
       ? minutes : DEFAULT_SIGNAL_INTERVAL_MINUTES;
     return safe * 60 * 1000;
   }
 
-  // Første måling kommer et lite stykke etter oppstart, ikke midt i den —
-  // Homey har nok å gjøre da. Sengene sprer seg ut fra hverandre etter MAC-en,
-  // så to senger ikke skanner i samme sekund ved hver oppstart.
+  // The first measurement comes a little while after startup, not in the middle
+  // of it: Homey has enough to do then. The beds are spread apart by their MAC,
+  // so two beds do not scan in the same second at every startup.
   _startSignalRefresh() {
     this._stopSignalRefresh();
     if (!this._signalAutoEnabled()) return;
@@ -162,21 +163,21 @@ class BedDevice extends Homey.Device {
     this._signalTimer = null;
   }
 
-  // Knappen. Homey timer ut en kapabilitetslytter som bruker for lang tid, og
-  // målingen tar 12 sekunder — brukeren fikk «timeout» selv om målingen gikk
-  // helt fint. Samme grep som bevegelsesknappene: kvitter med én gang, og la
-  // jobben gå videre i bakgrunnen.
+  // The button. Homey times out a capability listener that takes too long, and
+  // the measurement takes 12 seconds: the user got "timeout" even though the
+  // measurement went fine. Same trick as the movement buttons: acknowledge at
+  // once, and let the job continue in the background.
   //
-  // Feilen forsvinner ikke: klar-status settes til «Feil» når sengen ikke
-  // svarer, og det er flisen brukeren ser på uansett.
+  // The error does not disappear: the ready status is set to "Error" when the
+  // bed does not answer, and that is the tile the user looks at anyway.
   async refreshStatus() {
-    this.measureStatus().catch((error) => this.error('Statusmåling feilet', error.message));
+    this.measureStatus().catch((error) => this.error('Status measurement failed', error.message));
     return true;
   }
 
-  // Alt som kan måles, i én omgang. Skannet er felles for Bluetooth-tallet og
-  // klar-statusen — å skanne to ganger for det samme ville vært 24 sekunder
-  // til ingen nytte.
+  // Everything that can be measured, in one go. The scan is shared by the
+  // Bluetooth number and the ready status: scanning twice for the same thing
+  // would be 24 seconds to no purpose.
   async measureStatus() {
     const entry = await this._scanForBed();
     if (entry) await this._reportSignal(entry.rssi);
@@ -189,37 +190,37 @@ class BedDevice extends Homey.Device {
       throw new Error('Neither the bed nor the proxy answered. Check that the proxy is powered and on the network.');
     }
 
-    this.log(`Statusmåling ferdig — seng ${entry ? `${entry.rssi} dBm` : 'svarte ikke'}, `
-      + `WiFi ${wifi === null ? 'ukjent' : `${wifi} dBm`}`);
+    this.log(`Status measurement done: bed ${entry ? `${entry.rssi} dBm` : 'did not answer'}, `
+      + `WiFi ${wifi === null ? 'unknown' : `${wifi} dBm`}`);
     return true;
   }
 
-  // Klar-status: sengen svarte på skannet, eller den gjorde det ikke. En
-  // bevegelse som pågår eier tilstandsfeltet og skal ikke overskrives.
+  // Ready status: the bed answered the scan, or it did not. A movement in
+  // progress owns the state field and must not be overwritten.
   async _applyReadyState(seen) {
     const state = this.getCapabilityValue('linak_bed_connection');
     if (state === 'moving' || state === 'busy') return;
     await this._setConnection(seen ? 'idle' : 'error');
   }
 
-  // Bakgrunnsarbeid: ingenting her skal nå brukeren eller velte appen. Er
-  // proxy-adressen ikke satt, kaster _proxy() — og det er riktig svar her også,
-  // bare stille.
+  // Background work: nothing here should reach the user or bring down the app.
+  // If the proxy address is not set, _proxy() throws, and that is the right
+  // answer here too, just silently.
   async _refreshSignal() {
     if (this._bluetoothAutoEnabled() || this._readyAutoEnabled()) {
       try {
         const entry = await this._scanForBed();
         if (entry && this._bluetoothAutoEnabled()) {
           await this._reportSignal(entry.rssi);
-          this.log(`Signalstyrke oppdatert: ${entry.rssi} dBm`);
+          this.log(`Signal strength updated: ${entry.rssi} dBm`);
         }
         if (!entry) {
-          this.log(`Sengen annonserte ikke innen ${SIGNAL_SCAN_MS} ms`);
+          this.log(`The bed did not advertise within ${SIGNAL_SCAN_MS} ms`);
           this._trigger('linak_bed_no_answer', {});
         }
         if (this._readyAutoEnabled()) await this._applyReadyState(Boolean(entry));
       } catch (error) {
-        this.log('Statusmåling hoppet over', error.message);
+        this.log('Status measurement skipped', error.message);
       }
     }
 
@@ -227,14 +228,14 @@ class BedDevice extends Homey.Device {
       try {
         await this._measureWifiOnce();
       } catch (error) {
-        this.log('WiFi-måling hoppet over', error.message);
+        this.log('WiFi measurement skipped', error.message);
       }
     }
   }
 
-  // WiFi-signalet leses fra proxyen, ikke fra sengen. Verdien er den samme på
-  // begge sengene — det er én ESP32 — og det er riktig: det er dén lenken som
-  // er felles for dem.
+  // The WiFi signal is read from the proxy, not from the bed. The value is the
+  // same on both beds (there is one ESP32), and that is correct: that is the
+  // link they share.
   async _measureWifiOnce() {
     if (!this.hasCapability('measure_signal_strength')) return null;
 
@@ -243,15 +244,15 @@ class BedDevice extends Homey.Device {
 
     const rounded = Math.round(dbm);
     await this.setCapabilityValue('measure_signal_strength', rounded).catch(() => {});
-    this.log(`WiFi-signal oppdatert: ${rounded} dBm`);
+    this.log(`WiFi signal updated: ${rounded} dBm`);
     return rounded;
   }
 
-  // Returnerer målt RSSI, eller null når sengen ikke svarte. Ingen annonsering
-  // betyr utenfor rekkevidde eller stille — da er det riktigere å la forrige tall
-  // stå enn å finne på et nytt.
+  // Returns the measured RSSI, or null when the bed did not answer. No
+  // advertisement means out of range or silent: then it is more correct to
+  // leave the previous number than to invent a new one.
   async _scanForBed() {
-    // Ikke stjel socketen fra en bevegelse som pågår.
+    // Do not steal the socket from a movement in progress.
     if (this.getCapabilityValue('linak_bed_connection') === 'moving') return null;
 
     const seen = await this._proxy().discover({ durationMs: SIGNAL_SCAN_MS });
@@ -263,78 +264,79 @@ class BedDevice extends Homey.Device {
     const mine = await this._scanForBed();
 
     if (!mine || !Number.isFinite(mine.rssi)) {
-      // Uten denne linja er «sengen svarte ikke» og «målingen ble aldri gjort»
-      // like tause i loggen, og de betyr helt ulike ting.
-      this.log(`Sengen annonserte ikke innen ${SIGNAL_SCAN_MS} ms — signalet står uendret`);
+      // Without this line "the bed did not answer" and "the measurement was
+      // never made" are equally silent in the log, and they mean very different
+      // things.
+      this.log(`The bed did not advertise within ${SIGNAL_SCAN_MS} ms: signal left unchanged`);
       return null;
     }
 
     await this._reportSignal(mine.rssi);
-    this.log(`Signalstyrke oppdatert: ${mine.rssi} dBm`);
+    this.log(`Signal strength updated: ${mine.rssi} dBm`);
     return mine.rssi;
   }
 
-  // Slår brukeren automatikken av eller på, skal det virke uten omstart.
+  // When the user turns the automation on or off, it must work without a restart.
   async onSettings({ changedKeys }) {
     const signalKeys = [
       'signalAutoRefresh', 'wifiAutoRefresh', 'readyAutoRefresh', 'signalIntervalMinutes',
     ];
     if (changedKeys.some((key) => signalKeys.includes(key))) {
-      // Innstillingen er ikke skrevet ennå når denne kalles, så timeren settes
-      // opp på neste tick.
+      // The setting is not written yet when this is called, so the timer is set
+      // up on the next tick.
       this.homey.setTimeout(() => this._startSignalRefresh(), 100);
     }
   }
 
-  // onDeleted er hendelsen Homey gir når BRUKEREN sletter enheten. Uten den
-  // fortsetter en bevegelse som var i gang å kjøre i proxyen — den kjenner
-  // ingen Homey-enheter og ville stoppet først på sikkerhetsgrensen.
+  // onDeleted is the event Homey emits when the USER deletes the device. Without
+  // it a movement in progress keeps running in the proxy, which knows nothing
+  // about Homey devices and would only stop at the safety limit.
   async onDeleted() {
     this._stopSignalRefresh();
     this.homey.app.forgetBed(this._mac);
-    this.log(`Seng slettet — ${this._mac} sluppet`);
-    // Gruppa teller sengene på nytt uten denne.
+    this.log(`Bed deleted: ${this._mac} released`);
+    // The group counts the beds again without this one.
     this._notifyGroups();
     this._notifyLightsGone();
   }
 
-  // homey.setInterval ryddes automatisk når instansen rives, men en slettet
-  // seng skal slutte å skanne med én gang — ikke først når appen stopper.
+  // homey.setInterval is cleared automatically when the instance is torn down,
+  // but a deleted bed should stop scanning at once, not when the app stops.
   async onUninit() {
     this._stopSignalRefresh();
   }
 
-  // --- Reparasjon -----------------------------------------------------------
+  // --- Repair ---------------------------------------------------------------
 
-  // Det brukeren mener med «start appen på nytt»: slipp BLE-økten for denne
-  // sengen og riv ned proxy-klienten, så neste kommando bygger alt friskt.
-  // En app kan ikke restarte seg selv gjennom SDK-et, men dette er den delen
-  // en restart faktisk fikser.
+  // What the user means by "restart the app": release the BLE session for this
+  // bed and tear down the proxy client, so the next command builds everything
+  // fresh. An app cannot restart itself through the SDK, but this is the part
+  // that a restart actually fixes.
   async resetConnection() {
     this.homey.app.forgetBed(this._mac);
     this.homey.app.resetProxy();
     await this._setConnection('idle');
-    this.log('Tilkoblingen nullstilt fra reparasjonsvisningen');
+    this.log('Connection reset from the repair view');
     return true;
   }
 
-  // Lagrede GATT-handles sparer ~1 s per oppkobling, men blir feil hvis sengen
-  // har fått ny firmware. ATT-feil 1 rydder dem av seg selv; dette er veien ut
-  // når sengen svarer med noe annet i stedet.
+  // Stored GATT handles save ~1 s per connection, but become wrong if the bed
+  // has received new firmware. ATT error 1 clears them on its own; this is the
+  // way out when the bed answers with something else instead.
   async forgetStoredHandles() {
     this._storedHandles = null;
     await this.unsetStoreValue('gattHandles').catch(() => {});
-    this.log('Lagrede GATT-handles tømt fra reparasjonsvisningen');
+    this.log('Stored GATT handles cleared from the repair view');
     return true;
   }
 
-  // Siste utvei når sengen nekter tilkobling: be proxyen glemme bindingen mot
-  // nettopp denne sengen. De lagrede handles hører til økten som nå er borte,
-  // så de kastes samtidig.
+  // Last resort when the bed refuses to connect: ask the proxy to forget the
+  // bond with this particular bed. The stored handles belong to the session
+  // that is now gone, so they are thrown away at the same time.
   async forgetBond() {
     await this._proxy().forgetBond(this._mac);
     await this.forgetStoredHandles();
-    this.log('Bindingen mot sengen er glemt — neste tilkobling bonder på nytt');
+    this.log('Forgot the bond with the bed: the next connection bonds again');
     return true;
   }
 
@@ -342,14 +344,15 @@ class BedDevice extends Homey.Device {
     return this.homey.app.getProxy();
   }
 
-  // Fyr-og-glem, som varslingen til gruppa og lysenheten: en feil i et
-  // Flow-kort skal aldri velte kommandoen som er på vei til sengen.
+  // Fire and forget, like the notifications to the group and the light device:
+  // an error in a Flow card must never bring down the command on its way to
+  // the bed.
   _trigger(id, tokens, state = undefined) {
     try {
       this.homey.flow.getDeviceTriggerCard(id).trigger(this, tokens, state)
-        .catch((error) => this.error(`Trigger ${id} feilet`, error.message));
+        .catch((error) => this.error(`Trigger ${id} failed`, error.message));
     } catch (error) {
-      this.error(`Trigger ${id} finnes ikke`, error.message);
+      this.error(`Trigger ${id} does not exist`, error.message);
     }
   }
 
@@ -359,9 +362,9 @@ class BedDevice extends Homey.Device {
     this._notifyGroups();
   }
 
-  // «Begge senger» viser summen av sengene, så den må få vite når denne endrer
-  // seg. Fyr-og-glem: gruppa er pynt, og en feil her skal ikke velte en
-  // kommando som er på vei til sengen.
+  // "Both beds" shows the sum of the beds, so it has to be told when this one
+  // changes. Fire and forget: the group is cosmetic, and an error here must not
+  // bring down a command on its way to the bed.
   _notifyGroups() {
     try {
       for (const group of this.homey.drivers.getDriver('all_beds').getDevices()) {
@@ -370,30 +373,30 @@ class BedDevice extends Homey.Device {
         }
       }
     } catch (error) {
-      // Gruppa finnes ikke nødvendigvis — den er en valgfri enhet.
+      // The group does not necessarily exist: it is an optional device.
     }
   }
 
-  // Lysenheten er valgfri, men finnes den, skal bryteren der vise det samme som
-  // sengen. Settes lyset fra sengens egen knapp, et Flow-kort eller gruppa, får
-  // lysenheten vite det her. Uten dette ville bryteren stått og løyet, og da
-  // lyver Google Home like mye.
+  // The light device is optional, but if it exists, its switch must show the
+  // same as the bed. If the light is set from the bed's own button, a Flow card
+  // or the group, the light device is told here. Without this the switch would
+  // be lying, and then Google Home lies just as much.
   _notifyLights(on) {
     this._eachLight((light) => light.syncFromBed(on));
   }
 
-  // Sengen er slettet: lysenheten har ingenting å styre lenger.
+  // The bed is deleted: the light device has nothing left to control.
   _notifyLightsGone() {
     this._eachLight((light) => light.bedGone());
   }
 
-  // Fyr-og-glem, som gruppevarslingen: en feil her skal ikke velte kommandoen
-  // som er på vei til sengen.
+  // Fire and forget, like the group notification: an error here must not bring
+  // down the command on its way to the bed.
   _eachLight(action) {
     try {
       for (const light of this.homey.drivers.getDriver('bed_light').getDevices()) {
-        // Gruppelyset har ingen MAC og skal vite om hver seng: det leser
-        // tilstanden av alle sammen og er på først når hver av dem er på.
+        // The group light has no MAC and must hear about every bed: it reads
+        // the state of all of them and is on only when each one is on.
         if (!light.getStoreValue('group')) {
           const mac = String(light.getStoreValue('mac') || '').toUpperCase();
           if (mac !== String(this._mac).toUpperCase()) continue;
@@ -401,7 +404,7 @@ class BedDevice extends Homey.Device {
         Promise.resolve(action(light)).catch(() => {});
       }
     } catch (error) {
-      // Lysenheten er en valgfri enhet, akkurat som gruppa.
+      // The light device is an optional device, just like the group.
     }
   }
 
@@ -409,16 +412,17 @@ class BedDevice extends Homey.Device {
     if (!Number.isFinite(rssi)) return;
     if (!this.hasCapability('linak_bed_signal')) return;
 
-    // Forrige verdi før den overskrives: terskelkortet skal fyre på selve
-    // KRYSSINGEN, ikke på hver måling som ligger under nivået. Hvilket nivå det
-    // er vet bare den enkelte flowen, så sammenligningen gjøres i app.js med
-    // tilstanden vi sender med her.
+    // The previous value before it is overwritten: the threshold card must fire
+    // on the CROSSING itself, not on every measurement below the level. Which
+    // level that is, only the individual flow knows, so the comparison is done
+    // in app.js with the state we send along here.
     const previous = this.getCapabilityValue('linak_bed_signal');
     await this.setCapabilityValue('linak_bed_signal', rssi).catch(() => {});
 
-    // Tidspunktet lagres, ikke bare verdien: appinnstillingene viser «sist
-    // signal», og et tall uten alder sier ingenting om sengen fortsatt svarer.
-    // Store og ikke et felt i minnet, siden en omstart ellers ville nullet det.
+    // The time is stored, not just the value: the app settings show the "last
+    // signal", and a number without an age says nothing about whether the bed
+    // still answers. Store and not a field in memory, since a restart would
+    // otherwise wipe it.
     await this.setStoreValue('signalAt', Date.now()).catch(() => {});
 
     this._trigger('linak_bed_signal_below', { signal: rssi }, {
@@ -427,16 +431,16 @@ class BedDevice extends Homey.Device {
     });
   }
 
-  // Brukes av terskel-betingelsen. Siste målte verdi, ikke en fersk måling:
-  // en måling tar tolv sekunder, og en betingelse skal svare med én gang.
+  // Used by the threshold condition. The last measured value, not a fresh
+  // measurement: that takes twelve seconds, and a condition must answer at once.
   signalBelow(level) {
     const value = this.getCapabilityValue('linak_bed_signal');
     if (!Number.isFinite(value)) return false;
     return value < Number(level);
   }
 
-  // setAvailable() er en IPC-rundtur mot Homey-kjernen — unødvendig når
-  // enheten allerede er tilgjengelig, som er nesten alltid.
+  // setAvailable() is an IPC round trip to the Homey core: unnecessary when the
+  // device is already available, which is almost always.
   async _markAvailable() {
     if (this.getAvailable()) return;
     await this.setAvailable().catch(() => {});
@@ -448,8 +452,8 @@ class BedDevice extends Homey.Device {
     return DEFAULT_MAX_RUN_SECONDS;
   }
 
-  // Hvor lenge BLE-økten dveler åpen etter siste kommando. 0 = koble ned med
-  // én gang (fjernkontrollen er utestengt så lenge økten er åpen).
+  // How long the BLE session lingers open after the last command. 0 = disconnect
+  // at once (the remote is locked out as long as the session is open).
   _lingerMs() {
     const configured = Number(this.getSetting('lingerSeconds'));
     if (Number.isFinite(configured) && configured >= 0) return configured * 1000;
@@ -465,32 +469,32 @@ class BedDevice extends Homey.Device {
     };
   }
 
-  // Adressetypen fra paringen er et gjett når annonseringen ikke oppga den.
-  // Fant proxyen ut at den motsatte virker, skal den lagres — ellers koster
-  // hver eneste oppkobling et bomforsøk først.
+  // The address type from pairing is a guess when the advertisement did not
+  // state it. If the proxy found that the opposite one works, it should be
+  // stored, or every single connection costs a failed attempt first.
   async _rememberAddressType(result) {
     const used = result && result.addressType;
     if (used === undefined || used === null || used === this._addressType) return;
     this._addressType = used;
     await this.setStoreValue('addressType', used).catch(() => {});
-    this.log(`Adressetype rettet til ${used}`);
+    this.log(`Address type corrected to ${used}`);
   }
 
   async _rememberHandles(result) {
     if (this._storedHandles || !result || !result.handles) return;
     this._storedHandles = result.handles;
     await this.setStoreValue('gattHandles', result.handles).catch(() => {});
-    this.log('GATT-handles lagret', result.handles);
+    this.log('GATT handles stored', result.handles);
   }
 
-  // ATT-feil 1 (Invalid Handle) betyr at de lagrede handles ikke stemmer
-  // lenger — typisk etter firmwareoppdatering på sengen. Forkast dem, så
-  // gjør neste kommando full tjenesteoppdagelse i stedet for å feile evig.
+  // ATT error 1 (Invalid Handle) means the stored handles are no longer right,
+  // typically after a firmware update on the bed. Discard them, so the next
+  // command does a full service discovery instead of failing forever.
   _onCommandError(error) {
     if (error && error.attError === 1 && this._storedHandles) {
       this._storedHandles = null;
       this.unsetStoreValue('gattHandles').catch(() => {});
-      this.log('Lagrede GATT-handles forkastet — neste kommando gjør full oppdagelse');
+      this.log('Stored GATT handles discarded: the next command does a full discovery');
     }
   }
 
@@ -498,11 +502,11 @@ class BedDevice extends Homey.Device {
     return this.pressMotor(MOTOR_CAPABILITIES[capability]);
   }
 
-  // Knappetrykk: løses når bevegelsen har STARTET, ikke når den er ferdig.
-  // En bevegelse kan vare i 45 sekunder, og en lytter som henger så lenge får
-  // knappen til å spinne og hele appen til å føles køet. Kjøringen fortsetter
-  // i bakgrunnen; nye trykk erstatter den via billettlogikken i proxyen, og
-  // feil etter start logges av runMotor som før.
+  // Button press: resolves when the movement has STARTED, not when it is done.
+  // A movement can last 45 seconds, and a listener that hangs that long makes
+  // the button spin and the whole app feel queued up. The run continues in the
+  // background; new presses replace it through the ticket logic in the proxy,
+  // and errors after the start are logged by runMotor as before.
   pressMotor(command) {
     return new Promise((resolve, reject) => {
       let settled = false;
@@ -513,14 +517,14 @@ class BedDevice extends Homey.Device {
     });
   }
 
-  // Felles vei for både knapper og Flow-kort. Venter til bevegelsen er helt
-  // ferdig — Flow-kortene skal blokkere til «kjør i X sekunder» faktisk er gjort.
-  // `announce` er av når runFor styrer: da skal triggerne fyre én gang for
-  // hele kjøringen, ikke én gang per bit.
+  // Common path for both buttons and Flow cards. Waits until the movement is
+  // completely done: the Flow cards must block until "run for X seconds" has
+  // actually happened. `announce` is off when runFor is in charge: the triggers
+  // must then fire once for the whole run, not once per slice.
   async runMotor(command, durationSeconds, { announce = true, ...extraOptions } = {}) {
-    // Sikkerhetsgrensen gjelder ALLE veier inn, også Flow-kort — før gjaldt
-    // den bare knappene, så en Flow kunne kjøre lenger enn grensen brukeren
-    // hadde satt. NaN (manglende Flow-argument) faller også trygt ned her.
+    // The safety limit applies to ALL ways in, Flow cards too: it used to apply
+    // only to the buttons, so a Flow could run longer than the limit the user
+    // had set. NaN (a missing Flow argument) also falls safely into this.
     const limit = this.maxRunSeconds();
     const seconds = Number.isFinite(Number(durationSeconds))
       ? Math.min(Number(durationSeconds), limit)
@@ -528,8 +532,8 @@ class BedDevice extends Homey.Device {
 
     await this._setConnection('moving');
     const section = SECTION_LABELS[command] || command;
-    // Har vi aldri meldt start, skal vi heller ikke melde stopp. En kommando
-    // som feiler under oppkoblingen har ikke beveget noe som helst.
+    // If we never reported a start, we must not report a stop either. A command
+    // that fails during the connection has not moved anything at all.
     let started = false;
 
     try {
@@ -537,8 +541,8 @@ class BedDevice extends Homey.Device {
         this._commandOptions({
           durationSeconds: seconds,
           ...extraOptions,
-          // Triggeren venter på at sengen FAKTISK går, ikke på at vi bestemmer
-          // oss for å sende. Oppkobling og bonding tar tid, og kan feile.
+          // The trigger waits until the bed is ACTUALLY moving, not until we
+          // decide to send. Connecting and bonding take time, and can fail.
           onStarted: () => {
             started = true;
             if (announce) this._trigger('linak_bed_started_moving', { section });
@@ -547,13 +551,13 @@ class BedDevice extends Homey.Device {
         }));
 
       if (result.stoppedBy === 'erstattet') {
-        // Et nyere trykk tok over. Det trykket eier tilstanden nå — å sette
-        // 'idle' her ville overskrevet dets 'moving' mens sengen faktisk går.
-        this.log(`${command}: erstattet av nyere trykk`);
+        // A newer press took over. That press owns the state now: setting
+        // 'idle' here would overwrite its 'moving' while the bed is moving.
+        this.log(`${command}: replaced by a newer press`);
         return true;
       }
 
-      this.log(`${command}: ${result.repeats} skrivinger, stoppet av ${result.stoppedBy || 'kommando'}, RSSI ${result.rssi}`);
+      this.log(`${command}: ${result.repeats} writes, stopped by ${result.stoppedBy || 'command'}, RSSI ${result.rssi}`);
       if (announce) {
         this._trigger('linak_bed_stopped_moving', {
           section,
@@ -569,15 +573,15 @@ class BedDevice extends Homey.Device {
     } catch (error) {
       this._onCommandError(error);
       await this._setConnection('error');
-      this.error(`${command} feilet`, error.message);
+      this.error(`${command} failed`, error.message);
       if (started && announce) {
         this._trigger('linak_bed_stopped_moving', { section, reason: 'the command failed' });
       }
-      // Egen trigger, og med vilje ikke den samme: en kommando som feilet UNDER
-      // oppkoblingen beveget aldri noe, og melder derfor ingen stopp i det hele
-      // tatt. Det er nettopp den som er verdt et varsel.
+      // A separate trigger, and deliberately not the same one: a command that
+      // failed DURING the connection never moved anything, and so reports no
+      // stop at all. That is exactly the one worth an alert.
       this._trigger('linak_bed_command_failed', { command: section, reason: error.message });
-      // Feilen kastes videre slik at Flow-kortet viser den for brukeren.
+      // The error is rethrown so that the Flow card shows it to the user.
       throw error;
     }
   }
@@ -588,13 +592,13 @@ class BedDevice extends Homey.Device {
     return DEFAULT_FLAT_SECONDS;
   }
 
-  // Kjører én motor i `seconds` til sammen, delt i biter som hver holder seg
-  // innenfor sikkerhetsgrensen brukeren har satt. Grensen er et vern mot en
-  // kommando som aldri får stopp, slik innstillingen selv sier, ikke et tak på
-  // hvor langt sengen kan bes om å gå, og en stilling har en kjent varighet.
+  // Runs one motor for `seconds` in total, split into slices that each stay
+  // within the safety limit the user has set. The limit is a guard against a
+  // command that never gets a stop, as the setting itself says, not a cap on
+  // how far the bed can be asked to go, and a position has a known duration.
   //
-  // Bitene er en implementasjonsdetalj, så triggerne fyrer én gang for hele
-  // kjøringen.
+  // The slices are an implementation detail, so the triggers fire once for the
+  // whole run.
   async runFor(command, seconds) {
     const total = Math.max(0, Math.min(Number(seconds) || 0, 120));
     if (!total) return true;
@@ -627,25 +631,25 @@ class BedDevice extends Homey.Device {
     return true;
   }
 
-  // Flat er den ENESTE stillingen sengen kan treffe nøyaktig uten å rapportere
-  // hvor den står: begge motorene går til endestopp. Derfor er den ankeret alt
-  // annet måles fra.
+  // Flat is the ONLY position the bed can hit exactly without reporting where
+  // it is: both motors run to the end stop. So it is the anchor everything else
+  // is measured from.
   async goFlat() {
     await this.runFor('bothDown', this.flatSeconds());
     return true;
   }
 
-  // En stilling er flat pluss to kjente kjøretider. Uten utgangspunktet ville
-  // samme tall gitt ulik stilling hver gang.
+  // A position is flat plus two known run times. Without the starting point the
+  // same numbers would give a different position every time.
   async goToPosition({ back = 0, leg = 0 } = {}) {
     await this.goFlat();
     if (back > 0) await this.runFor('backUp', back);
     if (leg > 0) await this.runFor('legUp', leg);
-    this.log(`Stilling kjørt: rygg ${back} s, bein ${leg} s`);
+    this.log(`Position reached: back ${back} s, legs ${leg} s`);
     return true;
   }
 
-  // Brukes av Flow-betingelsene. Tilstanden er den samme flisen viser.
+  // Used by the Flow conditions. The state is the same one the tile shows.
   isMoving() {
     return this.getCapabilityValue('linak_bed_connection') === 'moving';
   }
@@ -654,7 +658,7 @@ class BedDevice extends Homey.Device {
     return this.getCapabilityValue('linak_bed_connection') === 'error';
   }
 
-  // Brukes av Flow-betingelsen. Speiler siste kommanderte tilstand.
+  // Used by the Flow condition. Mirrors the last commanded state.
   lightIsOn() {
     return Boolean(this.getStoreValue('lightOn'));
   }
@@ -665,14 +669,15 @@ class BedDevice extends Homey.Device {
       await this._setConnection('idle');
       return true;
     } catch (error) {
-      this.error('Stopp feilet', error.message);
+      this.error('Stop failed', error.message);
       throw error;
     }
   }
 
   async setLight(on) {
-    // Under en pågående bevegelse går lyset via side-kanalen i proxyen, og
-    // bevegelsen eier tilstandsfeltet — ikke overskriv 'moving' med 'busy'.
+    // During a movement in progress the light goes through the side channel in
+    // the proxy, and the movement owns the state field: do not overwrite
+    // 'moving' with 'busy'.
     const moving = this.getCapabilityValue('linak_bed_connection') === 'moving';
     if (!moving) await this._setConnection('busy');
     try {
@@ -681,20 +686,21 @@ class BedDevice extends Homey.Device {
       await this._rememberHandles(result);
       await this._rememberAddressType(result);
       await this._reportSignal(result.rssi);
-      // Sengen rapporterer ikke lysstatus, og knappen er ikke lesbar —
-      // tilstanden holdes i store for Flow-betingelsen «lyset er på».
+      // The bed does not report the light status, and the button is not
+      // readable: the state is kept in the store for the Flow condition "the
+      // light is on".
       await this.setStoreValue('lightOn', on).catch(() => {});
       this._notifyLights(on);
       await this._markAvailable();
       if (!moving) await this._setConnection('idle');
-      // Bevegelsene logger hver sin linje. Uten denne var lyset det eneste
-      // man kunne trykke på uten at loggen viste noe som helst.
-      this.log(`light ${on ? 'on' : 'off'}: sendt, RSSI ${result.rssi}`);
+      // Each movement logs its own line. Without this the light was the only
+      // thing you could press without the log showing anything at all.
+      this.log(`light ${on ? 'on' : 'off'}: sent, RSSI ${result.rssi}`);
       return true;
     } catch (error) {
       this._onCommandError(error);
       if (!moving) await this._setConnection('error');
-      this.error('Lyskommando feilet', error.message);
+      this.error('Light command failed', error.message);
       this._trigger('linak_bed_command_failed', {
         command: on ? 'light on' : 'light off',
         reason: error.message,

@@ -1,16 +1,17 @@
 <!--
-  Reparasjonsvisning for én seng.
+  Repair view for one bed.
 
-  Den finnes fordi de tre tingene som faktisk ryker i drift ikke kan fikses fra
-  enhetssiden: ESP32-en har fått ny IP, BLE-økten har satt seg fast, eller de
-  lagrede GATT-handlene stemmer ikke lenger etter en firmwareoppdatering.
-  Alternativet var å slette sengen og pare den på nytt — med to minutters
-  strømbrudd — for noe som egentlig bare er en adresse som har flyttet seg.
+  It exists because the three things that actually break in operation cannot be
+  fixed from the device page: the ESP32 got a new IP, the BLE session got stuck,
+  or the stored GATT handles no longer match after a firmware update. The
+  alternative was to delete the bed and pair it again (with a two-minute power
+  cut) for something that is really just an address that moved.
 
-  Samme mekanikk som paringsvisningene: callback-stil på Homey.emit, egen CSS,
-  IIFE rundt skriptet. Homey injiserer homey.js selv.
+  Same mechanics as the pairing views: callback style on Homey.emit, own CSS,
+  IIFE around the script. Homey injects homey.js itself.
 
-  Engelsk er appens grunnspråk — norsk vises kun når Homey står på norsk.
+  English is the app's base language: Norwegian only shows when Homey is set to
+  Norwegian.
 -->
 <style>
   .lb { padding: 0 24px; line-height: 1.5; }
@@ -444,14 +445,14 @@
         const picked = STRINGS[Homey.getLanguage()];
         if (picked) return picked;
       }
-    } catch (error) { /* faller gjennom til nettleserspråket */ }
+    } catch (error) { /* falls through to the browser language */ }
     const tag = String((navigator && navigator.language) || '').toLowerCase().slice(0, 2);
     return STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag] || STRINGS.en;
   }
 
-  // Homey.getLanguage finnes ikke i en paringsvisning, så gjetningen over kan
-  // bomme. Driveren vet hvilket språk Homeyen står på, og svarer på under et
-  // øyeblikk. Kommer det ikke svar, blir gjetningen stående.
+  // Homey.getLanguage does not exist in a pairing view, so the guess above can
+  // miss. The driver knows which language Homey is set to, and answers in a
+  // moment. If no answer comes, the guess stays.
   function withLanguage(done) {
     let answered = false;
     const finish = () => { if (answered) return; answered = true; done(); };
@@ -490,7 +491,7 @@
     resetBtn.textContent = T.reset;
     handlesBtn.textContent = T.handles;
     bondBtn.textContent = T.bond;
-    try { Homey.setTitle(T.title); } catch (error) { /* Homeys egen topptekst */ }
+    try { Homey.setTitle(T.title); } catch (error) { /* Homey's own header */ }
   }
 
   paintTexts();

@@ -5,41 +5,41 @@ const assert = require('node:assert/strict');
 
 const { crossedBelow } = require('../lib/signal-threshold');
 
-// Kryssingen er hele poenget med kortet. Fyrer det på hver måling under
-// nivået, varsler det deg hver sjette time til sengen flyttes, og da slår man
-// det av i stedet for å fikse signalet.
+// The crossing is the whole point of the card. If it fires on every measurement below
+// the level, it notifies you every six hours until the bed is moved, and then you
+// turn it off instead of fixing the signal.
 
-test('fyrer når målingen krysser nivået på vei ned', () => {
+test('fires when the measurement crosses the level on the way down', () => {
   assert.equal(crossedBelow({ signal: -88, previous: -70 }, -85), true);
   assert.equal(crossedBelow({ signal: -86, previous: -85 }, -85), true);
 });
 
-test('fyrer ikke når den allerede lå under', () => {
+test('does not fire when it was already below', () => {
   assert.equal(crossedBelow({ signal: -90, previous: -88 }, -85), false);
   assert.equal(crossedBelow({ signal: -90, previous: -90 }, -85), false);
 });
 
-test('fyrer ikke når målingen er over nivået', () => {
+test('does not fire when the measurement is above the level', () => {
   assert.equal(crossedBelow({ signal: -70, previous: -90 }, -85), false);
-  // Nøyaktig på nivået er ikke under det.
+  // Exactly at the level is not below it.
   assert.equal(crossedBelow({ signal: -85, previous: -70 }, -85), false);
 });
 
-test('første måling teller som en kryssing', () => {
+test('the first measurement counts as a crossing', () => {
   assert.equal(crossedBelow({ signal: -90, previous: null }, -85), true);
   assert.equal(crossedBelow({ signal: -90 }, -85), true);
-  // Men bare når den faktisk er under.
+  // But only when it actually is below.
   assert.equal(crossedBelow({ signal: -60, previous: null }, -85), false);
 });
 
-test('tall som ikke er tall gir ingen utløsning', () => {
+test('numbers that are not numbers do not fire', () => {
   assert.equal(crossedBelow({ signal: null, previous: -70 }, -85), false);
   assert.equal(crossedBelow({ signal: -90, previous: -70 }, null), false);
   assert.equal(crossedBelow({}, -85), false);
   assert.equal(crossedBelow(undefined, -85), false);
 });
 
-test('nivået er per flow, så samme måling kan krysse ett og ikke et annet', () => {
+test('the level is per flow, so the same measurement can cross one and not another', () => {
   const measurement = { signal: -88, previous: -70 };
   assert.equal(crossedBelow(measurement, -85), true);
   assert.equal(crossedBelow(measurement, -95), false);

@@ -1,14 +1,15 @@
 <!--
-  Gruppeenheten trenger ingen paring i vanlig forstand — den styrer sengene som
-  allerede finnes. Visningen er her for å si nettopp det, og oppretter enheten
-  direkte.
+  The group device needs no pairing in the usual sense: it controls the beds
+  that already exist. The view is here to say exactly that, and creates the
+  device directly.
 
-  Egen visning, IKKE list_devices/add_devices-malene: malene virker bare når de
-  er de første visningene i paringen, og feiler med «null is not an object
-  (evaluating 'devices.length')» når man kommer til dem herfra.
+  A custom view, NOT the list_devices/add_devices templates: the templates only
+  work when they are the first views in pairing, and fail with "null is not an
+  object (evaluating 'devices.length')" when you reach them from here.
 
-  Tekstene ligger her, ikke i locales/: appen har ingen slik mappe. Engelsk er
-  grunnspråket og brukes når Homey står på noe annet enn de tretten her.
+  The texts live here, not in locales/: the app has no such folder. English is
+  the base language and is used when Homey is set to anything other than the
+  thirteen here.
 -->
 <style>
   .lb-group { padding: 0 24px; line-height: 1.5; }
@@ -139,14 +140,14 @@
           const picked = STRINGS[Homey.getLanguage()];
           if (picked) return picked;
         }
-      } catch (error) { /* faller gjennom til nettleserspråket */ }
+      } catch (error) { /* falls through to the browser language */ }
       const tag = String((navigator && navigator.language) || '').toLowerCase().slice(0, 2);
       return STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag] || STRINGS.en;
     }
 
-    // Homey.getLanguage finnes ikke i en paringsvisning, så gjetningen over kan
-    // bomme. Driveren vet hvilket språk Homeyen står på, og svarer på under et
-    // øyeblikk. Kommer det ikke svar, blir gjetningen stående.
+    // Homey.getLanguage does not exist in a pairing view, so the guess above can
+    // miss. The driver knows which language Homey is set to, and answers in a
+    // moment. If no answer comes, the guess stays.
     function withLanguage(done) {
       let answered = false;
       const finish = () => { if (answered) return; answered = true; done(); };
@@ -168,7 +169,7 @@
       document.getElementById('lead').textContent = T.lead;
       document.getElementById('detail').textContent = T.detail;
       document.getElementById('add').textContent = T.add;
-      try { Homey.setTitle(T.title); } catch (error) { /* pynt */ }
+      try { Homey.setTitle(T.title); } catch (error) { /* cosmetic */ }
     }
 
     paintTexts();

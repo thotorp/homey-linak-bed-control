@@ -1,13 +1,14 @@
 <!--
-  Steg 3: sett sengen i paringsmodus.
+  Step 3: put the bed in pairing mode.
 
-  Dette er hele grunnen til at paringen har egne visninger. Sengen tar ikke imot
-  en ny tilkobling annet enn i et kort vindu rett etter at strømmen har vært
-  helt borte i to hele minutter. Uten denne beskjeden får brukeren en tom liste
-  og tror appen er ødelagt.
+  This is the whole reason pairing has custom views. The bed only accepts a new
+  connection in a short window right after the power has been completely off for
+  two full minutes. Without this message the user gets an empty list and thinks
+  the app is broken.
 
-  Ingen overskrift i innholdet: Homey tegner tittelen selv i toppteksten.
-  Engelsk er appens grunnspråk — norsk vises kun når Homey står på norsk.
+  No heading in the content: Homey draws the title itself in the header.
+  English is the app's base language: Norwegian only shows when Homey is set to
+  Norwegian.
 -->
 <style>
   .lb-prep { padding: 0 24px; line-height: 1.5; }
@@ -175,14 +176,14 @@
           const picked = STRINGS[Homey.getLanguage()];
           if (picked) return picked;
         }
-      } catch (error) { /* faller gjennom til nettleserspråket */ }
+      } catch (error) { /* falls through to the browser language */ }
       const tag = String((navigator && navigator.language) || '').toLowerCase().slice(0, 2);
       return STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag] || STRINGS.en;
     }
 
-    // Homey.getLanguage finnes ikke i en paringsvisning, så gjetningen over kan
-    // bomme. Driveren vet hvilket språk Homeyen står på, og svarer på under et
-    // øyeblikk. Kommer det ikke svar, blir gjetningen stående.
+    // Homey.getLanguage does not exist in a pairing view, so the guess above can
+    // miss. The driver knows which language Homey is set to, and answers in a
+    // moment. If no answer comes, the guess stays.
     function withLanguage(done) {
       let answered = false;
       const finish = () => { if (answered) return; answered = true; done(); };
@@ -209,7 +210,7 @@
       try {
         Homey.setTitle(T.title);
       } catch (error) {
-        // Tittelen er pynt; teksten står på egne ben.
+        // The title is cosmetic; the text stands on its own.
       }
     }
 

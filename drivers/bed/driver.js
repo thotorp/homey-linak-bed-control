@@ -8,13 +8,13 @@ const {
 } = require('../../lib/proxy-config');
 
 class BedDriver extends Homey.Driver {
-  // Proxy-adressen hentes inn i paringen i stedet for å ligge gjemt i
-  // appinnstillingene. Den er appomfattende, så den lagres samme sted som før —
-  // paringen er bare det første stedet brukeren får sjansen til å sette den.
+  // The proxy address is collected during pairing instead of being hidden in
+  // the app settings. It is app-wide, so it is stored in the same place as
+  // before: pairing is just the first place the user gets the chance to set it.
   async onPair(session) {
-    // Visningene har ingen locales/-mappe å slå opp i, så de bærer sine egne
-    // tekster. Homey.getLanguage finnes ikke i en paringsvisning, derfor må
-    // språket komme herfra, ellers gjetter visningen på nettleserspråket.
+    // The views have no locales/ folder to look things up in, so they carry
+    // their own texts. Homey.getLanguage does not exist in a pairing view, so
+    // the language has to come from here, or the view guesses the browser's.
     session.setHandler('getLanguage', () => this.homey.i18n.getLanguage());
 
     session.setHandler('getProxy', () => {
@@ -29,71 +29,73 @@ class BedDriver extends Homey.Driver {
       const address = String(host || '').trim();
       const number = Number(port);
       const secret = cleanKey(key);
-      // Engelsk: vises ordrett i paringsvisningen, og engelsk er grunnspråket.
+      // English: shown verbatim in the pairing view, and English is the base.
       if (!isValidHost(address)) throw new Error('That address does not look valid.');
       if (!isValidPort(number)) throw new Error('That port does not look valid.');
       if (!isValidKey(secret)) throw new Error('That does not look like an ESPHome encryption key.');
-      // Å skrive disse to innstillingene får app.js til å kaste den bufrede
-      // klienten, så skanningen som følger går til adressen som nettopp ble satt.
+      // Writing these two settings makes app.js throw away the cached client,
+      // so the scan that follows goes to the address that was just set.
       await this.homey.settings.set(SETTING_HOST, address);
       await this.homey.settings.set(SETTING_PORT, number);
       await this.homey.settings.set(SETTING_KEY, secret);
-      this.log('Proxy-adresse satt under paring', { host: address, port: number });
+      this.log('Proxy address set during pairing', { host: address, port: number });
       return true;
     });
 
-    // MÅ registreres eksplisitt. Malene kaller ikke onPairListDevices av seg
-    // selv når man kommer til dem fra en egen visning — de viser bare en tom
-    // liste, uten feil noe sted.
+    // MUST be registered explicitly. The templates do not call
+    // onPairListDevices themselves when you reach them from a custom view: they
+    // just show an empty list, with no error anywhere.
     session.setHandler('list_devices', () => this.onPairListDevices());
 
-    // Søkevisningen trenger mer enn lista: den må kunne skille «fant ingen
-    // seng» fra «fant sengen, men den er lagt til fra før». Malen viser samme
-    // tomme skjerm i begge tilfeller, og de krever helt ulik handling av
-    // brukeren — ta strømbruddet på nytt, kontra ingenting.
+    // The search view needs more than the list: it has to tell "found no bed"
+    // apart from "found the bed, but it was added before". The template shows
+    // the same empty screen in both cases, and they call for completely
+    // different action from the user: redo the power cut, versus nothing.
     session.setHandler('search_beds', async () => {
       const devices = await this.onPairListDevices();
       return { devices, seen: this._lastSeen, known: this._lastKnown };
     });
 
-    // «Jeg ser ikke sengen min»: vis ALT proxyen hører, ikke bare det som
-    // matcher gjenkjenningen.
+    // "I do not see my bed": show EVERYTHING the proxy hears, not only what
+    // matches the recognition.
     //
-    // Navnemønsteret «Bed 5406» er bekreftet på TD5, men vi vet ikke at alle
-    // LINAK-bokser annonserer slik, og en seng som ikke matcher er i dag
-    // usynlig selv om den ville virket. Dette ble trygt først da paringen fikk
-    // en ekte tilkoblingsprøve: velger brukeren noe som ikke er en LINAK-seng,
-    // feiler proben, og ingenting blir lagt til.
+    // The name pattern "Bed 5406" is confirmed on TD5, but we do not know that
+    // every LINAK box advertises like this, and a bed that does not match is
+    // invisible today even though it would have worked. This only became safe
+    // once pairing got a real connection test: if the user picks something that
+    // is not a LINAK bed, the probe fails, and nothing is added.
     session.setHandler('search_all', async () => {
       const devices = await this.onPairListDevices({ includeUnknown: true });
       return { devices, seen: this._lastSeen, known: this._lastKnown };
     });
 
-    // Paringen koblet aldri til sengen — den lyttet bare etter annonseringer.
-    // Da kunne en seng legges til uten problemer og likevel nekte all styring,
-    // fordi det tre minutter lange vinduet etter strømbruddet var ute før
-    // brukeren rakk første knappetrykk. Nå prøves en ekte tilkobling mens
-    // brukeren fortsatt står ved sengen, og feilen kommer der den kan rettes.
+    // Pairing never connected to the bed, it only listened for advertisements.
+    // So a bed could be added without trouble and still refuse all control,
+    // because the three-minute window after the power cut had closed before the
+    // user got to the first button press. Now a real connection is tried while
+    // the user is still standing by the bed, and the error shows up where it
+    // can be fixed.
     session.setHandler('probe_bed', async ({ mac, addressType }) => {
       const result = await this.homey.app.getProxy().probe(mac, { addressType });
-      this.log('Paringsprobe ok', { mac, rssi: result.rssi, addressType: result.addressType });
+      this.log('Pairing probe ok', { mac, rssi: result.rssi, addressType: result.addressType });
       return result;
     });
   }
 
-  // Reparasjon. I motsetning til onPair får denne enheten inn, så knappene når
-  // den parede sengen direkte. Homey kaller inngangen «Reparer»; visningen
-  // setter sin egen tittel.
+  // Repair. Unlike onPair, this one gets the device in, so the buttons reach
+  // the paired bed directly. Homey calls the entry point "Repair"; the view
+  // sets its own title.
   //
-  // Den finnes for de tre feilene som ellers krevde full ompare — med to
-  // minutters strømbrudd — selv om sengen er helt frisk: proxyen har fått ny
-  // IP, økten har satt seg fast, eller de lagrede GATT-handlene er utdaterte.
+  // It exists for the three failures that otherwise required a full re-pair
+  // (with a two-minute power cut) even though the bed is perfectly healthy: the
+  // proxy got a new IP, the session got stuck, or the stored GATT handles are
+  // outdated.
   async onRepair(session, device) {
-    // Adressehåndteringen er den samme som i paringen, med vilje: én vei inn
-    // til innstillingene, én validering.
-    // Visningene har ingen locales/-mappe å slå opp i, så de bærer sine egne
-    // tekster. Homey.getLanguage finnes ikke i en paringsvisning, derfor må
-    // språket komme herfra, ellers gjetter visningen på nettleserspråket.
+    // The address handling is the same as in pairing, deliberately: one way in
+    // to the settings, one validation.
+    // The views have no locales/ folder to look things up in, so they carry
+    // their own texts. Homey.getLanguage does not exist in a pairing view, so
+    // the language has to come from here, or the view guesses the browser's.
     session.setHandler('getLanguage', () => this.homey.i18n.getLanguage());
 
     session.setHandler('getProxy', () => {
@@ -114,7 +116,7 @@ class BedDriver extends Homey.Driver {
       await this.homey.settings.set(SETTING_HOST, address);
       await this.homey.settings.set(SETTING_PORT, number);
       await this.homey.settings.set(SETTING_KEY, secret);
-      this.log('Proxy-adresse satt fra reparasjon', { host: address, port: number });
+      this.log('Proxy address set from repair', { host: address, port: number });
       return true;
     });
 
@@ -129,36 +131,36 @@ class BedDriver extends Homey.Driver {
     const beds = includeUnknown ? advertisements : advertisements.filter(isLinakBed);
 
     this.log(
-      `BLE-skann ga ${advertisements.length} annonsering(er); `
+      `BLE scan found ${advertisements.length} advertisement(s); `
       + (includeUnknown
-        ? 'viser alle (brukeren ser ikke sengen sin)'
-        : `fant ${beds.length} LINAK-seng(er)`),
+        ? 'showing all (the user does not see their bed)'
+        : `found ${beds.length} LINAK bed(s)`),
     );
 
     for (const bed of beds) {
-      this.log('Sengekandidat', { navn: bed.localName, mac: bed.mac, rssi: bed.rssi });
+      this.log('Bed candidate', { navn: bed.localName, mac: bed.mac, rssi: bed.rssi });
     }
 
-    // Allerede parede senger må lukes ut her. list_devices-malen gjorde dette
-    // for oss, men paringen bruker en egen visning som kaller createDevice
-    // direkte — uten dette ville sengene dine dukket opp på nytt hver gang, og
-    // et trykk ville laget en duplikat av en enhet som allerede virker.
+    // Beds that are already paired must be filtered out here. The list_devices
+    // template did this for us, but pairing uses a custom view that calls
+    // createDevice directly: without this your beds would show up again every
+    // time, and one tap would make a duplicate of a device that already works.
     const known = new Set(this.getDevices()
       .map((device) => String(device.getData().id).toUpperCase()));
 
     const fresh = beds.filter((bed) => !known.has(bed.mac.toUpperCase()));
 
     if (fresh.length !== beds.length) {
-      this.log(`${beds.length - fresh.length} seng(er) er lagt til fra før — utelatt`);
+      this.log(`${beds.length - fresh.length} bed(s) already added, left out`);
     }
 
-    // Tallene søkevisningen bruker for å forklare en tom liste.
+    // The numbers the search view uses to explain an empty list.
     this._lastSeen = beds.length;
     this._lastKnown = beds.length - fresh.length;
 
     return fresh.map((bed) => ({
-      // rssi er kun til visningen, så brukeren kan skille sin egen seng fra
-      // naboens. Søkevisningen fjerner feltet før createDevice.
+      // rssi is only for the view, so the user can tell their own bed from the
+      // neighbour's. The search view removes the field before createDevice.
       rssi: bed.rssi,
       name: bed.localName
         || (includeUnknown
@@ -169,8 +171,8 @@ class BedDriver extends Homey.Driver {
       },
       store: {
         mac: bed.mac,
-        // Lagres fra annonseringen. Adressetypen kan ikke utledes pålitelig
-        // fra MAC-en, og feil type gir error=256 ved tilkobling.
+        // Stored from the advertisement. The address type cannot be derived
+        // reliably from the MAC, and the wrong type gives error=256 on connect.
         addressType: bed.addressType,
       },
       settings: {

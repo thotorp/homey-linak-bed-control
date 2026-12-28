@@ -2,28 +2,29 @@
 
 const Homey = require('homey');
 
-// Undersengslyset som EGEN enhet, med Homeys standard onoff.
+// The under-bed light as a SEPARATE device, with Homey's standard onoff.
 //
-// Grunnen er stemmestyring. Sengens egne kapabiliteter (linak_bed_*) er
-// usynlige for Google Home og Alexa: bare Homeys standardkapabiliteter er
-// koblet til deres traits, og en egendefinert knapp har ingen trait å være.
-// Lyset er den eneste funksjonen på sengen med ren av/på-semantikk, og dermed
-// den eneste som kan mappes ærlig. Motorene krever gjentatte pulser og har
-// ingen lesbar posisjon i det hele tatt (målt, se tools/read-status.js), så de
-// kan ikke uttrykkes som en dimmer eller en rullegardin uten å lyve.
+// The reason is voice control. The bed's own capabilities (linak_bed_*) are
+// invisible to Google Home and Alexa: only Homey's standard capabilities are
+// mapped to their traits, and a custom button has no trait to be. The light is
+// the only function on the bed with clean on/off semantics, and therefore the
+// only one that can be mapped honestly. The motors need repeated pulses and
+// have no readable position at all (measured, see tools/read-status.js), so
+// they cannot be expressed as a dimmer or a blind without lying.
 //
-// Enheten har ingen egen radio. Den styrer sengen som alt er paret, akkurat
-// som «Begge senger», så paringen her oppretter bare enheten.
-// Navnene står her og ikke i locales/, av samme grunn som alt annet i denne
-// appen: mappa finnes ikke, og homey.__ ville returnert selve nøkkelen.
+// The device has no radio of its own. It controls the bed that is already
+// paired, just like "Both beds", so pairing here only creates the device.
+// The names are here and not in locales/, for the same reason as everything
+// else in this app: the folder does not exist, and homey.__ would return the
+// key itself.
 const LIGHT_WORD = Object.freeze({
   en: 'light', no: 'lys', ar: 'إضاءة', da: 'lys', de: 'Licht', es: 'luz',
   fr: 'lumière', it: 'luce', ko: '조명', nl: 'licht', pl: 'światło',
   ru: 'подсветка', sv: 'belysning',
 });
 
-// Gruppelyset får et eget navn i stedet for «<gruppenavn> lys»: en sammensetning
-// blir uleselig på flere av språkene.
+// The group light gets its own name instead of "<group name> light": a compound
+// like that becomes unreadable in several of the languages.
 const GROUP_NAME = Object.freeze({
   en: 'Both beds light',
   no: 'Lys begge senger',
@@ -44,8 +45,9 @@ const GROUP_ID = 'all-beds-light';
 
 class BedLightDriver extends Homey.Driver {
   async onPair(session) {
-    // Se kommentaren i bed/driver.js: malen kaller ikke onPairListDevices selv
-    // i alle tilfeller, og en eksplisitt lytter koster ingenting.
+    // See the comment in bed/driver.js: the template does not call
+    // onPairListDevices itself in all cases, and an explicit listener costs
+    // nothing.
     session.setHandler('list_devices', () => this.onPairListDevices());
   }
 
@@ -62,11 +64,12 @@ class BedLightDriver extends Homey.Driver {
     try {
       beds = this.homey.drivers.getDriver('bed').getDevices();
     } catch (error) {
-      this.error('Fant ikke sengedriveren', error.message);
+      this.error('Could not find the bed driver', error.message);
     }
 
-    // Én lysenhet per seng. Uten denne lukingen ville sengene dukket opp på
-    // nytt hver gang, og en duplikat ville styrt samme lys som den første.
+    // One light device per bed. Without this filtering the beds would show up
+    // again every time, and a duplicate would control the same light as the
+    // first one.
     const taken = new Set(this.getDevices().map((device) => String(device.getData().id)));
 
     const candidates = beds.map((bed) => {
@@ -80,8 +83,8 @@ class BedLightDriver extends Homey.Driver {
       store: { mac },
     }));
 
-    // Gruppelyset først i lista: det er det de fleste er ute etter når de har
-    // to senger. Under to senger er det ingen gruppe å lage.
+    // The group light first in the list: it is what most people are after when
+    // they have two beds. With fewer than two beds there is no group to make.
     if (beds.length > 1 && !taken.has(GROUP_ID)) {
       liste.unshift({
         name: GROUP_NAME[sprak] || GROUP_NAME.en,
@@ -90,7 +93,7 @@ class BedLightDriver extends Homey.Driver {
       });
     }
 
-    this.log(`${beds.length} seng(er) paret, ${liste.length} lysenhet(er) å tilby`);
+    this.log(`${beds.length} bed(s) paired, ${liste.length} light device(s) to offer`);
     return liste;
   }
 }

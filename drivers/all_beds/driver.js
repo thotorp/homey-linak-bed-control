@@ -2,23 +2,23 @@
 
 const Homey = require('homey');
 
-// Virtuell enhet — ingen BLE-skanning. Den styrer sengene som allerede er
-// paret, så det eneste paringen gjør er å opprette den.
+// Virtual device, no BLE scan. It controls the beds that are already paired,
+// so all pairing does is create it.
 class AllBedsDriver extends Homey.Driver {
   async onPair(session) {
-    // Visningen bærer sine egne tekster; se kommentaren i bed/driver.js.
+    // The view carries its own texts; see the comment in bed/driver.js.
     session.setHandler('getLanguage', () => this.homey.i18n.getLanguage());
 
-    // Se kommentaren i bed/driver.js: malen kaller ikke onPairListDevices selv
-    // når paringen starter i en egen visning.
+    // See the comment in bed/driver.js: the template does not call
+    // onPairListDevices itself when pairing starts in a custom view.
     session.setHandler('list_devices', () => this.onPairListDevices());
   }
 
   async onPairListDevices() {
-    // Navnet settes direkte i stedet for via homey.__ — appen har ingen
-    // locales-mappe, og oversetteren ville returnert selve nøkkelen. Det hentes
-    // fra app.json, der driverens navn allerede står på alle språkene appen
-    // støtter, så de to stedene ikke kan komme i utakt.
+    // The name is set directly instead of through homey.__: the app has no
+    // locales folder, and the translator would return the key itself. It is
+    // read from app.json, where the driver name already exists in every
+    // language the app supports, so the two places cannot drift apart.
     return [{
       name: this._driverName(),
       data: { id: 'all-beds' },

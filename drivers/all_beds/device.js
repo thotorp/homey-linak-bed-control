@@ -3,7 +3,7 @@
 const Homey = require('homey');
 const { migrateCapabilities } = require('../../lib/capability-migration');
 
-// Speiler knappene på en enkelt seng, men sender til alle parede senger.
+// Mirrors the buttons of a single bed, but sends to all paired beds.
 const MOTOR_CAPABILITIES = Object.freeze({
   linak_bed_both_up: 'bothUp',
   linak_bed_both_down: 'bothDown',
@@ -15,9 +15,9 @@ const MOTOR_CAPABILITIES = Object.freeze({
   linak_bed_leg_down: 'legDown',
 });
 
-// Samme rekkefølge som på en enkelt seng, men uten tilkoblingstilstand,
-// signalstyrke og måleknapper: gruppa har ingen egen radio. Alt det hører
-// hjemme på sengene, der tallene faktisk gjelder.
+// Same order as on a single bed, but without the connection state, signal
+// strength and measure buttons: the group has no radio of its own. All that
+// belongs on the beds, where the numbers actually apply.
 const REQUIRED_CAPABILITIES = Object.freeze([
   'linak_bed_back_up',
   'linak_bed_back_down',
@@ -36,8 +36,9 @@ class AllBedsDevice extends Homey.Device {
     await migrateCapabilities(this, REQUIRED_CAPABILITIES);
 
     for (const capability of Object.keys(MOTOR_CAPABILITIES)) {
-      // pressMotor løses ved bevegelsesSTART — se bed/device.js. Uten den
-      // ville gruppeknappen hengt til begge sengene var ferdige (opptil 45 s).
+      // pressMotor resolves at the START of the movement, see bed/device.js.
+      // Without it the group button would hang until both beds were done (up
+      // to 45 s).
       this.registerCapabilityListener(capability, () =>
         this.runOnAll((bed) => bed.pressMotor(MOTOR_CAPABILITIES[capability])));
     }
@@ -45,19 +46,19 @@ class AllBedsDevice extends Homey.Device {
     this.registerCapabilityListener('linak_bed_stop', () =>
       this.runOnAll((bed) => bed.stopMovement()));
 
-    // Veksler på gruppens egen huskede tilstand, så begge sengene alltid
-    // settes LIKT — også om de skulle stå ulikt fra før.
+    // Toggles on the group's own remembered state, so both beds are always set
+    // ALIKE, even if they differed beforehand.
     this.registerCapabilityListener('linak_bed_light', async () => {
       const next = !this.getStoreValue('lightOn');
       await this.runOnAll((bed) => bed.setLight(next));
       await this.setStoreValue('lightOn', next).catch(() => {});
     });
 
-    this.log('Begge senger klar');
+    this.log('Both beds ready');
   }
 
-  // Stillingene gjøres på hver seng for seg. De kjører samtidig, slik
-  // knappene gjør: hver seng har sin egen kø i proxyen.
+  // The positions are done on each bed separately. They run at the same time,
+  // like the buttons do: each bed has its own queue in the proxy.
   async goFlat() {
     return this.runOnAll((bed) => bed.goFlat());
   }
@@ -71,18 +72,18 @@ class AllBedsDevice extends Homey.Device {
   }
 
 
-  // Kjører på alle senger SAMTIDIG. Køen i BedProxy er per seng, så to senger
-  // deler ikke kø — de bruker hver sin tilkoblingsplass på proxyen.
+  // Runs on all beds AT THE SAME TIME. The queue in BedProxy is per bed, so two
+  // beds do not share a queue: each uses its own connection slot on the proxy.
   //
-  // Én seng som feiler skal ikke stoppe den andre, så vi samler resultatene
-  // i stedet for å la første avvisning rive hele kallet.
+  // One bed that fails must not stop the other, so we collect the results
+  // instead of letting the first rejection tear down the whole call.
   async runOnAll(action) {
     const beds = this._beds();
-    // Engelsk: feilen vises for brukeren i Flow-kort og på knappen, og engelsk
-    // er appens grunnspråk. Logglinjene under er interne og forblir norske.
+    // English: the error is shown to the user in Flow cards and on the button,
+    // and English is the app's base language.
     if (!beds.length) throw new Error('No beds have been added yet');
 
-    // Gruppa viser ingen tilstand selv — sengene gjør det, hver for seg.
+    // The group shows no state itself: the beds do, each on its own.
     const results = await Promise.allSettled(beds.map((bed) => action(bed)));
 
     const failed = results
@@ -93,23 +94,23 @@ class AllBedsDevice extends Homey.Device {
 
     if (failed.length) {
       for (const { result, bed } of failed) {
-        this.error(`${bed.getName()} feilet`, result.reason && result.reason.message);
+        this.error(`${bed.getName()} failed`, result.reason && result.reason.message);
       }
-      // Delvis suksess er ikke en feil for brukeren — den andre sengen gikk.
-      this.log(`${beds.length - failed.length} av ${beds.length} senger utført`);
+      // Partial success is not an error for the user: the other bed moved.
+      this.log(`${beds.length - failed.length} of ${beds.length} beds done`);
     }
 
     return true;
   }
 
   // --- Flow ---------------------------------------------------------------
-  // Flow-kortene kaller de samme metodene på gruppa som på en enkelt seng, så
-  // kortene kan filtreres på begge driverne uten at app.js trenger å vite
-  // hvilken av dem den snakker med.
+  // The Flow cards call the same methods on the group as on a single bed, so the
+  // cards can be filtered on both drivers without app.js needing to know which
+  // of them it is talking to.
 
-  // Med varighet, i motsetning til knappene: et Flow-steg skal være ferdig når
-  // bevegelsen er ferdig, ellers går neste steg i gang mens sengen står midt i.
-  // Derfor runMotor og ikke pressMotor her.
+  // With a duration, unlike the buttons: a Flow step must be done when the
+  // movement is done, or the next step starts while the bed is halfway. Hence
+  // runMotor and not pressMotor here.
   async runMotor(command, durationSeconds, extraOptions = {}) {
     return this.runOnAll((bed) => bed.runMotor(command, durationSeconds, extraOptions));
   }
@@ -124,8 +125,8 @@ class AllBedsDevice extends Homey.Device {
     return true;
   }
 
-  // Gruppas egen huskede tilstand, satt av både knappen og Flow-kortet. Å
-  // spørre sengene ville gitt et vilkårlig svar når de står ulikt.
+  // The group's own remembered state, set by both the button and the Flow card.
+  // Asking the beds would give an arbitrary answer when they differ.
   lightIsOn() {
     return this.getStoreValue('lightOn') === true;
   }

@@ -1,16 +1,17 @@
 <!--
-  Steg 2: hvor ESPHome-proxyen finnes.
+  Step 2: where the ESPHome proxy is.
 
-  Adressen lå tidligere kun i appinnstillingene, som gjorde at paringen feilet
-  uten forklaring hvis brukeren ikke hadde vært innom dem først.
+  The address used to live only in the app settings, which made pairing fail
+  without explanation if the user had not been there first.
 
-  Bygget etter samme mønster som Geberit-appens tilsvarende visning, som er
-  verifisert på denne Homeyen: callback-stil på Homey.emit, egen CSS i stedet
-  for homey-*-klassene, og showView til neste steg fra knappen.
+  Built on the same pattern as the equivalent view in the Geberit app, which is
+  verified on this Homey: callback style on Homey.emit, own CSS instead of the
+  homey-* classes, and showView to the next step from the button.
 
-  Engelsk er appens grunnspråk — norsk vises kun når Homey står på norsk.
+  English is the app's base language: Norwegian only shows when Homey is set to
+  Norwegian.
 
-  Homey injiserer homey.js selv — ikke legg den inn her.
+  Homey injects homey.js itself, do not add it here.
 -->
 <style>
   .lb { padding: 0 24px; line-height: 1.5; }
@@ -268,14 +269,14 @@
           const picked = STRINGS[Homey.getLanguage()];
           if (picked) return picked;
         }
-      } catch (error) { /* faller gjennom til nettleserspråket */ }
+      } catch (error) { /* falls through to the browser language */ }
       const tag = String((navigator && navigator.language) || '').toLowerCase().slice(0, 2);
       return STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag] || STRINGS.en;
     }
 
-    // Homey.getLanguage finnes ikke i en paringsvisning, så gjetningen over kan
-    // bomme. Driveren vet hvilket språk Homeyen står på, og svarer på under et
-    // øyeblikk. Kommer det ikke svar, blir gjetningen stående.
+    // Homey.getLanguage does not exist in a pairing view, so the guess above can
+    // miss. The driver knows which language Homey is set to, and answers in a
+    // moment. If no answer comes, the guess stays.
     function withLanguage(done) {
       let answered = false;
       const finish = () => { if (answered) return; answered = true; done(); };
@@ -308,7 +309,7 @@
       document.getElementById('keyLabel').textContent = T.keyLabel;
       testBtn.textContent = T.test;
       nextBtn.textContent = T.next;
-      try { Homey.setTitle(T.title); } catch (error) { /* pynt */ }
+      try { Homey.setTitle(T.title); } catch (error) { /* cosmetic */ }
     }
 
     paintTexts();
@@ -365,8 +366,8 @@
       });
     });
 
-    // Å gå videre uten en grønn test er lov — proxyen kan være i dvale — men
-    // advarselen forklarer en tom sengeliste på forhånd.
+    // Moving on without a green test is allowed (the proxy may be asleep), but
+    // the warning explains an empty bed list in advance.
     nextBtn.addEventListener('click', () => {
       const input = readInputs();
       if (!input) return;

@@ -1,13 +1,12 @@
-# Board: Generic ESP32-C3 Board (Generic)
-# Sett DHCP-reservasjon eller manual_ip på kortets MAC.
+# Set a DHCP reservation or manual_ip on the board's MAC.
 #
-# BLE-proxy nr. 2, plassert ved sengene. Samme arkitektur som
-# geberit-aquaclean-proxy: Homey-appen snakker ESPHome native API på 6053 og
-# gjør rå GATT gjennom bluetooth_proxy.
+# BLE proxy no. 2, placed by the beds. Same architecture as
+# geberit-aquaclean-proxy: the Homey app speaks the ESPHome native API on 6053
+# and does raw GATT through bluetooth_proxy.
 #
-# C3-spesifikke hensyn arvet fra Geberit-oppsettet: én RISC-V-kjerne deles
-# mellom WiFi og BLE, 400 KB SRAM. Derfor esp-idf, BLE 5.0 avslått, og ingen
-# web_server/captive_portal — se kommentaren nederst.
+# C3-specific considerations inherited from the Geberit setup: one RISC-V core is
+# shared between WiFi and BLE, 400 KB SRAM. Hence esp-idf, BLE 5.0 disabled, and
+# no web_server/captive_portal; see the comment at the bottom.
 
 esphome:
   name: linak-bed-proxy
@@ -18,64 +17,65 @@ esp32:
   framework:
     type: esp-idf
     sdkconfig_options:
-      CONFIG_BT_BLE_50_FEATURES_SUPPORTED: n   # BLE 5.0 av — frigjør ~40 KB RAM
-      CONFIG_BT_BLE_42_FEATURES_SUPPORTED: y   # LINAK-tjenesten 99fa er BLE 4.x
+      CONFIG_BT_BLE_50_FEATURES_SUPPORTED: n   # BLE 5.0 off, frees ~40 KB RAM
+      CONFIG_BT_BLE_42_FEATURES_SUPPORTED: y   # the LINAK service 99fa is BLE 4.x
 
-# Logger går over kortets native USB-CDC, ikke UART. Det er bevisst: første
-# flashing skjer over COM4, og da kan boot-loggen leses direkte for å bekrefte
-# WiFi-join og fange IP-adressen. Kan settes til baud_rate: 0 senere via OTA
-# hvis heap blir trangt.
+# The logger goes over the board's native USB-CDC, not UART. That is deliberate:
+# the first flash goes over COM4, and the boot log can then be read directly to
+# confirm the WiFi join and catch the IP address. Can be set to baud_rate: 0
+# later over OTA if heap gets tight.
 logger:
   level: DEBUG
   hardware_uart: USB_SERIAL_JTAG
 
 # ---------------------------------------------------------------------------
-# Native API på port 6053 — hit kobler Homey-appen seg.
-# Ukryptert plaintext: API 1.14 har fjernet passord-autentisering, og dette er
-# bekreftet fungerende mot Geberit-proxyen.
+# Native API on port 6053: this is where the Homey app connects.
+# Unencrypted plaintext: API 1.14 has removed password authentication, and this
+# is confirmed working against the Geberit proxy.
 # ---------------------------------------------------------------------------
 api:
-  # Ingen reboot ved manglende klient. Homey-appen kobler til ved første
-  # knappetrykk, ikke ved oppstart — med 15min-vakten rebootet ESP-en seg
-  # hvert kvarter hele natten så lenge ingen hadde trykket på noe. Kortet har
-  # fast IP, web_server og fysisk restart-knapp, så vakten trengs ikke.
+  # No reboot when there is no client. The Homey app connects on the first button
+  # press, not at startup; with the 15 min watchdog the ESP rebooted every quarter
+  # hour all night as long as nobody had pressed anything. The board has a fixed
+  # IP, web_server and a physical restart button, so the watchdog is not needed.
   reboot_timeout: 0s
 
 ota:
   - platform: esphome
 
-  # Gir opplastingsskjemaet «OTA Update» på kortets egen side; se base.yaml.
+  # Provides the "OTA Update" upload form on the board's own page; see base.yaml.
   - platform: web_server
 
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
-  power_save_mode: NONE   # unngår WiFi/BLE-radiokonflikt på delt 2,4 GHz-radio
+  power_save_mode: NONE   # avoids WiFi/BLE radio conflict on the shared 2.4 GHz radio
 
-  # Fast IP i firmwaren. DHCP-reservasjonen i Asus-ruteren slo ikke inn — kortet
-  # beholdt .5 også etter reboot — og ESPHome svarer ikke på ICMP, så ruteren
-  # regner den uansett som offline i klientlista. Da er dette den robuste veien.
+  # Fixed IP in the firmware. The DHCP reservation in the Asus router did not take
+  # (the board kept its old address even after a reboot), and ESPHome does not
+  # answer ICMP, so the router counts it as offline in the client list anyway. That
+  # makes this the robust way.
   manual_ip:
-    static_ip: 192.168.1.50   # tilpass ditt nett
+    static_ip: 192.168.1.50   # adjust to your network
     gateway: 192.168.1.1
     subnet: 255.255.255.0
     dns1: 192.168.1.1
 
-  # ESPHome-containeren på NAS-en kjører i bridge-nett, så mDNS når ikke fram og
-  # "linak-bed-proxy.local" løses ikke opp — OTA trenger en ren IP.
+  # The ESPHome container on the NAS runs on a bridge network, so mDNS does not get
+  # through and "linak-bed-proxy.local" does not resolve: OTA needs a plain IP.
   use_address: 192.168.1.50
 
-  # Redningsvei hvis WiFi-oppsettet slår feil: kortet setter opp sitt eget nett
-  # i stedet for å bli uoppnåelig. OTA fungerer mot 192.168.4.1 der.
+  # Rescue path if the WiFi setup goes wrong: the board sets up its own network
+  # instead of becoming unreachable. OTA works against 192.168.4.1 there.
   ap:
     ssid: LINAK Bed Proxy Fallback
     password: !secret fallback_password
 
 # ---------------------------------------------------------------------------
-# BLE-proxy
-# active: true gir toveis GATT. Passiv scanning holder bare til å se
-# annonseringer — vi trenger å kunne koble opp mot sengene.
-# 320/200 ms (62,5 % duty cycle) er verdien som er bekreftet i drift på C3.
+# BLE proxy
+# active: true gives two-way GATT. Passive scanning is only enough to see
+# advertisements; we need to be able to connect to the beds.
+# 320/200 ms (62.5 % duty cycle) is the value confirmed in operation on C3.
 # ---------------------------------------------------------------------------
 esp32_ble_tracker:
   id: ble_tracker_id
@@ -86,13 +86,13 @@ esp32_ble_tracker:
 
 bluetooth_proxy:
   active: true
-  connection_slots: 2   # to senger = to samtidige GATT-forbindelser
+  connection_slots: 2   # two beds = two simultaneous GATT connections
 
 # ---------------------------------------------------------------------------
-# Restart      — Homey-appen kan trykke denne når BLE-scanneren henger.
-# Clear Bluetooth Cache — tømmer NVS inkl. NimBLE GATT-cache. Brukes ved
-#                ATT-feil 0x01 (Invalid Handle); vanlig reboot holder ikke,
-#                NVS overlever omstart.
+# Restart      : the Homey app can press this when the BLE scanner hangs.
+# Clear Bluetooth Cache: wipes NVS including the NimBLE GATT cache. Used for
+#                ATT error 0x01 (Invalid Handle); an ordinary reboot is not
+#                enough, NVS survives a restart.
 # ---------------------------------------------------------------------------
 button:
   - platform: restart
@@ -108,18 +108,18 @@ sensor:
     name: "Bed Proxy WiFi Signal"
     update_interval: 60s
 
-  # Heap-diagnostikk — det viktigste tallet på dette kortet.
-  # Faller "Max Free Block" under ~25 KB blir GATT upålitelig på en forvirrende
-  # måte: BLE kobler opp fint, men lesing timer ut.
+  # Heap diagnostics: the most important number on this board.
+  # If "Max Free Block" falls below ~25 KB, GATT becomes unreliable in a confusing
+  # way: BLE connects fine, but reads time out.
   - platform: debug
     free:
       name: "Bed Proxy Free Heap"
     block:
       name: "Bed Proxy Max Free Block"
 
-  # Brikken, ikke rommet: den ligger godt over lufta rundt seg. Klassisk ESP32
-  # måler dette dårlig, C3 og S3 treffer innen et par grader. Homey-appen leser
-  # den på device class temperature og viser den i innstillingene.
+  # The chip, not the room: it sits well above the air around it. The classic ESP32
+  # measures this poorly, C3 and S3 are within a couple of degrees. The Homey app
+  # reads it by device class temperature and shows it in the settings.
   - platform: internal_temperature
     name: "Bed Proxy Chip Temperature"
     update_interval: 60s
@@ -127,12 +127,12 @@ sensor:
   - platform: uptime
     name: "Bed Proxy Uptime"
 
-# IP-en står ikke noe annet sted på statussiden, og det er den appen spør etter
-# når en seng pares eller repareres. Lagt til 06.10.2026, etter at siden viste
-# alt annet enn adressen man faktisk trengte.
+# The IP is not shown anywhere else on the status page, and it is what the app
+# asks for when a bed is paired or repaired. Added 06.10.2026, after the page
+# showed everything but the address actually needed.
 #
-# Tekstsensorer er en annen meldingstype i API-et enn sensorene over, så appens
-# oppslag av WiFi-signalet ser dem ikke.
+# Text sensors are a different message type in the API from the sensors above, so
+# the app's lookup of the WiFi signal does not see them.
 text_sensor:
   - platform: wifi_info
     ip_address:
@@ -141,14 +141,14 @@ text_sensor:
       name: "Bed Proxy WiFi Network"
 
 # ---------------------------------------------------------------------------
-# web_server slått på 2026-08-14 etter måling: Max Free Block lå på 94 KB uten,
-# og GATT blir først upålitelig under ~25 KB (trygg grense ~40 KB). Marginen
-# holder altså. captive_portal er FORTSATT utelatt — det er den som sammen med
-# web_server presset Geberit-kortet under grensen.
+# web_server turned on 2026-08-14 after measuring: Max Free Block was 94 KB
+# without it, and GATT only becomes unreliable below ~25 KB (safe limit ~40 KB).
+# So the margin holds. captive_portal is STILL left out: it is what, together
+# with web_server, pushed the Geberit board below the limit.
 #
-# Faller "Bed Proxy Max Free Block" under ~40 KB etter dette, eller BLE begynner
-# å vise connect → discovery → disconnect-løkker, er dette den første blokken
-# som skal ut igjen.
+# If "Bed Proxy Max Free Block" falls below ~40 KB after this, or BLE starts
+# showing connect → discovery → disconnect loops, this is the first block to take
+# out again.
 # ---------------------------------------------------------------------------
 web_server:
   port: 80

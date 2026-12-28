@@ -1,8 +1,8 @@
 'use strict';
 
-// Vakten som stopper byggingen når firmwareversjonen ikke har en changelog.
-// Den fanger den ene feilen som gjør oppdateringsknappen død uten å si fra:
-// en firmware som endres uten at project.version gjør det.
+// The guard that stops the build when the firmware version has no changelog.
+// It catches the one mistake that silently kills the update button:
+// firmware that changes without project.version changing.
 
 const test = require('node:test');
 const assert = require('node:assert');
@@ -16,7 +16,7 @@ const yamlMed = (version) => [
   '  name: linak-bed-proxy',
   '  project:',
   '    name: torp93.linak_bed_proxy',
-  '    # En kommentar mellom navnet og versjonen, slik den ligger i base.yaml.',
+  '    # A comment between the name and the version, the way it sits in base.yaml.',
   `    version: "${version}"`,
   '',
   'logger:',
@@ -27,27 +27,27 @@ const loggMed = (...versjoner) => Object.fromEntries(
   versjoner.map((v) => [v, { en: `what changed in ${v}`, no: `hva som endret seg i ${v}` }]),
 );
 
-test('versjonen leses selv med kommentarer mellom navnet og versjonen', async () => {
+test('the version is read even with comments between the name and the version', async () => {
   const { versionOf } = await modul;
   assert.strictEqual(versionOf(yamlMed('1.1')), '1.1');
 });
 
-test('enkle fnutter duger like godt', async () => {
+test('single quotes work just as well', async () => {
   const { versionOf } = await modul;
   assert.strictEqual(versionOf("project:\n  version: '2.0'"), '2.0');
 });
 
-test('en yaml uten project-blokk stopper byggingen', async () => {
+test('a yaml without a project block stops the build', async () => {
   const { versionOf } = await modul;
-  assert.throws(() => versionOf('esphome:\n  name: uten\n'), /no project version/);
+  assert.throws(() => versionOf('esphome:\n  name: without\n'), /no project version/);
 });
 
-test('versjon med changelog slipper gjennom', async () => {
+test('a version with a changelog passes', async () => {
   const { check } = await modul;
   assert.strictEqual(check(yamlMed('1.1'), loggMed('1.1', '1.0')), '1.1');
 });
 
-test('glemt changelog stopper byggingen, og sier hva som finnes', async () => {
+test('a forgotten changelog stops the build and says what exists', async () => {
   const { check } = await modul;
   assert.throws(
     () => check(yamlMed('1.2'), loggMed('1.1', '1.0')),
@@ -55,12 +55,12 @@ test('glemt changelog stopper byggingen, og sier hva som finnes', async () => {
   );
 });
 
-test('en changelog uten engelsk tekst stopper byggingen', async () => {
+test('a changelog without English text stops the build', async () => {
   const { check } = await modul;
   assert.throws(() => check(yamlMed('1.1'), { 1.1: { no: 'bare norsk' } }), /no English text/);
 });
 
-test('de ekte filene i repoet henger sammen', async () => {
+test('the real files in the repo are consistent', async () => {
   const { check } = await modul;
   const rot = join(__dirname, '..');
   const versjon = check(
@@ -70,13 +70,13 @@ test('de ekte filene i repoet henger sammen', async () => {
   assert.match(versjon, /^\d+(\.\d+){1,3}$/);
 });
 
-test('changelogen har alle språkene appen viser, i hver oppføring', async () => {
+test('the changelog has all the languages the app shows, in every entry', async () => {
   await modul;
   const rot = join(__dirname, '..');
   const logg = JSON.parse(readFileSync(join(rot, 'webinstall/changelog.json'), 'utf8'));
   const sprak = ['en', 'no', 'nl', 'de', 'fr', 'it', 'es', 'pl', 'da', 'sv', 'ru', 'ko', 'ar'];
   for (const [versjon, oppslag] of Object.entries(logg)) {
     const mangler = sprak.filter((s) => !oppslag[s]);
-    assert.deepStrictEqual(mangler, [], `${versjon} mangler ${mangler.join(', ')}`);
+    assert.deepStrictEqual(mangler, [], `${versjon} is missing ${mangler.join(', ')}`);
   }
 });

@@ -1,22 +1,22 @@
 'use strict';
 
-// Måleverktøy: hva sier statuskanalen 99fa0003 på en LINAK-seng?
+// Measurement tool: what does the status channel 99fa0003 on a LINAK bed say?
 //
-// Appen har alltid slått opp handles for den kanalen og aldri brukt dem. Den
-// vet derfor bare hva den selv har sendt, aldri hva sengen gjør. Hva kanalen
-// inneholder på TD5 er ukjent: ha-adjustable-bed beskriver egne
-// posisjonskarakteristikker (99fa0025 til 99fa0028) som IKKE finnes på denne
-// sengen, så dette er eneste kandidat for posisjonsdata.
+// The app has always looked up handles for that channel and never used them. So
+// it only knows what it has sent itself, never what the bed does. What the
+// channel contains on TD5 is unknown: ha-adjustable-bed describes separate
+// position characteristics (99fa0025 to 99fa0028) that do NOT exist on this bed,
+// so this is the only candidate for position data.
 //
-// Verktøyet kjøres fra PC-en, direkte mot ESP32-en. Ingen Homey involvert.
-// Utskriften er på engelsk, for den sendes til brukere som rapporterer om
-// andre kontrollbokser enn vår.
+// The tool is run from a PC, straight against the ESP32. No Homey involved. The
+// output is in English, since it is sent to users reporting on control boxes
+// other than ours.
 //
-//   node tools/read-status.js --host 192.168.10.14 --mac D7:CC:F2:D7:8A:4E
+//   node tools/read-status.js --host <proxy ip> --mac <AA:BB:CC:DD:EE:FF>
 //
-// Mens det kjører holder det BLE-økten åpen, og da er sengens egen
-// fjernkontroll utestengt. Derfor er hele kjøringen under et halvt minutt, og
-// Ctrl+C slipper økten pent.
+// While it runs it keeps the BLE session open, and then the bed's own remote is
+// locked out. So the whole run is under half a minute, and Ctrl+C releases the
+// session cleanly.
 
 const { BedProxy } = require('../lib/bed-proxy');
 const { ADDRESS_TYPE } = require('../lib/linak-bed-protocol');
@@ -32,25 +32,26 @@ for (let i = 2; i < process.argv.length; i += 1) {
 const host = args.get('host');
 const mac = (args.get('mac') || '').toUpperCase();
 const port = Number(args.get('port') || 6053);
-// Krypteringsnokkelen fra `api: encryption: key:`, naar proxyen har en. Nye
-// ESPHome-oppsett lager den av seg selv.
+// The encryption key from `api: encryption: key:`, when the proxy has one. New
+// ESPHome setups generate it by default.
 const encryptionKey = args.get('key') || '';
 
 const command = args.get('command') || 'backUp';
 const moveSeconds = Number(args.get('seconds') || 6);
 const idleSeconds = Number(args.get('idle') || 3);
-// Egne kanaler på formen handle:cccd, kommaseparert. Står det ingenting, bruker
-// vi statuskanalen slik tjenesteoppdagelsen fant den. CCCD-en MÅ være med:
-// ESPHome skriver den ikke selv, og uten den sender sengen aldri et varsel
-// uansett hvor pent notify-forespørselen kvitteres.
+// Custom channels as handle:cccd, comma separated. With nothing given we use the
+// status channel as service discovery found it. The CCCD MUST be included:
+// ESPHome does not write it itself, and without it the bed never sends a
+// notification however nicely the notify request is acknowledged.
 const channels = (args.get('channels') || '').split(',').filter(Boolean).map((pair) => {
   const [handle, cccd] = pair.split(':').map(Number);
   return { handle, cccd };
 });
-// LINAKs skrivebord strømmer ikke status før de har fått 0xFE. Må utelukkes.
+// LINAK's desks do not stream status until they have been given 0xFE. Has to be
+// ruled out.
 const wakeup = args.get('wakeup') === 'true';
-// Appens egen logg er på norsk, som resten av appen. Den er støy for den
-// som kjører verktøyet, så den er av med mindre man ber om den.
+// The app's own log is noise for whoever runs the tool, so it is off unless
+// asked for.
 const verbose = args.get('verbose') === 'true';
 
 if (!host || !mac) {
@@ -68,9 +69,9 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const started = Date.now();
 const stamp = () => String(Date.now() - started).padStart(6, ' ') + ' ms';
 
-// Hver tolkning skrives ut ved siden av rådataene. Vi vet ikke formatet, så
-// gjetningene står side om side: ett varsel sier ingenting, men et varsel per
-// 100 ms under en bevegelse avslører raskt hvilken kolonne som er posisjon.
+// Every interpretation is printed next to the raw data. We do not know the
+// format, so the guesses stand side by side: one notification says nothing, but
+// one every 100 ms during a movement quickly reveals which column is position.
 function describe(buf) {
   const hex = buf.toString('hex').replace(/(..)/g, '$1 ').trim();
   const bytes = [...buf].join(' ');
@@ -79,9 +80,9 @@ function describe(buf) {
   return `len=${buf.length}  hex=[${hex}]  bytes=[${bytes}]  uint16le=[${words.join(' ')}]`;
 }
 
-// GATT-egenskapene som bitmaske, slik de star i BLE-spesifikasjonen. Uten
-// dem er en handle bare et tall: det er props som sier om kanalen kan
-// skrives, leses eller varsle.
+// The GATT properties as a bit mask, as they are in the BLE specification.
+// Without them a handle is just a number: the props say whether the channel can
+// be written, read or notify.
 function properties(bits) {
   const names = [];
   if (bits & 0x02) names.push('read');
@@ -103,8 +104,8 @@ let frames = 0;
   });
   proxy.on('error', (error) => console.error(stamp(), '[proxy error]', error.message));
 
-  // Økten skal slippes uansett hvordan dette ender, ellers står
-  // fjernkontrollen død til ESP-ens egen timeout.
+  // The session must be released however this ends, or the remote stays dead until
+  // the ESP's own timeout.
   let stopWatching = null;
   const shutdown = async () => {
     if (stopWatching) { await stopWatching().catch(() => {}); stopWatching = null; }
@@ -120,15 +121,16 @@ let frames = 0;
     console.log(stamp(), `connecting to ${host}:${port}`
       + `${encryptionKey ? ' (encrypted)' : ''}, bed ${mac}`);
 
-    // Adressetypen er kjent: sengene bruker random static. Da slipper vi å
-    // vente på en annonsering først.
+    // The address type is known: the beds use random static. So we need not wait for
+    // an advertisement first.
     const options = { addressType: ADDRESS_TYPE.RANDOM, lingerMs: 60000 };
 
-    // Proben kobler opp, bonder og slipper igjen. Den gir oss handles uten å
-    // røre en motor, og de er det første en annen kontrollboks må vise fram.
-    // Hele treet forst. Det er dette en bruker med en annen kontrollboks
-    // skal sende tilbake, og det er ikke noe vits i a be om det hvis
-    // verktoyet bare viser det vi kjente fra for.
+    // The probe connects, bonds and releases again. It gives us handles without
+    // touching a motor, and they are the first thing a different control box has to
+    // show.
+    // The whole tree first. This is what a user with a different control box should
+    // send back, and there is no point asking for it if the tool only shows what we
+    // already knew.
     const services = await proxy.listServices(mac, options);
     console.log(stamp(), `GATT TREE (${services.length} services)`);
     for (const service of services) {
@@ -149,8 +151,8 @@ let frames = 0;
     console.log(`         dpg      99fa0011 = ${h.dpgHandle} (CCCD ${h.dpgCccdHandle})`);
     console.log(`         signal   ${probed.rssi === null ? 'not measured' : probed.rssi + ' dBm'}`);
 
-    // Les først. Kanalen er lesbar etter bonding, og en engangsverdi forteller
-    // allerede om feltet er statisk eller følger sengen.
+    // Read first. The channel is readable after bonding, and a one-off value already
+    // tells whether the field is static or follows the bed.
     try {
       const value = await proxy.readStatus(mac, options);
       console.log(stamp(), 'READ     ', describe(value));
@@ -165,9 +167,9 @@ let frames = 0;
       ...options,
       channels,
       wakeup,
-      // Den leste CCCD-verdien er beviset for at abonnementet er ekte.
-      // ESPHome kvitterer notify-forespørselen uansett, så uten dette ser et
-      // dødt abonnement nøyaktig ut som et levende.
+      // The CCCD value read back is the proof that the subscription is real. ESPHome
+      // acknowledges the notify request regardless, so without this a dead
+      // subscription looks exactly like a live one.
       onSubscribed: ({ handle, cccd, cccdValue }) => {
         console.log(stamp(), `SUBSCRIBED handle ${handle}, CCCD ${cccd} now reads ${cccdValue}`
           + `${cccdValue === '0100' ? ' (notifications enabled)' : ' (NOT enabled)'}`);
