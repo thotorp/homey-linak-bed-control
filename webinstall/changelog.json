@@ -1,4 +1,19 @@
 {
+  "1.4": {
+    "en": "The WiFi network can now be changed from the board's own page while it is still on the old one. Type the network and password, press Switch WiFi Network, and the board goes back to the old network if the new one does not answer within thirty seconds.",
+    "no": "WiFi-nettet kan nå byttes fra kortets egen side mens det fortsatt står på det gamle. Skriv nett og passord, trykk Switch WiFi Network, og kortet går tilbake til det gamle nettet hvis det nye ikke svarer innen tretti sekunder.",
+    "nl": "Het wifinetwerk kan nu vanaf de eigen pagina van het bord worden gewijzigd terwijl het nog op het oude zit. Vul netwerk en wachtwoord in, druk op Switch WiFi Network, en het bord keert terug naar het oude netwerk als het nieuwe binnen dertig seconden niet antwoordt.",
+    "de": "Das WLAN lässt sich jetzt über die eigene Seite der Platine wechseln, während sie noch im alten Netz ist. Netz und Passwort eingeben, Switch WiFi Network drücken, und die Platine kehrt ins alte Netz zurück, wenn das neue binnen dreißig Sekunden nicht antwortet.",
+    "fr": "Le réseau Wi-Fi peut maintenant être changé depuis la page de la carte alors qu'elle est encore sur l'ancien. Saisissez le réseau et le mot de passe, appuyez sur Switch WiFi Network, et la carte revient à l'ancien réseau si le nouveau ne répond pas en trente secondes.",
+    "it": "La rete Wi-Fi ora può essere cambiata dalla pagina della scheda mentre è ancora sulla vecchia. Inserisci rete e password, premi Switch WiFi Network, e la scheda torna alla rete precedente se la nuova non risponde entro trenta secondi.",
+    "es": "La red Wi-Fi ya puede cambiarse desde la página de la placa mientras sigue en la anterior. Escribe la red y la contraseña, pulsa Switch WiFi Network, y la placa vuelve a la red anterior si la nueva no responde en treinta segundos.",
+    "pl": "Sieć Wi-Fi można teraz zmienić ze strony płytki, gdy wciąż jest w starej sieci. Wpisz sieć i hasło, naciśnij Switch WiFi Network, a płytka wróci do starej sieci, jeśli nowa nie odpowie w ciągu trzydziestu sekund.",
+    "da": "Wi-Fi-nettet kan nu skiftes fra printets egen side, mens det stadig er på det gamle. Skriv net og adgangskode, tryk Switch WiFi Network, og printet går tilbage til det gamle net, hvis det nye ikke svarer inden tredive sekunder.",
+    "sv": "Wi-Fi-nätet kan nu bytas från kortets egen sida medan det fortfarande är kvar på det gamla. Skriv nät och lösenord, tryck Switch WiFi Network, och kortet går tillbaka till det gamla nätet om det nya inte svarar inom trettio sekunder.",
+    "ru": "Сеть Wi-Fi теперь можно сменить со страницы платы, пока она ещё в старой сети. Введите сеть и пароль, нажмите Switch WiFi Network — и плата вернётся в старую сеть, если новая не ответит за тридцать секунд.",
+    "ko": "이제 보드가 기존 네트워크에 연결된 상태에서도 보드 페이지에서 Wi-Fi를 바꿀 수 있습니다. 네트워크와 비밀번호를 입력하고 Switch WiFi Network를 누르면 되며, 새 네트워크가 30초 안에 응답하지 않으면 이전 네트워크로 돌아갑니다.",
+    "ar": "يمكن الآن تغيير شبكة الواي فاي من صفحة اللوحة نفسها بينما هي لا تزال على الشبكة القديمة. اكتب اسم الشبكة وكلمة المرور، ثم اضغط Switch WiFi Network، وتعود اللوحة إلى الشبكة القديمة إذا لم ترد الجديدة خلال ثلاثين ثانية."
+  },
   "1.3": {
     "en": "The board's own page now shows the firmware version and the address it is published at, next to OTA Update. The WiFi network can be changed without a cable: when the board cannot reach the saved network it opens a hotspot called LINAK Bed Proxy Setup.",
     "no": "Kortets egen side viser nå firmwareversjonen og adressen den publiseres på, ved siden av OTA Update. WiFi-nettet kan byttes uten kabel: når kortet ikke når det lagrede nettet, åpner det et hotspot som heter LINAK Bed Proxy Setup.",

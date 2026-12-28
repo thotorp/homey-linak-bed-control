@@ -16,6 +16,15 @@ name: Build proxy firmware and publish install page
 #
 # The paths filter means an empty commit does NOT trigger this; change a file
 # under one of the paths, or use "Run workflow" (workflow_dispatch).
+#
+# Runs are queued, never parallel. keep-versions.mjs reads the manifest that is
+# live and archives it, so two builds publishing at once would read each other's
+# half-written state and lose a version from the list. Running ones are not
+# cancelled: a build that is already uploading its firmware should finish.
+
+concurrency:
+  group: firmware-publish
+  cancel-in-progress: false
 
 on:
   push:

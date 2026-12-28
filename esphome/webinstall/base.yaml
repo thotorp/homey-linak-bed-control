@@ -28,7 +28,7 @@ esphome:
     # one the board reports, so a change that leaves it alone is a change nobody
     # is ever offered: the app keeps saying the board is up to date. The build
     # fails if changelog.json has no entry for this number.
-    version: "1.3"
+    version: "1.4"
 
 logger:
   level: INFO
@@ -89,7 +89,47 @@ bluetooth_proxy:
   active: true
   connection_slots: 2   # two beds = two simultaneous GATT connections
 
+# Change the network from the board's own page, while it is still on the old
+# one. The captive portal above needs the old network to be gone first; this
+# does not. wifi.configure remembers the network the board is on, tries the new
+# one, and goes back to the old one if it does not answer within the timeout, so
+# a mistyped password does not cost you the board.
+#
+# The two fields live in RAM, not NVS (restore_value: false), so the password is
+# gone after a restart. While it is there, anyone who can reach the board on the
+# network can read it, as with everything else on this page.
+text:
+  - platform: template
+    name: "New WiFi Network"
+    id: new_wifi_ssid
+    optimistic: true
+    mode: text
+    max_length: 32
+    restore_value: false
+
+  - platform: template
+    name: "New WiFi Password"
+    id: new_wifi_password
+    optimistic: true
+    mode: password
+    max_length: 64
+    restore_value: false
+
 button:
+  - platform: template
+    name: "Switch WiFi Network"
+    entity_category: config
+    on_press:
+      - wifi.configure:
+          ssid: !lambda 'return id(new_wifi_ssid).state;'
+          password: !lambda 'return id(new_wifi_password).state;'
+          save: true
+          timeout: 30s
+          on_connect:
+            - logger.log: "WiFi: now on the new network"
+          on_error:
+            - logger.log: "WiFi: the new network did not answer, back on the old one"
+
   - platform: restart
     name: "Restart Bed Proxy"
 
