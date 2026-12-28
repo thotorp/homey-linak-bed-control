@@ -1,9 +1,9 @@
 <!--
-  Driverikon: dobbeltseng med to separate regulerbare rammer.
+  Driver icon: a double bed with two separate adjustable frames.
 
-  Trasering levert av Thomas, ryddet for tekstur. Silhuetten (bane 0) har egen,
-  kraftigere strek, som på enkeltsengen, slik at de to matcher.
-  960x960, currentColor, Inkscape-navnerom strippet.
+  Tracing supplied by the owner, cleaned of texture. The silhouette (path 0) has
+  its own, heavier stroke, as on the single bed, so that the two match.
+  960x960, currentColor, Inkscape namespaces stripped.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960">
   <g fill="currentColor" stroke="currentColor" stroke-width="0.0" stroke-linejoin="round">

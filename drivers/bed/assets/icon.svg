@@ -1,10 +1,10 @@
 <!--
-  Driverikon: én LINAK-seng, sett skrått med hodeenden hevet.
+  Driver icon: one LINAK bed, seen at an angle with the head end raised.
 
-  Trasering levert av Thomas, ryddet for stofftekstur, beskåret til tegningens
-  faktiske ramme. Silhuetten (bane 0 og 10, de to klart største) har egen,
-  kraftigere strek enn resten — det er ytterkanten som bærer gjenkjennelsen i
-  liten størrelse. 960x960, currentColor, Inkscape-navnerom strippet.
+  Tracing supplied by the owner, cleaned of fabric texture, cropped to the actual
+  frame of the drawing. The silhouette (paths 0 and 10, clearly the two largest)
+  has its own, heavier stroke than the rest: it is the outline that carries
+  recognition at small sizes. 960x960, currentColor, Inkscape namespaces stripped.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960">
   <g fill="currentColor" stroke="currentColor" stroke-width="44.9" stroke-linejoin="round">
