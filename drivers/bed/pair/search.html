@@ -495,7 +495,26 @@
       return STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag] || STRINGS.en;
     }
 
-    const T = pickLanguage();
+    // Homey.getLanguage finnes ikke i en paringsvisning, så gjetningen over kan
+    // bomme. Driveren vet hvilket språk Homeyen står på, og svarer på under et
+    // øyeblikk. Kommer det ikke svar, blir gjetningen stående.
+    function withLanguage(done) {
+      let answered = false;
+      const finish = () => { if (answered) return; answered = true; done(); };
+      try {
+        if (typeof Homey === 'undefined' || typeof Homey.emit !== 'function') return finish();
+        setTimeout(finish, 2000);
+        Homey.emit('getLanguage', null, (error, tag) => {
+          if (!error && tag) {
+            const picked = STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag];
+            if (picked) T = picked;
+          }
+          finish();
+        });
+      } catch (error) { finish(); }
+    }
+
+    let T = pickLanguage();
 
     const titleEl = { set textContent(text) { try { Homey.setTitle(text); } catch (error) { /* pynt */ } } };
     const subtitleEl = document.getElementById('subtitle');
@@ -504,9 +523,13 @@
     const retryEl = document.getElementById('retry');
     const allEl = document.getElementById('all');
 
-    subtitleEl.textContent = T.pairingMode;
-    retryEl.textContent = T.retry;
-    allEl.textContent = T.showAll;
+    function paintTexts() {
+      subtitleEl.textContent = T.pairingMode;
+      retryEl.textContent = T.retry;
+      allEl.textContent = T.showAll;
+    }
+
+    paintTexts();
 
     function note(text, cls) {
       noteEl.textContent = text || '';
@@ -702,6 +725,9 @@
     }
 
     retryEl.addEventListener('click', search);
-    search();
+
+    // Søket skriver sin egen statustekst i et halvt minutt, så det venter
+    // på språket. Ellers står den teksten på feil språk hele veien.
+    withLanguage(() => { paintTexts(); search(); });
 })();
 </script>

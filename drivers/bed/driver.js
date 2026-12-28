@@ -12,6 +12,11 @@ class BedDriver extends Homey.Driver {
   // appinnstillingene. Den er appomfattende, så den lagres samme sted som før —
   // paringen er bare det første stedet brukeren får sjansen til å sette den.
   async onPair(session) {
+    // Visningene har ingen locales/-mappe å slå opp i, så de bærer sine egne
+    // tekster. Homey.getLanguage finnes ikke i en paringsvisning, derfor må
+    // språket komme herfra, ellers gjetter visningen på nettleserspråket.
+    session.setHandler('getLanguage', () => this.homey.i18n.getLanguage());
+
     session.setHandler('getProxy', () => {
       const { host, port, key } = resolveProxyConfig(this.homey.settings);
       return { host: host || '', port, key: key || '' };
@@ -86,6 +91,11 @@ class BedDriver extends Homey.Driver {
   async onRepair(session, device) {
     // Adressehåndteringen er den samme som i paringen, med vilje: én vei inn
     // til innstillingene, én validering.
+    // Visningene har ingen locales/-mappe å slå opp i, så de bærer sine egne
+    // tekster. Homey.getLanguage finnes ikke i en paringsvisning, derfor må
+    // språket komme herfra, ellers gjetter visningen på nettleserspråket.
+    session.setHandler('getLanguage', () => this.homey.i18n.getLanguage());
+
     session.setHandler('getProxy', () => {
       const { host, port, key } = resolveProxyConfig(this.homey.settings);
       return { host: host || '', port, key: key || '' };

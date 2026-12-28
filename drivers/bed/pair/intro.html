@@ -181,16 +181,40 @@
       return STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag] || STRINGS.en;
     }
 
-    const T = pickLanguage();
-    for (const key of ['lead', 's1', 's2', 's3', 's4', 's5', 'note']) {
-      document.getElementById(key).textContent = T[key];
+    // Homey.getLanguage finnes ikke i en paringsvisning, så gjetningen over kan
+    // bomme. Driveren vet hvilket språk Homeyen står på, og svarer på under et
+    // øyeblikk. Kommer det ikke svar, blir gjetningen stående.
+    function withLanguage(done) {
+      let answered = false;
+      const finish = () => { if (answered) return; answered = true; done(); };
+      try {
+        if (typeof Homey === 'undefined' || typeof Homey.emit !== 'function') return finish();
+        setTimeout(finish, 2000);
+        Homey.emit('getLanguage', null, (error, tag) => {
+          if (!error && tag) {
+            const picked = STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag];
+            if (picked) T = picked;
+          }
+          finish();
+        });
+      } catch (error) { finish(); }
     }
 
-    try {
-      Homey.setTitle(T.title);
-    } catch (error) {
-      // Tittelen er pynt; teksten over står på egne ben. Neste-knappen kommer
-      // fra navigation.next i app.json uansett.
+    let T = pickLanguage();
+
+    function paintTexts() {
+      for (const key of ['lead', 's1', 's2', 's3', 's4', 's5', 'note']) {
+        document.getElementById(key).textContent = T[key];
+      }
+      try {
+        Homey.setTitle(T.title);
+      } catch (error) {
+        // Tittelen er pynt; teksten over står på egne ben. Neste-knappen kommer
+        // fra navigation.next i app.json uansett.
+      }
     }
+
+    paintTexts();
+    withLanguage(paintTexts);
 })();
 </script>

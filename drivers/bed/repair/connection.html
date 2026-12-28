@@ -449,8 +449,26 @@
     return STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag] || STRINGS.en;
   }
 
-  const T = pickLanguage();
-  try { Homey.setTitle(T.title); } catch (error) { /* Homeys egen topptekst */ }
+  // Homey.getLanguage finnes ikke i en paringsvisning, så gjetningen over kan
+  // bomme. Driveren vet hvilket språk Homeyen står på, og svarer på under et
+  // øyeblikk. Kommer det ikke svar, blir gjetningen stående.
+  function withLanguage(done) {
+    let answered = false;
+    const finish = () => { if (answered) return; answered = true; done(); };
+    try {
+      if (typeof Homey === 'undefined' || typeof Homey.emit !== 'function') return finish();
+      setTimeout(finish, 2000);
+      Homey.emit('getLanguage', null, (error, tag) => {
+        if (!error && tag) {
+          const picked = STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag];
+          if (picked) T = picked;
+        }
+        finish();
+      });
+    } catch (error) { finish(); }
+  }
+
+  let T = pickLanguage();
 
   const hostEl = document.getElementById('host');
   const portEl = document.getElementById('port');
@@ -462,15 +480,21 @@
   const handlesBtn = document.getElementById('handles');
   const bondBtn = document.getElementById('bond');
 
-  for (const key of ['lead', 'hostLabel', 'portLabel', 'keyLabel', 'resetTitle', 'resetHint',
-    'handlesTitle', 'handlesHint', 'bondTitle', 'bondHint']) {
-    document.getElementById(key).textContent = T[key];
+  function paintTexts() {
+    for (const key of ['lead', 'hostLabel', 'portLabel', 'keyLabel', 'resetTitle', 'resetHint',
+      'handlesTitle', 'handlesHint', 'bondTitle', 'bondHint']) {
+      document.getElementById(key).textContent = T[key];
+    }
+    testBtn.textContent = T.test;
+    saveBtn.textContent = T.save;
+    resetBtn.textContent = T.reset;
+    handlesBtn.textContent = T.handles;
+    bondBtn.textContent = T.bond;
+    try { Homey.setTitle(T.title); } catch (error) { /* Homeys egen topptekst */ }
   }
-  testBtn.textContent = T.test;
-  saveBtn.textContent = T.save;
-  resetBtn.textContent = T.reset;
-  handlesBtn.textContent = T.handles;
-  bondBtn.textContent = T.bond;
+
+  paintTexts();
+  withLanguage(paintTexts);
 
   function show(text, cls) {
     resultEl.textContent = text;

@@ -273,8 +273,26 @@
       return STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag] || STRINGS.en;
     }
 
-    const T = pickLanguage();
-    try { Homey.setTitle(T.title); } catch (error) { /* pynt */ }
+    // Homey.getLanguage finnes ikke i en paringsvisning, så gjetningen over kan
+    // bomme. Driveren vet hvilket språk Homeyen står på, og svarer på under et
+    // øyeblikk. Kommer det ikke svar, blir gjetningen stående.
+    function withLanguage(done) {
+      let answered = false;
+      const finish = () => { if (answered) return; answered = true; done(); };
+      try {
+        if (typeof Homey === 'undefined' || typeof Homey.emit !== 'function') return finish();
+        setTimeout(finish, 2000);
+        Homey.emit('getLanguage', null, (error, tag) => {
+          if (!error && tag) {
+            const picked = STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag];
+            if (picked) T = picked;
+          }
+          finish();
+        });
+      } catch (error) { finish(); }
+    }
+
+    let T = pickLanguage();
 
     const hostEl = document.getElementById('host');
     const portEl = document.getElementById('port');
@@ -283,12 +301,18 @@
     const testBtn = document.getElementById('test');
     const nextBtn = document.getElementById('next');
 
-    document.getElementById('lead').textContent = T.lead;
-    document.getElementById('hostLabel').textContent = T.hostLabel;
-    document.getElementById('portLabel').textContent = T.portLabel;
-    document.getElementById('keyLabel').textContent = T.keyLabel;
-    testBtn.textContent = T.test;
-    nextBtn.textContent = T.next;
+    function paintTexts() {
+      document.getElementById('lead').textContent = T.lead;
+      document.getElementById('hostLabel').textContent = T.hostLabel;
+      document.getElementById('portLabel').textContent = T.portLabel;
+      document.getElementById('keyLabel').textContent = T.keyLabel;
+      testBtn.textContent = T.test;
+      nextBtn.textContent = T.next;
+      try { Homey.setTitle(T.title); } catch (error) { /* pynt */ }
+    }
+
+    paintTexts();
+    withLanguage(paintTexts);
 
     function show(text, cls) {
       resultEl.textContent = text;

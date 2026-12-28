@@ -54,12 +54,35 @@
         ? STRINGS.no : STRINGS.en;
     }
 
-    const T = pickLanguage();
-    document.getElementById('lead').textContent = T.lead;
-    document.getElementById('detail').textContent = T.detail;
-    document.getElementById('add').textContent = T.add;
+    // Homey.getLanguage finnes ikke i en paringsvisning, så gjetningen over kan
+    // bomme. Driveren vet hvilket språk Homeyen står på, og svarer på under et
+    // øyeblikk. Kommer det ikke svar, blir gjetningen stående.
+    function withLanguage(done) {
+      let answered = false;
+      const finish = () => { if (answered) return; answered = true; done(); };
+      try {
+        if (typeof Homey === 'undefined' || typeof Homey.emit !== 'function') return finish();
+        setTimeout(finish, 2000);
+        Homey.emit('getLanguage', null, (error, tag) => {
+          if (!error && tag) {
+            const picked = STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag];
+            if (picked) T = picked;
+          }
+          finish();
+        });
+      } catch (error) { finish(); }
+    }
 
-    try { Homey.setTitle(T.title); } catch (error) { /* pynt */ }
+    let T = pickLanguage();
+    function paintTexts() {
+      document.getElementById('lead').textContent = T.lead;
+      document.getElementById('detail').textContent = T.detail;
+      document.getElementById('add').textContent = T.add;
+      try { Homey.setTitle(T.title); } catch (error) { /* pynt */ }
+    }
+
+    paintTexts();
+    withLanguage(paintTexts);
 
     document.getElementById('add').addEventListener('click', () => {
       Homey.showView('list_devices');

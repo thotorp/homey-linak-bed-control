@@ -6,6 +6,9 @@ const Homey = require('homey');
 // paret, så det eneste paringen gjør er å opprette den.
 class AllBedsDriver extends Homey.Driver {
   async onPair(session) {
+    // Visningen bærer sine egne tekster; se kommentaren i bed/driver.js.
+    session.setHandler('getLanguage', () => this.homey.i18n.getLanguage());
+
     // Se kommentaren i bed/driver.js: malen kaller ikke onPairListDevices selv
     // når paringen starter i en egen visning.
     session.setHandler('list_devices', () => this.onPairListDevices());
