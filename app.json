@@ -106,6 +106,22 @@
     "testProxy": {
       "method": "GET",
       "path": "/testProxy"
+    },
+    "proxyDiagnostics": {
+      "method": "GET",
+      "path": "/proxyDiagnostics"
+    },
+    "firmwareLook": {
+      "method": "GET",
+      "path": "/firmwareLook"
+    },
+    "firmwareStatus": {
+      "method": "GET",
+      "path": "/firmwareStatus"
+    },
+    "firmwareInstall": {
+      "method": "POST",
+      "path": "/firmwareInstall"
     }
   },
   "capabilities": {
