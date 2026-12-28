@@ -192,6 +192,8 @@ function lagOmgivelser({
   };
   const send = sendOverstyrt || (async ({ image }) => { sendt.push(image); });
   const lager = { verdi: autoLagret };
+  const varsler = [];
+  board.notify = async (slag, versjon) => { varsler.push(slag + ' ' + versjon); };
   if (autoLagret !== null) {
     board.auto = {
       read: () => lager.verdi,
@@ -200,7 +202,7 @@ function lagOmgivelser({
     };
   }
   return {
-    board, fetch, send, sendt, bilde, lager, versjoner,
+    board, fetch, send, sendt, bilde, lager, versjoner, varsler,
     oppdaterer: new FirmwareUpdater({
       board, fetch, send, now,
     }),
@@ -363,16 +365,23 @@ test('uten automatikk svarer status null, og tick gjør ingenting', async () => 
   assert.equal(oppdaterer.status().job, null);
 });
 
-test('automatikk som står av ser ikke engang på siden', async () => {
+test('automatikk som står av installerer aldri noe', async () => {
+  const { oppdaterer, sendt } = lagOmgivelser({ autoLagret: { on: false, hour: null, failed: null } });
+  await oppdaterer.tick();
+  assert.equal(sendt.length, 0, 'av er av, uansett hva siden tilbyr');
+});
+
+test('et kort uten varselkrok lar siden være i fred når automatikken står av', async () => {
   let spurt = 0;
-  const { board, send } = lagOmgivelser({ autoLagret: { on: false, hour: null } });
+  const { board, send } = lagOmgivelser({ autoLagret: { on: false, hour: null, failed: null } });
+  delete board.notify;
   const oppdaterer = new FirmwareUpdater({
     board,
     fetch: async () => { spurt += 1; return Buffer.from('{}'); },
     send,
   });
   await oppdaterer.tick();
-  assert.equal(spurt, 0);
+  assert.equal(spurt, 0, 'ingen å si det til, ingen grunn til å spørre');
 });
 
 test('feil time er ingen time', async () => {
@@ -448,7 +457,7 @@ test('automatikken ser på siden høyst én gang i timen', async () => {
 test('et valg som lagres nullstiller telleren', () => {
   const { oppdaterer, lager } = lagOmgivelser({ autoLagret: { on: true, hour: null, failed: { version: '1.1', count: 2 } } });
   oppdaterer.setAuto({ on: true, hour: 4 });
-  assert.deepEqual(lager.verdi, { on: true, hour: 4, failed: null });
+  assert.deepEqual(lager.verdi, { on: true, hour: 4, failed: null, told: null });
 });
 
 test('en umulig time blir til «når som helst»', () => {
@@ -464,4 +473,67 @@ test('en umulig time blir til «når som helst»', () => {
 test('automatikken kan ikke slås på for et kort som ikke har den', () => {
   const { oppdaterer } = lagOmgivelser();
   assert.throws(() => oppdaterer.setAuto({ on: true }), (e) => e.code === 'NO_AUTO');
+});
+
+test('en tilbakegang slår automatikken av, ellers er den nyere inne igjen innen timen', async () => {
+  const { oppdaterer, lager, board } = lagOmgivelser({
+    info: { projectName: PROJECT, projectVersion: '1.1', model: 'esp32-c3-devkitm-1' },
+    autoLagret: { on: true, hour: null, failed: null },
+  });
+  board.back = async () => ({ projectName: PROJECT, projectVersion: '1.0', model: 'esp32-c3-devkitm-1' });
+  await oppdaterer.look();
+  await oppdaterer.install('1.0');
+  await oppdaterer._running;
+  assert.equal(lager.verdi.on, false);
+});
+
+test('en vanlig oppdatering rører ikke automatikken', async () => {
+  const { oppdaterer, lager } = lagOmgivelser({ autoLagret: { on: true, hour: null, failed: null } });
+  await oppdaterer.look();
+  await oppdaterer.install();
+  await oppdaterer._running;
+  assert.equal(lager.verdi.on, true);
+});
+
+test('en oppdatering som skjer av seg selv sier fra etterpå', async () => {
+  const { oppdaterer, varsler } = lagOmgivelser({ autoLagret: { on: true, hour: null, failed: null } });
+  await oppdaterer.tick();
+  assert.deepEqual(varsler, ['installed 1.1']);
+});
+
+test('står automatikken av, sies det fra om en nyere versjon i stedet', async () => {
+  const { oppdaterer, varsler, sendt, lager } = lagOmgivelser({ autoLagret: { on: false, hour: null, failed: null } });
+  await oppdaterer.tick();
+  assert.deepEqual(varsler, ['news 1.1'], 'brukeren skal få vite at det finnes noe nytt');
+  assert.equal(sendt.length, 0, 'men ingenting skal installeres');
+  assert.equal(lager.verdi.told, '1.1');
+});
+
+test('den beskjeden kommer bare én gang per versjon', async () => {
+  let klokke = 1000;
+  const { oppdaterer, varsler } = lagOmgivelser({
+    autoLagret: { on: false, hour: null, failed: null },
+    now: () => klokke,
+  });
+  await oppdaterer.tick();
+  klokke += 25 * 60 * 60 * 1000;
+  await oppdaterer.tick();
+  assert.equal(varsler.length, 1);
+});
+
+test('og høyst én gang i døgnet, selv om noe nytt skulle komme', async () => {
+  let klokke = 1000;
+  let spurt = 0;
+  const { board, send } = lagOmgivelser({ autoLagret: { on: false, hour: null, failed: null } });
+  const oppdaterer = new FirmwareUpdater({
+    board,
+    fetch: async () => { spurt += 1; throw Object.assign(new Error('nede'), { code: 'DOWNLOAD' }); },
+    send,
+    now: () => klokke,
+  });
+  await oppdaterer.tick();
+  const etterForste = spurt;
+  klokke += 60 * 60 * 1000;
+  await oppdaterer.tick();
+  assert.equal(spurt, etterForste, 'en time senere er for tidlig for en ny runde');
 });

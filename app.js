@@ -4,6 +4,7 @@ const Homey = require('homey');
 const { BedProxy } = require('./lib/bed-proxy');
 const { crossedBelow } = require('./lib/signal-threshold');
 const { FirmwareUpdater } = require('./lib/firmware-update');
+const { noticeFor } = require('./lib/firmware-notices');
 const { EsphomeApiClient } = require('./lib/esphome-api');
 const {
   resolveProxyConfig, isValidHost, isValidKey, isValidPort, cleanKey,
@@ -193,6 +194,12 @@ class LinakBedApp extends Homey.App {
             // Homeyens egen tidssone, ikke containerens. En bruker som velger
             // 04 mener klokka fire hjemme hos seg.
             hour: () => this._hourHere(),
+          },
+          // En oppdatering som skjer om natta skal ikke skje i stillhet: uten
+          // denne ville kortet skiftet versjon under brukerens føtter.
+          notify: async (slag, version) => {
+            const tekst = noticeFor(slag, version, this.homey.i18n.getLanguage());
+            if (tekst) await this.homey.notifications.createNotification({ excerpt: tekst });
           },
         },
         log: (...args) => this.log('[firmware]', ...args),

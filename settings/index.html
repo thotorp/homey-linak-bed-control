@@ -27,6 +27,8 @@
     .diag { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #eee; font-size: 13px; }
     .diag span { color: #666; }
     .verdict { margin: 14px 0 0; font-size: 13px; line-height: 1.5; }
+    .bar { height: 8px; border-radius: 4px; background: rgba(128,128,128,0.25); overflow: hidden; margin-top: 12px; }
+    .bar div { height: 100%; width: 0; background: #004B76; transition: width 0.3s; }
     #fwResult { margin-top: 14px; font-size: 13px; line-height: 1.5; }
     #fwResult .hint { margin: 8px 0 0; }
     #fwResult .bad { margin: 14px 0 0; }
@@ -59,6 +61,9 @@
     <button id="install" class="primary" style="display:none">Install</button>
   </div>
   <div id="fwResult"></div>
+  <div id="fwBar" class="bar" style="display:none"><div id="fwFill"></div></div>
+  <p id="fwClose" class="hint" style="display:none" data-i18n="fwMayClose">You can close this screen. The update goes on.</p>
+  <p id="fwBefore" class="hint" style="display:none" data-i18n="fwBefore">This takes a few minutes.</p>
 
   <div id="fwAuto" style="display:none">
     <label for="fwAutoOn" data-i18n="fwAutoTitle">Update by itself</label>
@@ -78,6 +83,9 @@
   <script type="text/javascript">
     const STRINGS = {
       en: {
+        fwLatest: "Newest",
+        fwMayClose: "You can close this screen. The update goes on.",
+        fwBefore: "This takes a few minutes. Keep the power to the ESP32 on. The bed cannot be controlled meanwhile. WiFi and the other settings on the board are kept.",
         fwAutoTitle: "Update by itself",
         fwAutoNo: "Off",
         fwAutoYes: "On",
@@ -141,6 +149,9 @@
         err_OTHER: "Something went wrong.",
       },
       no: {
+        fwLatest: "Nyeste",
+        fwMayClose: "Du kan lukke dette vinduet. Oppdateringen går videre.",
+        fwBefore: "Dette tar noen minutter. La strømmen til ESP32-en stå på. Sengen kan ikke styres imens. WiFi og de andre innstillingene på kortet beholdes.",
         fwAutoTitle: "Oppdater av seg selv",
         fwAutoNo: "Av",
         fwAutoYes: "På",
@@ -204,6 +215,9 @@
         err_OTHER: "Noe gikk galt.",
       },
       ar: {
+        fwLatest: "الأحدث",
+        fwMayClose: "يمكنك إغلاق هذه النافذة. سيستمر التحديث.",
+        fwBefore: "يستغرق هذا بضع دقائق. أبقِ التيار واصلًا إلى ESP32. لا يمكن التحكم بالسرير في هذه الأثناء. يُحتفظ بشبكة الواي فاي وبقية إعدادات اللوحة.",
         fwAutoTitle: "التحديث تلقائيًا",
         fwAutoNo: "إيقاف",
         fwAutoYes: "تشغيل",
@@ -267,6 +281,9 @@
         err_OTHER: "حدث خطأ ما.",
       },
       da: {
+        fwLatest: "Nyeste",
+        fwMayClose: "Du kan lukke dette vindue. Opdateringen fortsætter.",
+        fwBefore: "Det tager et par minutter. Lad strømmen til ESP32'eren blive på. Sengen kan ikke styres imens. Wi-Fi og de øvrige indstillinger på printet bevares.",
         fwAutoTitle: "Opdatér af sig selv",
         fwAutoNo: "Fra",
         fwAutoYes: "Til",
@@ -330,6 +347,9 @@
         err_OTHER: "Noget gik galt.",
       },
       de: {
+        fwLatest: "Neueste",
+        fwMayClose: "Du kannst dieses Fenster schließen. Die Aktualisierung läuft weiter.",
+        fwBefore: "Das dauert einige Minuten. Lass den ESP32 am Strom. Das Bett lässt sich währenddessen nicht steuern. WLAN und die übrigen Einstellungen auf der Platine bleiben erhalten.",
         fwAutoTitle: "Von selbst aktualisieren",
         fwAutoNo: "Aus",
         fwAutoYes: "Ein",
@@ -393,6 +413,9 @@
         err_OTHER: "Etwas ist schiefgelaufen.",
       },
       es: {
+        fwLatest: "La más reciente",
+        fwMayClose: "Puedes cerrar esta ventana. La actualización sigue.",
+        fwBefore: "Esto tarda unos minutos. Deja el ESP32 con corriente. Mientras tanto la cama no se puede controlar. El wifi y los demás ajustes de la placa se conservan.",
         fwAutoTitle: "Actualizar por sí sola",
         fwAutoNo: "Apagado",
         fwAutoYes: "Encendido",
@@ -456,6 +479,9 @@
         err_OTHER: "Algo ha salido mal.",
       },
       fr: {
+        fwLatest: "La plus récente",
+        fwMayClose: "Vous pouvez fermer cette fenêtre. La mise à jour continue.",
+        fwBefore: "Cela prend quelques minutes. Laissez l'ESP32 sous tension. Le lit ne peut pas être commandé pendant ce temps. Le Wi-Fi et les autres réglages de la carte sont conservés.",
         fwAutoTitle: "Mettre à jour tout seul",
         fwAutoNo: "Désactivé",
         fwAutoYes: "Activé",
@@ -519,6 +545,9 @@
         err_OTHER: "Quelque chose s’est mal passé.",
       },
       it: {
+        fwLatest: "La più recente",
+        fwMayClose: "Puoi chiudere questa finestra. L'aggiornamento prosegue.",
+        fwBefore: "Ci vogliono alcuni minuti. Lascia l'ESP32 alimentato. Nel frattempo il letto non si può comandare. Il Wi-Fi e le altre impostazioni sulla scheda vengono mantenuti.",
         fwAutoTitle: "Aggiorna da solo",
         fwAutoNo: "Spento",
         fwAutoYes: "Acceso",
@@ -582,6 +611,9 @@
         err_OTHER: "Qualcosa è andato storto.",
       },
       ko: {
+        fwLatest: "최신",
+        fwMayClose: "이 창을 닫아도 됩니다. 업데이트는 계속됩니다.",
+        fwBefore: "몇 분 걸립니다. ESP32의 전원을 켠 채로 두세요. 그동안 침대는 조작할 수 없습니다. Wi-Fi와 보드의 다른 설정은 유지됩니다.",
         fwAutoTitle: "스스로 업데이트",
         fwAutoNo: "꺼짐",
         fwAutoYes: "켜짐",
@@ -645,6 +677,9 @@
         err_OTHER: "문제가 발생했습니다.",
       },
       nl: {
+        fwLatest: "Nieuwste",
+        fwMayClose: "Je kunt dit venster sluiten. De update gaat door.",
+        fwBefore: "Dit duurt een paar minuten. Laat de ESP32 aan de stroom. Het bed kan ondertussen niet worden bediend. Wi-Fi en de overige instellingen op het bord blijven behouden.",
         fwAutoTitle: "Zelf bijwerken",
         fwAutoNo: "Uit",
         fwAutoYes: "Aan",
@@ -708,6 +743,9 @@
         err_OTHER: "Er ging iets mis.",
       },
       pl: {
+        fwLatest: "Najnowsza",
+        fwMayClose: "Możesz zamknąć to okno. Aktualizacja trwa dalej.",
+        fwBefore: "To potrwa kilka minut. Zostaw ESP32 pod napięciem. W tym czasie nie można sterować łóżkiem. Wi-Fi i pozostałe ustawienia na płytce zostają zachowane.",
         fwAutoTitle: "Aktualizuj samoczynnie",
         fwAutoNo: "Wyłączone",
         fwAutoYes: "Włączone",
@@ -771,6 +809,9 @@
         err_OTHER: "Coś poszło nie tak.",
       },
       ru: {
+        fwLatest: "Новейшая",
+        fwMayClose: "Это окно можно закрыть. Обновление продолжится.",
+        fwBefore: "Это займёт несколько минут. Не отключайте питание ESP32. Кроватью пока управлять нельзя. Wi-Fi и остальные настройки на плате сохранятся.",
         fwAutoTitle: "Обновлять самостоятельно",
         fwAutoNo: "Выключено",
         fwAutoYes: "Включено",
@@ -834,6 +875,9 @@
         err_OTHER: "Что-то пошло не так.",
       },
       sv: {
+        fwLatest: "Nyaste",
+        fwMayClose: "Du kan stänga det här fönstret. Uppdateringen fortsätter.",
+        fwBefore: "Det här tar några minuter. Låt strömmen till ESP32:an vara på. Sängen kan inte styras under tiden. Wi-Fi och de andra inställningarna på kortet behålls.",
         fwAutoTitle: "Uppdatera av sig själv",
         fwAutoNo: "Av",
         fwAutoYes: "På",
@@ -1005,11 +1049,13 @@
         fwResultEl.className = cls || '';
       }
 
-      function renderDiag(d) {
+      // `found` er det siste søket fant, og er null før noen har sett etter.
+      function renderDiag(d, found) {
         const rader = [
           [T.fwBoard, [d.name, d.model].filter(Boolean).join(' · ')],
           [T.fwFirmware, d.firmwareVersion || '—'],
         ];
+        if (found && found.latest) rader.push([T.fwLatest, found.latest]);
         if (d.signal !== null && d.signal !== undefined) rader.push([T.fwSignal, d.signal + ' dBm']);
         rader.push([T.fwTemp, (d.temperature === null || d.temperature === undefined)
           ? T.fwNoTemp : (String(d.temperature).replace('.', ',') + ' °C')]);
@@ -1044,6 +1090,8 @@
         checkEl.disabled = true;
         installEl.style.display = 'none';
         head = '';
+        showBar(null);
+        beforeEl.style.display = 'none';
         fwShow(esc(T.fwChecking), '');
         Homey.api('GET', '/proxyDiagnostics', null, function (err, diag) {
           if (err || !diag || !diag.ok) {
@@ -1061,9 +1109,11 @@
               fwShow(head + '<p class="bad">' + esc(err2 ? (err2.message || err2) : errorText(res && res.code)) + '</p>', '');
               return;
             }
+            head = renderDiag(diag, res.found);
             fwShow(head + renderFound(res.found), '');
             renderAuto(res.auto);
             renderVersions(res.found);
+            beforeEl.style.display = (res.found && res.found.state === 'newer') ? '' : 'none';
           });
         });
       });
@@ -1076,13 +1126,27 @@
 
       // Både knappen og en valgt versjon går hit. Uten versjon installeres det
       // søket fant, og bare hvis det er nyere; med versjon nettopp den.
+      const barEl = document.getElementById('fwBar');
+      const fillEl = document.getElementById('fwFill');
+      const closeEl = document.getElementById('fwClose');
+      const beforeEl = document.getElementById('fwBefore');
+
+      function showBar(andel) {
+        barEl.style.display = andel === null ? 'none' : '';
+        closeEl.style.display = andel === null ? 'none' : '';
+        fillEl.style.width = Math.round((andel || 0) * 100) + '%';
+      }
+
       function startInstall(version) {
         installEl.disabled = true;
         checkEl.disabled = true;
+        beforeEl.style.display = 'none';
+        showBar(0);
         Homey.api('POST', '/firmwareInstall', version ? { version: version } : null, function (err, res) {
           if (err || !res || !res.ok) {
             installEl.disabled = false;
             checkEl.disabled = false;
+            showBar(null);
             fwShow(head + '<p class="bad">' + esc(err ? (err.message || err) : errorText(res && res.code)) + '</p>', '');
             return;
           }
@@ -1160,10 +1224,12 @@
             const job = res.job;
             const fase = { download: 'fwDownload', send: 'fwSend', restart: 'fwRestart' }[job.phase];
             if (fase) {
+              showBar(job.percent || 0);
               fwShow(head + '<p class="verdict">' + esc(T[fase]) + ' '
                 + Math.round((job.percent || 0) * 100) + ' %</p>', '');
               return;
             }
+            showBar(null);
             clearInterval(poller);
             poller = null;
             installEl.disabled = false;
