@@ -2458,52 +2458,6 @@
           "template": "add_devices"
         }
       ]
-    },
-    {
-      "id": "bed_move",
-      "name": {
-        "en": "Bed movement switch",
-        "no": "Bevegelsesbryter for seng",
-        "ar": "مفتاح حركة السرير",
-        "da": "Bevægelseskontakt til seng",
-        "de": "Bewegungsschalter fürs Bett",
-        "es": "Interruptor de movimiento de la cama",
-        "fr": "Interrupteur de mouvement du lit",
-        "it": "Interruttore di movimento del letto",
-        "ko": "침대 움직임 스위치",
-        "nl": "Bewegingsschakelaar voor bed",
-        "pl": "Przełącznik ruchu łóżka",
-        "ru": "Выключатель движения кровати",
-        "sv": "Rörelsebrytare för säng"
-      },
-      "class": "socket",
-      "capabilities": [
-        "onoff"
-      ],
-      "platforms": [
-        "local"
-      ],
-      "connectivity": [
-        "lan"
-      ],
-      "images": {
-        "small": "/drivers/bed_move/assets/images/small.png",
-        "large": "/drivers/bed_move/assets/images/large.png",
-        "xlarge": "/drivers/bed_move/assets/images/xlarge.png"
-      },
-      "pair": [
-        {
-          "id": "list_devices",
-          "template": "list_devices",
-          "navigation": {
-            "next": "add_devices"
-          }
-        },
-        {
-          "id": "add_devices",
-          "template": "add_devices"
-        }
-      ]
     }
   ]
 }
