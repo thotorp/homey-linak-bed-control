@@ -11,8 +11,9 @@
 # advanced path — nothing here changes it.
 #
 # WiFi is not baked in: improv_serial lets the browser installer send the
-# credentials over USB after flashing. No captive_portal (heap cost on the C3),
-# and the logger keeps a serial so improv_serial can talk over it.
+# credentials over USB after flashing, and the logger keeps a serial so it can
+# talk over it. To change the network later there is captive_portal, whose
+# hotspot only comes up when the saved network cannot be reached.
 #
 # Bonding with the bed needs no config here: the Homey app sends ESPHome's PAIR
 # request over the native API on every connection.
@@ -27,7 +28,7 @@ esphome:
     # one the board reports, so a change that leaves it alone is a change nobody
     # is ever offered: the app keeps saying the board is up to date. The build
     # fails if changelog.json has no entry for this number.
-    version: "1.2"
+    version: "1.3"
 
 logger:
   level: INFO
@@ -49,6 +50,22 @@ ota:
 
 wifi:
   power_save_mode: NONE   # avoids WiFi/BLE contention on the shared 2.4 GHz radio
+
+  # Fallback hotspot, so the network can be changed without a cable. It only
+  # comes up when the board cannot reach the saved network, so it is not on the
+  # air in normal use. It is open on purpose: a password nobody wrote down is
+  # worse than none on an access point that only exists while the board is lost.
+  ap:
+    ssid: "LINAK Bed Proxy Setup"
+
+# Serves the network picker on that hotspot. Join it and a page opens by itself.
+#
+# This used to be left out to protect the heap, which is the number that decides
+# whether GATT works: below ~25 KB Max Free Block the beds connect but time out
+# on reads. The portal only allocates while the hotspot is up, which is when the
+# board has nothing to proxy anyway. Watch "Bed Proxy Max Free Block" after an
+# update: it sat near 88 KB before this, and well above 40 KB is the goal.
+captive_portal:
 
 improv_serial:
 
@@ -114,6 +131,22 @@ sensor:
 # different API message type from the sensors above, so the app's WiFi signal
 # lookup does not see them.
 text_sensor:
+  # The firmware version, on the board's own page. ESPHome defines this from the
+  # project block above, so there is no second place to bump and nothing that can
+  # drift out of step with it.
+  - platform: template
+    name: "Bed Proxy Firmware"
+    lambda: 'return {ESPHOME_PROJECT_VERSION};'
+    update_interval: 6h
+
+  # Where that firmware comes from, next to the OTA Update form: the page the
+  # .bin files are published on. The web server cannot take custom HTML, so this
+  # is a row rather than a link, but it is the address you need.
+  - platform: template
+    name: "Bed Proxy Firmware Page"
+    lambda: 'return {"https://thotorp.github.io/homey-linak-bed-control/"};'
+    update_interval: 6h
+
   - platform: wifi_info
     ip_address:
       name: "Bed Proxy IP Address"

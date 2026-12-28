@@ -8,7 +8,18 @@ class BedLightDevice extends Homey.Device {
     // store er det sengen selv bruker, så oppslaget blir identisk.
     this._mac = String(this.getStoreValue('mac') || '').toUpperCase();
 
+    // Gruppelyset har ingen MAC. Det styrer alle sengene, slik «Begge senger»
+    // gjør, og er den eneste enheten her som overlever at en seng slettes.
+    this._group = Boolean(this.getStoreValue('group'));
+
     this.registerCapabilityListener('onoff', (value) => this.setLight(value));
+
+    if (this._group) {
+      await this.syncFromBed();
+      await this.setAvailable().catch(() => {});
+      this.log(`Gruppelys klart — følger ${this._beds().length} seng(er)`);
+      return;
+    }
 
     const bed = this._bed();
     if (bed) {
@@ -35,7 +46,18 @@ class BedLightDevice extends Homey.Device {
     }
   }
 
+  // Alle sengene. Bare gruppelyset bruker denne.
+  _beds() {
+    try {
+      return this.homey.drivers.getDriver('bed').getDevices();
+    } catch (error) {
+      return [];
+    }
+  }
+
   async setLight(on) {
+    if (this._group) return this._setGroupLight(on);
+
     const bed = this._bed();
     if (!bed) {
       await this.bedGone();
@@ -49,17 +71,58 @@ class BedLightDevice extends Homey.Device {
     return true;
   }
 
+  // Sengene kjøres samtidig, slik «Begge senger» gjør: hver seng har sin egen
+  // kø i proxyen. Én seng som feiler skal ikke hindre den andre i å skifte, men
+  // feilen skal fram, ellers står bryteren og lyver.
+  async _setGroupLight(on) {
+    const beds = this._beds();
+    if (!beds.length) {
+      await this.bedGone();
+      throw new Error('No beds have been added yet.');
+    }
+
+    const results = await Promise.allSettled(beds.map((bed) => bed.setLight(Boolean(on))));
+    await this.setAvailable().catch(() => {});
+
+    const failed = results.filter((result) => result.status === 'rejected');
+    if (failed.length === beds.length) throw failed[0].reason;
+    if (failed.length) {
+      this.error(`Gruppelys: ${failed.length} av ${beds.length} senger svarte ikke`);
+      // Tilstanden er delt nå, og «alle på» er usant. Les den av sengene.
+      await this.syncFromBed();
+    }
+    return true;
+  }
+
   // Kalles fra sengen når lyset settes et annet sted: sengens egen knapp, et
   // Flow-kort eller «Begge senger». Uten dette ville bryteren her stått og
   // løyet, og det samme ville Google Home gjort.
+  //
+  // Gruppelyset ser bort fra verdien det får: én seng sier ingenting om den
+  // andre. Det leser alle sengene og er på først når hver av dem er på.
   async syncFromBed(on) {
+    if (this._group) {
+      const beds = this._beds();
+      const alle = beds.length > 0 && beds.every((bed) => bed.lightIsOn());
+      await this.setCapabilityValue('onoff', alle).catch(() => {});
+      return;
+    }
     await this.setCapabilityValue('onoff', Boolean(on)).catch(() => {});
   }
 
   async bedGone() {
-    const message = this.homey.i18n.getLanguage() === 'no'
-      ? 'Sengen dette lyset hører til er ikke paret lenger.'
-      : 'The bed this light belongs to is no longer paired.';
+    // Gruppelyset dør ikke av at én seng forsvinner, bare av at alle gjør det.
+    if (this._group && this._beds().length) {
+      await this.setAvailable().catch(() => {});
+      await this.syncFromBed();
+      return;
+    }
+
+    const norsk = this.homey.i18n.getLanguage() === 'no';
+    const message = this._group
+      ? (norsk ? 'Ingen senger er lagt til.' : 'No beds have been added.')
+      : (norsk ? 'Sengen dette lyset hører til er ikke paret lenger.'
+        : 'The bed this light belongs to is no longer paired.');
     await this.setUnavailable(message).catch(() => {});
   }
 }

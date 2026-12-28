@@ -392,8 +392,12 @@ class BedDevice extends Homey.Device {
   _eachLight(action) {
     try {
       for (const light of this.homey.drivers.getDriver('bed_light').getDevices()) {
-        const mac = String(light.getStoreValue('mac') || '').toUpperCase();
-        if (mac !== String(this._mac).toUpperCase()) continue;
+        // Gruppelyset har ingen MAC og skal vite om hver seng: det leser
+        // tilstanden av alle sammen og er på først når hver av dem er på.
+        if (!light.getStoreValue('group')) {
+          const mac = String(light.getStoreValue('mac') || '').toUpperCase();
+          if (mac !== String(this._mac).toUpperCase()) continue;
+        }
         Promise.resolve(action(light)).catch(() => {});
       }
     } catch (error) {
