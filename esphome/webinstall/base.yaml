@@ -88,6 +88,13 @@ sensor:
     block:
       name: "Bed Proxy Max Free Block"
 
+  # The chip, not the room: it runs well above the air around it. The classic
+  # ESP32 measures this poorly; the C3 and S3 land within a few degrees. The
+  # Homey app reads it by device class temperature and shows it in settings.
+  - platform: internal_temperature
+    name: "Bed Proxy Chip Temperature"
+    update_interval: 60s
+
   - platform: uptime
     name: "Bed Proxy Uptime"
 

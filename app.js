@@ -3,6 +3,7 @@
 const Homey = require('homey');
 const { BedProxy } = require('./lib/bed-proxy');
 const { crossedBelow } = require('./lib/signal-threshold');
+const { FirmwareUpdater } = require('./lib/firmware-update');
 const { EsphomeApiClient } = require('./lib/esphome-api');
 const {
   resolveProxyConfig, isValidHost, isValidKey, isValidPort, cleanKey,
@@ -12,6 +13,7 @@ const {
 class LinakBedApp extends Homey.App {
   async onInit() {
     this._proxy = null;
+    this._firmware = null;
     this.registerFlowCards();
 
     // Endrer brukeren proxy-adressen, rives den gamle klienten ned slik at
@@ -95,6 +97,7 @@ class LinakBedApp extends Homey.App {
   }
 
   resetProxy() {
+    this._firmware = null;
     const pending = this._destroyProxy('Proxy-innstilling endret — kobler ned eksisterende klient');
     // Fyr-og-glem her er greit: en innstillingsendring haster ikke.
     pending.catch((error) => this.error('Nedkobling av proxy-klient feilet', error));
@@ -114,6 +117,112 @@ class LinakBedApp extends Homey.App {
     // ESP-ens egen timeout. Skjer ved hver appoppdatering.
     await this._destroyProxy('Appen stopper — kobler ned proxy-klienten')
       .catch((error) => this.error('Nedkobling ved stopp feilet', error));
+  }
+
+  // ---- Firmware og diagnostikk på proxyen -------------------------------
+
+  // Kortvarig ESPHome-økt. Brukes av testen, diagnostikken og firmware-søket:
+  // ingen av dem skal arve BLE-økten til sengene, og en økt som står åpen
+  // koster minne på en ESP32 som har lite av det.
+  async _withClient(fn, { timeoutMs = 8000 } = {}) {
+    const { host, port, key } = resolveProxyConfig(this.homey.settings);
+    if (!host) throw new Error('No Bluetooth proxy address is set. Open the app settings and enter the address of the ESP32 running ESPHome.');
+
+    const client = new EsphomeApiClient({
+      host,
+      port,
+      encryptionKey: cleanKey(key) || null,
+      clientInfo: 'homey-linak-bed-diag',
+      log: () => {},
+    });
+    // En 'error' uten lytter kaster og tar ned hele appen.
+    client.on('error', () => {});
+    try {
+      await client.connect({ timeoutMs });
+      return await fn(client);
+    } finally {
+      await client.close().catch(() => {});
+    }
+  }
+
+  // Alt innstillingssiden viser om kortet, hentet i én økt. Sensorene er
+  // valgfrie: eldre firmware har ingen chiptemperatur, og da er null riktigere
+  // enn et oppdiktet tall.
+  async proxyDiagnostics() {
+    return this._withClient(async (client) => {
+      const info = await client.deviceInfo();
+      const [signal, temperature] = await Promise.all([
+        client.wifiSignal({ timeoutMs: 6000 }).catch(() => null),
+        client.chipTemperature({ timeoutMs: 6000 }).catch(() => null),
+      ]);
+      return {
+        name: info.friendlyName || info.name,
+        model: info.model,
+        esphomeVersion: info.esphomeVersion,
+        firmwareVersion: info.projectVersion || null,
+        firmwareProject: info.projectName || null,
+        macAddress: info.macAddress,
+        signal: signal === null ? null : Math.round(signal),
+        temperature: temperature === null ? null : Math.round(temperature * 10) / 10,
+      };
+    });
+  }
+
+  // Oppdatereren bor på appen, ikke på enheten: proxyen er felles for begge
+  // sengene, og to senger skal ikke kunne sende hvert sitt bilde til samme kort.
+  firmware() {
+    if (!this._firmware) {
+      this._firmware = new FirmwareUpdater({
+        board: {
+          host: () => resolveProxyConfig(this.homey.settings).host,
+          info: () => this._withClient((client) => client.deviceInfo()),
+          ready: () => this._refuseWhileMoving(),
+          hold: (on) => (on
+            ? this._destroyProxy('Firmware: slipper proxyen mens kortet oppdateres')
+            : Promise.resolve()),
+          back: (ms) => this._waitForProxy(ms),
+          language: () => this.homey.i18n.getLanguage(),
+        },
+        log: (...args) => this.log('[firmware]', ...args),
+      });
+    }
+    return this._firmware;
+  }
+
+  // Kortet starter på nytt midt i en oppdatering. Gjør det mens en motor går,
+  // blir sengen stående i en vilkårlig stilling med linken brutt.
+  _refuseWhileMoving() {
+    for (const driverId of ['bed', 'all_beds']) {
+      let devices = [];
+      try {
+        devices = this.homey.drivers.getDriver(driverId).getDevices();
+      } catch (error) {
+        continue;
+      }
+      for (const device of devices) {
+        if (typeof device.isMoving === 'function' && device.isMoving()) {
+          throw Object.assign(new Error('a bed is moving'), { code: 'BUSY' });
+        }
+      }
+    }
+  }
+
+  // Venter på at kortet svarer igjen etter omstart. Spør sjelden: hvert forsøk
+  // er en TCP-tilkobling mot et kort som holder på å starte opp.
+  async _waitForProxy(timeoutMs) {
+    const frist = Date.now() + timeoutMs;
+    let sist = null;
+    // Kortet er uansett nede de første sekundene etter at bildet er tatt imot.
+    await new Promise((resolve) => this.homey.setTimeout(resolve, 10000));
+    while (Date.now() < frist) {
+      try {
+        return await this._withClient((client) => client.deviceInfo(), { timeoutMs: 6000 });
+      } catch (error) {
+        sist = error;
+        await new Promise((resolve) => this.homey.setTimeout(resolve, 5000));
+      }
+    }
+    throw Object.assign(new Error(`kortet kom ikke tilbake: ${(sist && sist.message) || 'ukjent'}`), { code: 'NOT_BACK' });
   }
 
   registerFlowCards() {

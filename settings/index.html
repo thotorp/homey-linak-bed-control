@@ -23,6 +23,13 @@
     #result { margin-top: 16px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
     .ok { color: #157a3c; }
     .bad { color: #b3261e; }
+    h2.section { margin-top: 30px; }
+    .diag { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+    .diag span { color: #666; }
+    .verdict { margin: 14px 0 0; font-size: 13px; line-height: 1.5; }
+    #fwResult { margin-top: 14px; font-size: 13px; line-height: 1.5; }
+    #fwResult .hint { margin: 8px 0 0; }
+    #fwResult .bad { margin: 14px 0 0; }
   </style>
 </head>
 <body>
@@ -45,6 +52,14 @@
   </div>
 
   <div id="result"></div>
+  <h2 class="section" data-i18n="fwTitle">Board and firmware</h2>
+  <p class="hint" data-i18n="fwHint">The Bluetooth proxy is an ESP32 running ESPHome.</p>
+  <div class="row">
+    <button id="check" data-i18n="fwCheck">Check board</button>
+    <button id="install" class="primary" style="display:none">Install</button>
+  </div>
+  <div id="fwResult"></div>
+
 
   <script type="text/javascript">
     const STRINGS = {
@@ -63,6 +78,44 @@
         invalidKey: "The encryption key is 32 bytes of base64, copied from the api: encryption: key: line in the ESPHome configuration.",
         noProxy: "Connected, but this device has no bluetooth_proxy enabled. Add bluetooth_proxy and esp32_ble_tracker to its ESPHome config.",
         failed: "Could not reach the proxy",
+        fwTitle: "Board and firmware",
+        fwHint: "The Bluetooth proxy is an ESP32 running ESPHome. This reads its state and, if it was flashed from this app’s web installer, offers the published firmware. A board running its own build is left alone, so nothing you put in it is lost.",
+        fwCheck: "Check board",
+        fwChecking: "Contacting the board…",
+        fwLooking: "Looking for an update…",
+        fwBoard: "Board",
+        fwFirmware: "Firmware",
+        fwSignal: "WiFi",
+        fwTemp: "Chip temperature",
+        fwNoTemp: "not in this firmware",
+        fwNewer: "Version {latest} is published. The board runs {installed}.",
+        fwSame: "The board is up to date ({installed}).",
+        fwAhead: "The board runs {installed}, which is newer than what is published.",
+        fwOwnBuild: "This board runs its own build, not the published firmware, so it is left alone.",
+        fwTestBuild: "This board runs a test build, so it is left alone.",
+        fwChip: "No image is published for this board.",
+        fwInstall: "Install {version}",
+        fwWhatsNew: "What is new",
+        fwDownload: "Downloading…",
+        fwSend: "Sending to the board…",
+        fwRestart: "Waiting for the board to come back…",
+        fwDone: "Done. The board runs {version}.",
+        fwFail: "The update failed",
+        err_OFFLINE: "The board did not answer. Check the address and that it has power.",
+        err_DOWNLOAD: "Could not reach the update page.",
+        err_NOT_PUBLISHED: "Nothing is published for this board yet.",
+        err_DAMAGED: "The file that came down was not the one the page names. Nothing was sent to the board.",
+        err_OTA_LOCKED: "The board wants a password or an encrypted connection for updates, so it cannot be updated from here.",
+        err_OTA_CONNECT: "Nothing answered on the update port. The board may run firmware built without OTA.",
+        err_OTA_LOST: "Lost contact while sending. The board keeps the firmware it had.",
+        err_OTA_REFUSED: "The board refused the image.",
+        err_OTA_UNCERTAIN: "Lost contact right after the last byte. The board may have taken the image, so check it before trying again.",
+        err_NOT_BACK: "The board did not come back. Give it a minute, then check it.",
+        err_NOT_UPDATED: "The board came back on the version it already had.",
+        err_BUSY: "A bed is moving. Try again when it stands still.",
+        err_NOT_LOOKED: "Check the board first.",
+        err_NOT_NEWER: "There is no newer version.",
+        err_OTHER: "Something went wrong.",
       },
       no: {
         title: "ESPHome Bluetooth-proxy",
@@ -79,6 +132,44 @@
         invalidKey: "Krypteringsnøkkelen er 32 byte base64, kopiert fra linja api: encryption: key: i ESPHome-konfigurasjonen.",
         noProxy: "Tilkoblet, men denne enheten har ikke bluetooth_proxy slått på. Legg til bluetooth_proxy og esp32_ble_tracker i ESPHome-konfigen.",
         failed: "Fikk ikke kontakt med proxyen",
+        fwTitle: "Kortet og firmwaren",
+        fwHint: "Bluetooth-proxyen er en ESP32 som kjører ESPHome. Her leses tilstanden dens, og er den flashet fra appens egen nettinstallasjon, tilbys den publiserte firmwaren. Et kort som kjører sitt eget bygg får stå i fred, så ingenting du har lagt inn i det går tapt.",
+        fwCheck: "Sjekk kortet",
+        fwChecking: "Kontakter kortet…",
+        fwLooking: "Ser etter oppdatering…",
+        fwBoard: "Kort",
+        fwFirmware: "Firmware",
+        fwSignal: "WiFi",
+        fwTemp: "Chiptemperatur",
+        fwNoTemp: "ikke i denne firmwaren",
+        fwNewer: "Versjon {latest} er publisert. Kortet kjører {installed}.",
+        fwSame: "Kortet er oppdatert ({installed}).",
+        fwAhead: "Kortet kjører {installed}, som er nyere enn det som er publisert.",
+        fwOwnBuild: "Dette kortet kjører sitt eget bygg og ikke den publiserte firmwaren, så det får stå i fred.",
+        fwTestBuild: "Dette kortet kjører et testbygg, så det får stå i fred.",
+        fwChip: "Det er ikke publisert noe bilde for dette kortet.",
+        fwInstall: "Installer {version}",
+        fwWhatsNew: "Hva som er nytt",
+        fwDownload: "Laster ned…",
+        fwSend: "Sender til kortet…",
+        fwRestart: "Venter på at kortet kommer tilbake…",
+        fwDone: "Ferdig. Kortet kjører {version}.",
+        fwFail: "Oppdateringen feilet",
+        err_OFFLINE: "Kortet svarte ikke. Sjekk adressen og at det har strøm.",
+        err_DOWNLOAD: "Fikk ikke kontakt med oppdateringssiden.",
+        err_NOT_PUBLISHED: "Det er ikke publisert noe for dette kortet ennå.",
+        err_DAMAGED: "Filen som kom ned var ikke den siden navngir. Ingenting ble sendt til kortet.",
+        err_OTA_LOCKED: "Kortet vil ha passord eller kryptert forbindelse for oppdatering, så det kan ikke oppdateres herfra.",
+        err_OTA_CONNECT: "Ingenting svarte på oppdateringsporten. Kortet kan kjøre firmware bygget uten OTA.",
+        err_OTA_LOST: "Mistet kontakten under sendingen. Kortet beholder firmwaren det hadde.",
+        err_OTA_REFUSED: "Kortet avviste bildet.",
+        err_OTA_UNCERTAIN: "Mistet kontakten rett etter siste byte. Kortet kan ha tatt imot bildet, så sjekk det før du prøver igjen.",
+        err_NOT_BACK: "Kortet kom ikke tilbake. Gi det et minutt, og sjekk det så.",
+        err_NOT_UPDATED: "Kortet kom tilbake på versjonen det allerede hadde.",
+        err_BUSY: "En seng er i bevegelse. Prøv igjen når den står stille.",
+        err_NOT_LOOKED: "Sjekk kortet først.",
+        err_NOT_NEWER: "Det finnes ingen nyere versjon.",
+        err_OTHER: "Noe gikk galt.",
       },
       ar: {
         title: "وسيط بلوتوث ESPHome",
@@ -95,6 +186,44 @@
         invalidKey: "مفتاح التشفير 32 بايت بترميز base64، منسوخ من السطر api: encryption: key: في إعدادات ESPHome.",
         noProxy: "تم الاتصال، لكن bluetooth_proxy غير مفعّل على هذا الجهاز. أضف bluetooth_proxy وesp32_ble_tracker إلى إعدادات ESPHome الخاصة به.",
         failed: "تعذّر الوصول إلى الوسيط",
+        fwTitle: "اللوحة والبرنامج الثابت",
+        fwHint: "وسيط البلوتوث هو ESP32 يشغّل ESPHome. تُقرأ حالته هنا، وإذا جرى تحميله من مثبّت الويب الخاص بهذا التطبيق فسيُعرض البرنامج الثابت المنشور. أما اللوحة التي تشغّل نسخة خاصة بك فتُترك كما هي، حتى لا يضيع شيء مما وضعته فيها.",
+        fwCheck: "افحص اللوحة",
+        fwChecking: "جارٍ الاتصال باللوحة…",
+        fwLooking: "جارٍ البحث عن تحديث…",
+        fwBoard: "اللوحة",
+        fwFirmware: "البرنامج الثابت",
+        fwSignal: "واي فاي",
+        fwTemp: "حرارة الشريحة",
+        fwNoTemp: "غير متوفرة في هذا البرنامج الثابت",
+        fwNewer: "النسخة {latest} منشورة. اللوحة تشغّل {installed}.",
+        fwSame: "اللوحة محدَّثة ({installed}).",
+        fwAhead: "اللوحة تشغّل {installed}، وهي أحدث من المنشور.",
+        fwOwnBuild: "هذه اللوحة تشغّل نسخة خاصة وليست البرنامج الثابت المنشور، لذلك تُترك كما هي.",
+        fwTestBuild: "هذه اللوحة تشغّل نسخة اختبارية، لذلك تُترك كما هي.",
+        fwChip: "لا توجد صورة منشورة لهذه اللوحة.",
+        fwInstall: "ثبّت {version}",
+        fwWhatsNew: "ما الجديد",
+        fwDownload: "جارٍ التنزيل…",
+        fwSend: "جارٍ الإرسال إلى اللوحة…",
+        fwRestart: "في انتظار عودة اللوحة…",
+        fwDone: "تم. اللوحة تشغّل {version}.",
+        fwFail: "فشل التحديث",
+        err_OFFLINE: "لم تردّ اللوحة. تحقّق من العنوان ومن وصول الطاقة إليها.",
+        err_DOWNLOAD: "تعذّر الوصول إلى صفحة التحديث.",
+        err_NOT_PUBLISHED: "لم يُنشر شيء لهذه اللوحة بعد.",
+        err_DAMAGED: "الملف الذي وصل ليس الملف الذي تذكره الصفحة. لم يُرسل شيء إلى اللوحة.",
+        err_OTA_LOCKED: "تطلب اللوحة كلمة مرور أو اتصالاً مشفّراً للتحديث، لذلك لا يمكن تحديثها من هنا.",
+        err_OTA_CONNECT: "لم يردّ شيء على منفذ التحديث. قد تشغّل اللوحة برنامجاً ثابتاً بُني بدون OTA.",
+        err_OTA_LOST: "انقطع الاتصال أثناء الإرسال. تحتفظ اللوحة بالبرنامج الثابت الذي كان لديها.",
+        err_OTA_REFUSED: "رفضت اللوحة الصورة.",
+        err_OTA_UNCERTAIN: "انقطع الاتصال بعد آخر بايت مباشرة. ربما قبلت اللوحة الصورة، فتحقّق منها قبل المحاولة مجدداً.",
+        err_NOT_BACK: "لم تعد اللوحة. امنحها دقيقة ثم تحقّق منها.",
+        err_NOT_UPDATED: "عادت اللوحة بالنسخة نفسها التي كانت لديها.",
+        err_BUSY: "هناك سرير يتحرّك. أعد المحاولة عندما يتوقف.",
+        err_NOT_LOOKED: "افحص اللوحة أولاً.",
+        err_NOT_NEWER: "لا توجد نسخة أحدث.",
+        err_OTHER: "حدث خطأ ما.",
       },
       da: {
         title: "ESPHome Bluetooth-proxy",
@@ -111,6 +240,44 @@
         invalidKey: "Krypteringsnøglen er 32 byte base64, kopieret fra linjen api: encryption: key: i ESPHome-konfigurationen.",
         noProxy: "Forbundet, men denne enhed har ikke bluetooth_proxy slået til. Tilføj bluetooth_proxy og esp32_ble_tracker i dens ESPHome-konfiguration.",
         failed: "Fik ikke kontakt med proxyen",
+        fwTitle: "Kortet og firmwaren",
+        fwHint: "Bluetooth-proxyen er en ESP32, der kører ESPHome. Her læses dens tilstand, og er den flashet fra appens egen webinstallation, tilbydes den udgivne firmware. Et kort med sit eget build får lov at være, så intet du har lagt i det går tabt.",
+        fwCheck: "Tjek kortet",
+        fwChecking: "Kontakter kortet…",
+        fwLooking: "Leder efter opdatering…",
+        fwBoard: "Kort",
+        fwFirmware: "Firmware",
+        fwSignal: "WiFi",
+        fwTemp: "Chiptemperatur",
+        fwNoTemp: "ikke i denne firmware",
+        fwNewer: "Version {latest} er udgivet. Kortet kører {installed}.",
+        fwSame: "Kortet er opdateret ({installed}).",
+        fwAhead: "Kortet kører {installed}, som er nyere end det udgivne.",
+        fwOwnBuild: "Dette kort kører sit eget build og ikke den udgivne firmware, så det får lov at være.",
+        fwTestBuild: "Dette kort kører et testbuild, så det får lov at være.",
+        fwChip: "Der er ikke udgivet et image til dette kort.",
+        fwInstall: "Installer {version}",
+        fwWhatsNew: "Hvad er nyt",
+        fwDownload: "Henter…",
+        fwSend: "Sender til kortet…",
+        fwRestart: "Venter på, at kortet kommer tilbage…",
+        fwDone: "Færdig. Kortet kører {version}.",
+        fwFail: "Opdateringen mislykkedes",
+        err_OFFLINE: "Kortet svarede ikke. Tjek adressen, og at det har strøm.",
+        err_DOWNLOAD: "Kunne ikke nå opdateringssiden.",
+        err_NOT_PUBLISHED: "Der er endnu ikke udgivet noget til dette kort.",
+        err_DAMAGED: "Filen, der kom ned, var ikke den, siden nævner. Der blev ikke sendt noget til kortet.",
+        err_OTA_LOCKED: "Kortet vil have adgangskode eller krypteret forbindelse til opdatering, så det kan ikke opdateres herfra.",
+        err_OTA_CONNECT: "Intet svarede på opdateringsporten. Kortet kører måske firmware bygget uden OTA.",
+        err_OTA_LOST: "Mistede kontakten under afsendelsen. Kortet beholder den firmware, det havde.",
+        err_OTA_REFUSED: "Kortet afviste imaget.",
+        err_OTA_UNCERTAIN: "Mistede kontakten lige efter sidste byte. Kortet kan have taget imaget, så tjek det, før du prøver igen.",
+        err_NOT_BACK: "Kortet kom ikke tilbage. Giv det et minut, og tjek det så.",
+        err_NOT_UPDATED: "Kortet kom tilbage på den version, det havde i forvejen.",
+        err_BUSY: "En seng er i bevægelse. Prøv igen, når den står stille.",
+        err_NOT_LOOKED: "Tjek kortet først.",
+        err_NOT_NEWER: "Der findes ingen nyere version.",
+        err_OTHER: "Noget gik galt.",
       },
       de: {
         title: "ESPHome-Bluetooth-Proxy",
@@ -127,6 +294,44 @@
         invalidKey: "Der Verschlüsselungsschlüssel besteht aus 32 Bytes in base64, kopiert aus der Zeile api: encryption: key: in der ESPHome-Konfiguration.",
         noProxy: "Verbunden, aber auf diesem Gerät ist bluetooth_proxy nicht aktiviert. Ergänze bluetooth_proxy und esp32_ble_tracker in seiner ESPHome-Konfiguration.",
         failed: "Kein Kontakt zum Proxy",
+        fwTitle: "Board und Firmware",
+        fwHint: "Der Bluetooth-Proxy ist ein ESP32 mit ESPHome. Hier wird sein Zustand gelesen, und wurde er über den Web-Installer dieser App geflasht, wird die veröffentlichte Firmware angeboten. Ein Board mit eigenem Build bleibt unberührt, damit nichts verloren geht, was Sie hineingebaut haben.",
+        fwCheck: "Board prüfen",
+        fwChecking: "Board wird kontaktiert…",
+        fwLooking: "Suche nach einer Aktualisierung…",
+        fwBoard: "Board",
+        fwFirmware: "Firmware",
+        fwSignal: "WLAN",
+        fwTemp: "Chip-Temperatur",
+        fwNoTemp: "in dieser Firmware nicht enthalten",
+        fwNewer: "Version {latest} ist veröffentlicht. Das Board läuft mit {installed}.",
+        fwSame: "Das Board ist aktuell ({installed}).",
+        fwAhead: "Das Board läuft mit {installed} und ist damit neuer als das Veröffentlichte.",
+        fwOwnBuild: "Dieses Board läuft mit einem eigenen Build statt der veröffentlichten Firmware und bleibt deshalb unberührt.",
+        fwTestBuild: "Dieses Board läuft mit einem Test-Build und bleibt deshalb unberührt.",
+        fwChip: "Für dieses Board ist kein Image veröffentlicht.",
+        fwInstall: "{version} installieren",
+        fwWhatsNew: "Was ist neu",
+        fwDownload: "Wird heruntergeladen…",
+        fwSend: "Wird an das Board gesendet…",
+        fwRestart: "Warte darauf, dass das Board zurückkommt…",
+        fwDone: "Fertig. Das Board läuft mit {version}.",
+        fwFail: "Die Aktualisierung ist fehlgeschlagen",
+        err_OFFLINE: "Das Board hat nicht geantwortet. Prüfen Sie die Adresse und ob es Strom hat.",
+        err_DOWNLOAD: "Die Update-Seite war nicht erreichbar.",
+        err_NOT_PUBLISHED: "Für dieses Board ist noch nichts veröffentlicht.",
+        err_DAMAGED: "Die heruntergeladene Datei war nicht die, die die Seite nennt. An das Board wurde nichts gesendet.",
+        err_OTA_LOCKED: "Das Board verlangt für Aktualisierungen ein Passwort oder eine verschlüsselte Verbindung und kann von hier aus nicht aktualisiert werden.",
+        err_OTA_CONNECT: "Auf dem Update-Port hat nichts geantwortet. Das Board läuft womöglich mit einer Firmware ohne OTA.",
+        err_OTA_LOST: "Die Verbindung ging beim Senden verloren. Das Board behält seine bisherige Firmware.",
+        err_OTA_REFUSED: "Das Board hat das Image abgelehnt.",
+        err_OTA_UNCERTAIN: "Die Verbindung ging direkt nach dem letzten Byte verloren. Das Board hat das Image möglicherweise übernommen, prüfen Sie es vor einem neuen Versuch.",
+        err_NOT_BACK: "Das Board ist nicht zurückgekommen. Geben Sie ihm eine Minute und prüfen Sie es dann.",
+        err_NOT_UPDATED: "Das Board kam mit der Version zurück, die es schon hatte.",
+        err_BUSY: "Ein Bett bewegt sich gerade. Versuchen Sie es erneut, wenn es stillsteht.",
+        err_NOT_LOOKED: "Prüfen Sie zuerst das Board.",
+        err_NOT_NEWER: "Es gibt keine neuere Version.",
+        err_OTHER: "Etwas ist schiefgelaufen.",
       },
       es: {
         title: "Proxy Bluetooth ESPHome",
@@ -143,6 +348,44 @@
         invalidKey: "La clave de cifrado son 32 bytes en base64, copiados de la línea api: encryption: key: de la configuración de ESPHome.",
         noProxy: "Conectado, pero este dispositivo no tiene bluetooth_proxy activado. Añade bluetooth_proxy y esp32_ble_tracker a su configuración de ESPHome.",
         failed: "No se pudo contactar con el proxy",
+        fwTitle: "La placa y el firmware",
+        fwHint: "El proxy Bluetooth es un ESP32 con ESPHome. Aquí se lee su estado y, si se grabó desde el instalador web de esta app, se ofrece el firmware publicado. Una placa con su propia compilación se deja en paz, para que no se pierda nada de lo que hayas puesto en ella.",
+        fwCheck: "Comprobar la placa",
+        fwChecking: "Contactando con la placa…",
+        fwLooking: "Buscando una actualización…",
+        fwBoard: "Placa",
+        fwFirmware: "Firmware",
+        fwSignal: "wifi",
+        fwTemp: "Temperatura del chip",
+        fwNoTemp: "no está en este firmware",
+        fwNewer: "La versión {latest} está publicada. La placa ejecuta {installed}.",
+        fwSame: "La placa está actualizada ({installed}).",
+        fwAhead: "La placa ejecuta {installed}, más reciente que lo publicado.",
+        fwOwnBuild: "Esta placa ejecuta su propia compilación y no el firmware publicado, así que se deja en paz.",
+        fwTestBuild: "Esta placa ejecuta una compilación de prueba, así que se deja en paz.",
+        fwChip: "No hay imagen publicada para esta placa.",
+        fwInstall: "Instalar {version}",
+        fwWhatsNew: "Novedades",
+        fwDownload: "Descargando…",
+        fwSend: "Enviando a la placa…",
+        fwRestart: "Esperando a que la placa vuelva…",
+        fwDone: "Listo. La placa ejecuta {version}.",
+        fwFail: "La actualización ha fallado",
+        err_OFFLINE: "La placa no respondió. Comprueba la dirección y que tenga corriente.",
+        err_DOWNLOAD: "No se pudo acceder a la página de actualización.",
+        err_NOT_PUBLISHED: "Todavía no hay nada publicado para esta placa.",
+        err_DAMAGED: "El archivo descargado no era el que indica la página. No se envió nada a la placa.",
+        err_OTA_LOCKED: "La placa pide contraseña o conexión cifrada para actualizar, así que no se puede actualizar desde aquí.",
+        err_OTA_CONNECT: "Nada respondió en el puerto de actualización. Puede que la placa ejecute firmware compilado sin OTA.",
+        err_OTA_LOST: "Se perdió el contacto durante el envío. La placa conserva el firmware que tenía.",
+        err_OTA_REFUSED: "La placa rechazó la imagen.",
+        err_OTA_UNCERTAIN: "Se perdió el contacto justo después del último byte. Puede que la placa haya aceptado la imagen: compruébala antes de volver a intentarlo.",
+        err_NOT_BACK: "La placa no volvió. Dale un minuto y compruébala.",
+        err_NOT_UPDATED: "La placa volvió con la versión que ya tenía.",
+        err_BUSY: "Una cama está en movimiento. Inténtalo de nuevo cuando esté quieta.",
+        err_NOT_LOOKED: "Comprueba primero la placa.",
+        err_NOT_NEWER: "No hay una versión más reciente.",
+        err_OTHER: "Algo ha salido mal.",
       },
       fr: {
         title: "Proxy Bluetooth ESPHome",
@@ -159,6 +402,44 @@
         invalidKey: "La clé de chiffrement fait 32 octets en base64, copiée depuis la ligne api: encryption: key: de la configuration ESPHome.",
         noProxy: "Connecté, mais bluetooth_proxy n'est pas activé sur cet appareil. Ajoutez bluetooth_proxy et esp32_ble_tracker à sa configuration ESPHome.",
         failed: "Impossible de joindre le proxy",
+        fwTitle: "La carte et le micrologiciel",
+        fwHint: "Le proxy Bluetooth est un ESP32 qui exécute ESPHome. Son état est lu ici, et s’il a été flashé depuis l’installateur web de cette app, le micrologiciel publié est proposé. Une carte qui exécute sa propre version est laissée tranquille, pour que rien de ce que vous y avez mis ne soit perdu.",
+        fwCheck: "Vérifier la carte",
+        fwChecking: "Contact avec la carte…",
+        fwLooking: "Recherche d’une mise à jour…",
+        fwBoard: "Carte",
+        fwFirmware: "Micrologiciel",
+        fwSignal: "Wi-Fi",
+        fwTemp: "Température de la puce",
+        fwNoTemp: "absente de ce micrologiciel",
+        fwNewer: "La version {latest} est publiée. La carte exécute {installed}.",
+        fwSame: "La carte est à jour ({installed}).",
+        fwAhead: "La carte exécute {installed}, plus récent que ce qui est publié.",
+        fwOwnBuild: "Cette carte exécute sa propre version et non le micrologiciel publié ; elle est donc laissée tranquille.",
+        fwTestBuild: "Cette carte exécute une version de test ; elle est donc laissée tranquille.",
+        fwChip: "Aucune image n’est publiée pour cette carte.",
+        fwInstall: "Installer {version}",
+        fwWhatsNew: "Nouveautés",
+        fwDownload: "Téléchargement…",
+        fwSend: "Envoi vers la carte…",
+        fwRestart: "Attente du retour de la carte…",
+        fwDone: "Terminé. La carte exécute {version}.",
+        fwFail: "La mise à jour a échoué",
+        err_OFFLINE: "La carte n’a pas répondu. Vérifiez l’adresse et qu’elle est alimentée.",
+        err_DOWNLOAD: "Impossible d’atteindre la page de mise à jour.",
+        err_NOT_PUBLISHED: "Rien n’est encore publié pour cette carte.",
+        err_DAMAGED: "Le fichier reçu n’était pas celui que la page indique. Rien n’a été envoyé à la carte.",
+        err_OTA_LOCKED: "La carte exige un mot de passe ou une connexion chiffrée pour les mises à jour ; elle ne peut pas être mise à jour d’ici.",
+        err_OTA_CONNECT: "Rien n’a répondu sur le port de mise à jour. La carte exécute peut-être un micrologiciel compilé sans OTA.",
+        err_OTA_LOST: "Contact perdu pendant l’envoi. La carte conserve le micrologiciel qu’elle avait.",
+        err_OTA_REFUSED: "La carte a refusé l’image.",
+        err_OTA_UNCERTAIN: "Contact perdu juste après le dernier octet. La carte a peut-être accepté l’image : vérifiez-la avant de réessayer.",
+        err_NOT_BACK: "La carte n’est pas revenue. Laissez-lui une minute, puis vérifiez-la.",
+        err_NOT_UPDATED: "La carte est revenue avec la version qu’elle avait déjà.",
+        err_BUSY: "Un lit est en mouvement. Réessayez quand il sera immobile.",
+        err_NOT_LOOKED: "Vérifiez d’abord la carte.",
+        err_NOT_NEWER: "Il n’existe pas de version plus récente.",
+        err_OTHER: "Quelque chose s’est mal passé.",
       },
       it: {
         title: "Proxy Bluetooth ESPHome",
@@ -175,6 +456,44 @@
         invalidKey: "La chiave di cifratura è di 32 byte in base64, copiata dalla riga api: encryption: key: nella configurazione ESPHome.",
         noProxy: "Connesso, ma su questo dispositivo bluetooth_proxy non è attivo. Aggiungi bluetooth_proxy ed esp32_ble_tracker alla sua configurazione ESPHome.",
         failed: "Nessun contatto con il proxy",
+        fwTitle: "La scheda e il firmware",
+        fwHint: "Il proxy Bluetooth è un ESP32 che esegue ESPHome. Qui se ne legge lo stato e, se è stata programmata dall’installer web di questa app, viene offerto il firmware pubblicato. Una scheda con una build propria viene lasciata stare, così non si perde nulla di quanto ci hai messo.",
+        fwCheck: "Controlla la scheda",
+        fwChecking: "Contatto con la scheda…",
+        fwLooking: "Ricerca di un aggiornamento…",
+        fwBoard: "Scheda",
+        fwFirmware: "Firmware",
+        fwSignal: "Wi-Fi",
+        fwTemp: "Temperatura del chip",
+        fwNoTemp: "non presente in questo firmware",
+        fwNewer: "La versione {latest} è pubblicata. La scheda esegue {installed}.",
+        fwSame: "La scheda è aggiornata ({installed}).",
+        fwAhead: "La scheda esegue {installed}, più recente di quanto pubblicato.",
+        fwOwnBuild: "Questa scheda esegue una build propria e non il firmware pubblicato, quindi viene lasciata stare.",
+        fwTestBuild: "Questa scheda esegue una build di prova, quindi viene lasciata stare.",
+        fwChip: "Non è pubblicata alcuna immagine per questa scheda.",
+        fwInstall: "Installa {version}",
+        fwWhatsNew: "Novità",
+        fwDownload: "Download in corso…",
+        fwSend: "Invio alla scheda…",
+        fwRestart: "In attesa che la scheda torni…",
+        fwDone: "Fatto. La scheda esegue {version}.",
+        fwFail: "L’aggiornamento non è riuscito",
+        err_OFFLINE: "La scheda non ha risposto. Controlla l’indirizzo e che sia alimentata.",
+        err_DOWNLOAD: "Impossibile raggiungere la pagina degli aggiornamenti.",
+        err_NOT_PUBLISHED: "Per questa scheda non è ancora pubblicato nulla.",
+        err_DAMAGED: "Il file scaricato non era quello indicato dalla pagina. Alla scheda non è stato inviato nulla.",
+        err_OTA_LOCKED: "La scheda richiede una password o una connessione cifrata per gli aggiornamenti, quindi non può essere aggiornata da qui.",
+        err_OTA_CONNECT: "Nessuna risposta sulla porta di aggiornamento. La scheda potrebbe eseguire un firmware compilato senza OTA.",
+        err_OTA_LOST: "Contatto perso durante l’invio. La scheda conserva il firmware che aveva.",
+        err_OTA_REFUSED: "La scheda ha rifiutato l’immagine.",
+        err_OTA_UNCERTAIN: "Contatto perso subito dopo l’ultimo byte. La scheda potrebbe aver accettato l’immagine: controllala prima di riprovare.",
+        err_NOT_BACK: "La scheda non è tornata. Dalle un minuto, poi controllala.",
+        err_NOT_UPDATED: "La scheda è tornata con la versione che aveva già.",
+        err_BUSY: "Un letto è in movimento. Riprova quando è fermo.",
+        err_NOT_LOOKED: "Controlla prima la scheda.",
+        err_NOT_NEWER: "Non esiste una versione più recente.",
+        err_OTHER: "Qualcosa è andato storto.",
       },
       ko: {
         title: "ESPHome 블루투스 프록시",
@@ -191,6 +510,44 @@
         invalidKey: "암호화 키는 base64로 32바이트이며, ESPHome 설정의 api: encryption: key: 줄에서 그대로 복사한 값입니다.",
         noProxy: "연결되었지만 이 기기에는 bluetooth_proxy가 켜져 있지 않습니다. ESPHome 설정에 bluetooth_proxy와 esp32_ble_tracker를 추가하세요.",
         failed: "프록시에 연결하지 못했습니다",
+        fwTitle: "보드와 펌웨어",
+        fwHint: "블루투스 프록시는 ESPHome을 실행하는 ESP32입니다. 여기서 보드 상태를 읽고, 이 앱의 웹 설치 도구로 플래시한 보드라면 공개된 펌웨어를 제안합니다. 직접 빌드한 펌웨어가 들어 있는 보드는 건드리지 않으므로, 넣어 둔 것이 사라지지 않습니다.",
+        fwCheck: "보드 확인",
+        fwChecking: "보드에 연결하는 중…",
+        fwLooking: "업데이트 확인 중…",
+        fwBoard: "보드",
+        fwFirmware: "펌웨어",
+        fwSignal: "Wi-Fi",
+        fwTemp: "칩 온도",
+        fwNoTemp: "이 펌웨어에는 없음",
+        fwNewer: "버전 {latest}이(가) 공개되었습니다. 보드는 {installed}을(를) 실행 중입니다.",
+        fwSame: "보드가 최신입니다({installed}).",
+        fwAhead: "보드는 {installed}을(를) 실행 중이며, 공개된 것보다 새롭습니다.",
+        fwOwnBuild: "이 보드는 공개 펌웨어가 아니라 직접 빌드한 펌웨어를 실행 중이므로 그대로 둡니다.",
+        fwTestBuild: "이 보드는 테스트 빌드를 실행 중이므로 그대로 둡니다.",
+        fwChip: "이 보드용으로 공개된 이미지가 없습니다.",
+        fwInstall: "{version} 설치",
+        fwWhatsNew: "새로운 점",
+        fwDownload: "내려받는 중…",
+        fwSend: "보드로 보내는 중…",
+        fwRestart: "보드가 돌아오기를 기다리는 중…",
+        fwDone: "완료되었습니다. 보드는 {version}을(를) 실행합니다.",
+        fwFail: "업데이트에 실패했습니다",
+        err_OFFLINE: "보드가 응답하지 않았습니다. 주소와 전원을 확인하세요.",
+        err_DOWNLOAD: "업데이트 페이지에 접속할 수 없습니다.",
+        err_NOT_PUBLISHED: "이 보드용으로 공개된 것이 아직 없습니다.",
+        err_DAMAGED: "내려받은 파일이 페이지가 명시한 파일이 아닙니다. 보드에는 아무것도 보내지 않았습니다.",
+        err_OTA_LOCKED: "보드가 업데이트에 비밀번호나 암호화 연결을 요구하므로 여기서는 업데이트할 수 없습니다.",
+        err_OTA_CONNECT: "업데이트 포트에서 응답이 없습니다. 보드가 OTA 없이 빌드된 펌웨어를 실행 중일 수 있습니다.",
+        err_OTA_LOST: "전송 중에 연결이 끊겼습니다. 보드는 기존 펌웨어를 유지합니다.",
+        err_OTA_REFUSED: "보드가 이미지를 거부했습니다.",
+        err_OTA_UNCERTAIN: "마지막 바이트 직후에 연결이 끊겼습니다. 보드가 이미지를 받았을 수 있으니 다시 시도하기 전에 확인하세요.",
+        err_NOT_BACK: "보드가 돌아오지 않았습니다. 1분쯤 기다린 뒤 확인하세요.",
+        err_NOT_UPDATED: "보드가 이전 버전 그대로 돌아왔습니다.",
+        err_BUSY: "침대가 움직이는 중입니다. 멈춘 뒤에 다시 시도하세요.",
+        err_NOT_LOOKED: "먼저 보드를 확인하세요.",
+        err_NOT_NEWER: "더 새로운 버전이 없습니다.",
+        err_OTHER: "문제가 발생했습니다.",
       },
       nl: {
         title: "ESPHome Bluetooth-proxy",
@@ -207,6 +564,44 @@
         invalidKey: "De encryptiesleutel is 32 bytes base64, overgenomen van de regel api: encryption: key: in de ESPHome-configuratie.",
         noProxy: "Verbonden, maar op dit apparaat staat bluetooth_proxy niet aan. Voeg bluetooth_proxy en esp32_ble_tracker toe aan de ESPHome-configuratie.",
         failed: "Geen contact met de proxy",
+        fwTitle: "Board en firmware",
+        fwHint: "De Bluetooth-proxy is een ESP32 met ESPHome. Hier wordt zijn toestand gelezen, en is hij geflasht via de webinstaller van deze app, dan wordt de gepubliceerde firmware aangeboden. Een board met een eigen build wordt met rust gelaten, zodat niets verloren gaat wat je erin hebt gezet.",
+        fwCheck: "Board controleren",
+        fwChecking: "Contact maken met het board…",
+        fwLooking: "Zoeken naar een update…",
+        fwBoard: "Board",
+        fwFirmware: "Firmware",
+        fwSignal: "wifi",
+        fwTemp: "Chiptemperatuur",
+        fwNoTemp: "niet in deze firmware",
+        fwNewer: "Versie {latest} is gepubliceerd. Het board draait {installed}.",
+        fwSame: "Het board is up-to-date ({installed}).",
+        fwAhead: "Het board draait {installed}, nieuwer dan wat er is gepubliceerd.",
+        fwOwnBuild: "Dit board draait een eigen build en niet de gepubliceerde firmware, dus het wordt met rust gelaten.",
+        fwTestBuild: "Dit board draait een testbuild, dus het wordt met rust gelaten.",
+        fwChip: "Er is geen image gepubliceerd voor dit board.",
+        fwInstall: "{version} installeren",
+        fwWhatsNew: "Wat is er nieuw",
+        fwDownload: "Downloaden…",
+        fwSend: "Versturen naar het board…",
+        fwRestart: "Wachten tot het board terugkomt…",
+        fwDone: "Klaar. Het board draait {version}.",
+        fwFail: "De update is mislukt",
+        err_OFFLINE: "Het board gaf geen antwoord. Controleer het adres en of het stroom heeft.",
+        err_DOWNLOAD: "De updatepagina was niet bereikbaar.",
+        err_NOT_PUBLISHED: "Er is nog niets gepubliceerd voor dit board.",
+        err_DAMAGED: "Het bestand dat binnenkwam was niet het bestand dat de pagina noemt. Er is niets naar het board gestuurd.",
+        err_OTA_LOCKED: "Het board wil een wachtwoord of een versleutelde verbinding voor updates en kan hiervandaan niet worden bijgewerkt.",
+        err_OTA_CONNECT: "Niets antwoordde op de updatepoort. Mogelijk draait het board firmware die zonder OTA is gebouwd.",
+        err_OTA_LOST: "Contact verloren tijdens het versturen. Het board houdt de firmware die het had.",
+        err_OTA_REFUSED: "Het board weigerde het image.",
+        err_OTA_UNCERTAIN: "Contact verloren vlak na de laatste byte. Het board kan het image hebben aangenomen, controleer het voordat je het opnieuw probeert.",
+        err_NOT_BACK: "Het board kwam niet terug. Geef het een minuut en controleer het daarna.",
+        err_NOT_UPDATED: "Het board kwam terug op de versie die het al had.",
+        err_BUSY: "Een bed beweegt. Probeer het opnieuw als het stilstaat.",
+        err_NOT_LOOKED: "Controleer eerst het board.",
+        err_NOT_NEWER: "Er is geen nieuwere versie.",
+        err_OTHER: "Er ging iets mis.",
       },
       pl: {
         title: "Proxy Bluetooth ESPHome",
@@ -223,6 +618,44 @@
         invalidKey: "Klucz szyfrowania to 32 bajty w base64, skopiowane z linii api: encryption: key: w konfiguracji ESPHome.",
         noProxy: "Połączono, ale to urządzenie nie ma włączonego bluetooth_proxy. Dodaj bluetooth_proxy i esp32_ble_tracker do jego konfiguracji ESPHome.",
         failed: "Brak kontaktu z proxy",
+        fwTitle: "Płytka i oprogramowanie",
+        fwHint: "Proxy Bluetooth to ESP32 z ESPHome. Tutaj odczytywany jest jego stan, a jeśli został wgrany z instalatora internetowego tej aplikacji, proponowane jest opublikowane oprogramowanie. Płytka z własną kompilacją zostaje nietknięta, aby nie przepadło nic, co w niej umieściłeś.",
+        fwCheck: "Sprawdź płytkę",
+        fwChecking: "Łączenie z płytką…",
+        fwLooking: "Szukanie aktualizacji…",
+        fwBoard: "Płytka",
+        fwFirmware: "Oprogramowanie",
+        fwSignal: "Wi-Fi",
+        fwTemp: "Temperatura układu",
+        fwNoTemp: "brak w tym oprogramowaniu",
+        fwNewer: "Wersja {latest} jest opublikowana. Płytka ma {installed}.",
+        fwSame: "Płytka jest aktualna ({installed}).",
+        fwAhead: "Płytka ma {installed}, czyli nowszą niż opublikowana.",
+        fwOwnBuild: "Ta płytka ma własną kompilację, a nie opublikowane oprogramowanie, więc zostaje nietknięta.",
+        fwTestBuild: "Ta płytka ma kompilację testową, więc zostaje nietknięta.",
+        fwChip: "Dla tej płytki nie opublikowano obrazu.",
+        fwInstall: "Zainstaluj {version}",
+        fwWhatsNew: "Co nowego",
+        fwDownload: "Pobieranie…",
+        fwSend: "Wysyłanie do płytki…",
+        fwRestart: "Czekanie, aż płytka wróci…",
+        fwDone: "Gotowe. Płytka ma {version}.",
+        fwFail: "Aktualizacja nie powiodła się",
+        err_OFFLINE: "Płytka nie odpowiedziała. Sprawdź adres i zasilanie.",
+        err_DOWNLOAD: "Nie udało się połączyć ze stroną aktualizacji.",
+        err_NOT_PUBLISHED: "Dla tej płytki nie opublikowano jeszcze niczego.",
+        err_DAMAGED: "Pobrany plik nie był tym, który wskazuje strona. Nic nie wysłano do płytki.",
+        err_OTA_LOCKED: "Płytka wymaga hasła lub szyfrowanego połączenia do aktualizacji, więc nie da się jej zaktualizować stąd.",
+        err_OTA_CONNECT: "Nic nie odpowiedziało na porcie aktualizacji. Płytka może mieć oprogramowanie zbudowane bez OTA.",
+        err_OTA_LOST: "Utracono łączność podczas wysyłania. Płytka zachowuje dotychczasowe oprogramowanie.",
+        err_OTA_REFUSED: "Płytka odrzuciła obraz.",
+        err_OTA_UNCERTAIN: "Utracono łączność tuż po ostatnim bajcie. Płytka mogła przyjąć obraz, więc sprawdź ją przed kolejną próbą.",
+        err_NOT_BACK: "Płytka nie wróciła. Daj jej minutę i sprawdź.",
+        err_NOT_UPDATED: "Płytka wróciła z wersją, którą już miała.",
+        err_BUSY: "Łóżko jest w ruchu. Spróbuj ponownie, gdy się zatrzyma.",
+        err_NOT_LOOKED: "Najpierw sprawdź płytkę.",
+        err_NOT_NEWER: "Nie ma nowszej wersji.",
+        err_OTHER: "Coś poszło nie tak.",
       },
       ru: {
         title: "Bluetooth-прокси ESPHome",
@@ -239,6 +672,44 @@
         invalidKey: "Ключ шифрования — это 32 байта в base64, скопированные из строки api: encryption: key: в конфигурации ESPHome.",
         noProxy: "Подключено, но на этом устройстве не включён bluetooth_proxy. Добавьте bluetooth_proxy и esp32_ble_tracker в его конфигурацию ESPHome.",
         failed: "Нет связи с прокси",
+        fwTitle: "Плата и прошивка",
+        fwHint: "Bluetooth-прокси — это ESP32 с ESPHome. Здесь считывается её состояние, и если она была прошита через веб-установщик этого приложения, предлагается опубликованная прошивка. Плату с собственной сборкой приложение не трогает, чтобы не пропало ничего из того, что вы в неё добавили.",
+        fwCheck: "Проверить плату",
+        fwChecking: "Связь с платой…",
+        fwLooking: "Поиск обновления…",
+        fwBoard: "Плата",
+        fwFirmware: "Прошивка",
+        fwSignal: "Wi-Fi",
+        fwTemp: "Температура чипа",
+        fwNoTemp: "нет в этой прошивке",
+        fwNewer: "Опубликована версия {latest}. На плате {installed}.",
+        fwSame: "Плата обновлена ({installed}).",
+        fwAhead: "На плате {installed}, новее опубликованной.",
+        fwOwnBuild: "На этой плате собственная сборка, а не опубликованная прошивка, поэтому она остаётся нетронутой.",
+        fwTestBuild: "На этой плате тестовая сборка, поэтому она остаётся нетронутой.",
+        fwChip: "Для этой платы образ не опубликован.",
+        fwInstall: "Установить {version}",
+        fwWhatsNew: "Что нового",
+        fwDownload: "Загрузка…",
+        fwSend: "Отправка на плату…",
+        fwRestart: "Ожидание возвращения платы…",
+        fwDone: "Готово. На плате {version}.",
+        fwFail: "Обновление не удалось",
+        err_OFFLINE: "Плата не ответила. Проверьте адрес и питание.",
+        err_DOWNLOAD: "Не удалось открыть страницу обновлений.",
+        err_NOT_PUBLISHED: "Для этой платы пока ничего не опубликовано.",
+        err_DAMAGED: "Загруженный файл оказался не тем, который указан на странице. На плату ничего не отправлено.",
+        err_OTA_LOCKED: "Плата требует пароль или зашифрованное соединение для обновления, поэтому обновить её отсюда нельзя.",
+        err_OTA_CONNECT: "На порту обновления никто не ответил. Возможно, на плате прошивка, собранная без OTA.",
+        err_OTA_LOST: "Связь потеряна во время передачи. Плата сохраняет прежнюю прошивку.",
+        err_OTA_REFUSED: "Плата отклонила образ.",
+        err_OTA_UNCERTAIN: "Связь потеряна сразу после последнего байта. Плата могла принять образ, поэтому проверьте её перед повторной попыткой.",
+        err_NOT_BACK: "Плата не вернулась. Подождите минуту и проверьте её.",
+        err_NOT_UPDATED: "Плата вернулась с той же версией, что была.",
+        err_BUSY: "Кровать движется. Повторите, когда она остановится.",
+        err_NOT_LOOKED: "Сначала проверьте плату.",
+        err_NOT_NEWER: "Более новой версии нет.",
+        err_OTHER: "Что-то пошло не так.",
       },
       sv: {
         title: "ESPHome Bluetooth-proxy",
@@ -255,13 +726,53 @@
         invalidKey: "Krypteringsnyckeln är 32 byte base64, kopierad från raden api: encryption: key: i ESPHome-konfigurationen.",
         noProxy: "Ansluten, men den här enheten har inte bluetooth_proxy påslaget. Lägg till bluetooth_proxy och esp32_ble_tracker i dess ESPHome-konfiguration.",
         failed: "Fick ingen kontakt med proxyn",
+        fwTitle: "Kortet och firmwaren",
+        fwHint: "Bluetooth-proxyn är en ESP32 som kör ESPHome. Här läses dess tillstånd, och är den flashad från appens egen webbinstallation erbjuds den publicerade firmwaren. Ett kort som kör ett eget bygge lämnas i fred, så att inget du lagt in i det går förlorat.",
+        fwCheck: "Kontrollera kortet",
+        fwChecking: "Kontaktar kortet…",
+        fwLooking: "Letar efter uppdatering…",
+        fwBoard: "Kort",
+        fwFirmware: "Firmware",
+        fwSignal: "WiFi",
+        fwTemp: "Chiptemperatur",
+        fwNoTemp: "finns inte i den här firmwaren",
+        fwNewer: "Version {latest} är publicerad. Kortet kör {installed}.",
+        fwSame: "Kortet är uppdaterat ({installed}).",
+        fwAhead: "Kortet kör {installed}, nyare än det som är publicerat.",
+        fwOwnBuild: "Det här kortet kör ett eget bygge och inte den publicerade firmwaren, så det lämnas i fred.",
+        fwTestBuild: "Det här kortet kör ett testbygge, så det lämnas i fred.",
+        fwChip: "Ingen avbild är publicerad för det här kortet.",
+        fwInstall: "Installera {version}",
+        fwWhatsNew: "Vad som är nytt",
+        fwDownload: "Hämtar…",
+        fwSend: "Skickar till kortet…",
+        fwRestart: "Väntar på att kortet ska komma tillbaka…",
+        fwDone: "Klart. Kortet kör {version}.",
+        fwFail: "Uppdateringen misslyckades",
+        err_OFFLINE: "Kortet svarade inte. Kontrollera adressen och att det har ström.",
+        err_DOWNLOAD: "Kunde inte nå uppdateringssidan.",
+        err_NOT_PUBLISHED: "Inget är publicerat för det här kortet ännu.",
+        err_DAMAGED: "Filen som kom ned var inte den sidan anger. Inget skickades till kortet.",
+        err_OTA_LOCKED: "Kortet vill ha lösenord eller krypterad anslutning för uppdatering och kan inte uppdateras härifrån.",
+        err_OTA_CONNECT: "Inget svarade på uppdateringsporten. Kortet kan köra firmware byggd utan OTA.",
+        err_OTA_LOST: "Tappade kontakten under sändningen. Kortet behåller den firmware det hade.",
+        err_OTA_REFUSED: "Kortet avvisade avbilden.",
+        err_OTA_UNCERTAIN: "Tappade kontakten direkt efter sista byten. Kortet kan ha tagit emot avbilden, så kontrollera det innan du försöker igen.",
+        err_NOT_BACK: "Kortet kom inte tillbaka. Ge det en minut och kontrollera det sedan.",
+        err_NOT_UPDATED: "Kortet kom tillbaka på den version det redan hade.",
+        err_BUSY: "En säng är i rörelse. Försök igen när den står still.",
+        err_NOT_LOOKED: "Kontrollera kortet först.",
+        err_NOT_NEWER: "Det finns ingen nyare version.",
+        err_OTHER: "Något gick fel.",
       },
     };
 
     let T = STRINGS.en;
 
     function onHomeyReady(Homey) {
-      T = (Homey.getLanguage && STRINGS[Homey.getLanguage()]) || STRINGS.en;
+      // Engelsk i bunnen: en nokkel som mangler i et spraak faller tilbake
+      // til engelsk i stedet for aa vise ordet undefined.
+      T = Object.assign({}, STRINGS.en, (Homey.getLanguage && STRINGS[Homey.getLanguage()]) || {});
       document.querySelectorAll('[data-i18n]').forEach(function (el) {
         const key = el.getAttribute('data-i18n');
         if (T[key]) el.textContent = T[key];
@@ -331,6 +842,138 @@
           });
         });
       });
+
+      // ---- Kortets tilstand og firmware ---------------------------------
+      const fwResultEl = document.getElementById('fwResult');
+      const checkEl = document.getElementById('check');
+      const installEl = document.getElementById('install');
+      let poller = null;
+      let head = '';
+
+      function esc(value) {
+        return String(value === null || value === undefined ? '' : value)
+          .replace(/[&<>"]/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+          });
+      }
+
+      function fill(mal, verdier) {
+        return String(mal || '').replace(/\{(\w+)\}/g, function (hele, navn) {
+          return verdier[navn] === null || verdier[navn] === undefined ? '' : verdier[navn];
+        });
+      }
+
+      // Feilkodene kommer fra appen, teksten bor her. En kode uten tekst
+      // faller tilbake til den generelle, aldri til et rått kodeord.
+      function errorText(code) {
+        return T['err_' + code] || T.err_OTHER;
+      }
+
+      function fwShow(html, cls) {
+        fwResultEl.innerHTML = html;
+        fwResultEl.className = cls || '';
+      }
+
+      function renderDiag(d) {
+        const rader = [
+          [T.fwBoard, [d.name, d.model].filter(Boolean).join(' · ')],
+          [T.fwFirmware, d.firmwareVersion || '—'],
+        ];
+        if (d.signal !== null && d.signal !== undefined) rader.push([T.fwSignal, d.signal + ' dBm']);
+        rader.push([T.fwTemp, (d.temperature === null || d.temperature === undefined)
+          ? T.fwNoTemp : (String(d.temperature).replace('.', ',') + ' °C')]);
+        return rader.map(function (rad) {
+          return '<div class="diag"><span>' + esc(rad[0]) + '</span><b>' + esc(rad[1]) + '</b></div>';
+        }).join('');
+      }
+
+      function renderFound(found) {
+        if (!found) return '';
+        if (found.state === 'newer') {
+          installEl.textContent = fill(T.fwInstall, { version: found.latest });
+          installEl.style.display = '';
+          let html = '<p class="verdict">'
+            + esc(fill(T.fwNewer, { latest: found.latest, installed: found.installed || '?' })) + '</p>';
+          if (found.notes && found.notes.length) {
+            html += '<p class="hint"><b>' + esc(T.fwWhatsNew) + '</b></p>';
+            html += found.notes.map(function (note) {
+              return '<p class="hint"><b>' + esc(note.version) + '</b> ' + esc(note.text) + '</p>';
+            }).join('');
+          }
+          return html;
+        }
+        const nokler = {
+          same: 'fwSame', ahead: 'fwAhead', own_build: 'fwOwnBuild', test_build: 'fwTestBuild', chip: 'fwChip',
+        };
+        const tekst = fill(T[nokler[found.state]] || T.err_OTHER, { installed: found.installed || '?' });
+        return '<p class="verdict">' + esc(tekst) + '</p>';
+      }
+
+      checkEl.addEventListener('click', function () {
+        checkEl.disabled = true;
+        installEl.style.display = 'none';
+        head = '';
+        fwShow(esc(T.fwChecking), '');
+        Homey.api('GET', '/proxyDiagnostics', null, function (err, diag) {
+          if (err || !diag || !diag.ok) {
+            checkEl.disabled = false;
+            fwShow('<p class="bad">' + esc(err ? (err.message || err) : errorText(diag && diag.code)) + '</p>', '');
+            return;
+          }
+          head = renderDiag(diag);
+          fwShow(head + '<p class="hint">' + esc(T.fwLooking) + '</p>', '');
+          Homey.api('GET', '/firmwareLook', null, function (err2, res) {
+            checkEl.disabled = false;
+            if (err2 || !res || !res.ok) {
+              fwShow(head + '<p class="bad">' + esc(err2 ? (err2.message || err2) : errorText(res && res.code)) + '</p>', '');
+              return;
+            }
+            fwShow(head + renderFound(res.found), '');
+          });
+        });
+      });
+
+      installEl.addEventListener('click', function () {
+        installEl.disabled = true;
+        checkEl.disabled = true;
+        Homey.api('POST', '/firmwareInstall', null, function (err, res) {
+          if (err || !res || !res.ok) {
+            installEl.disabled = false;
+            checkEl.disabled = false;
+            fwShow(head + '<p class="bad">' + esc(err ? (err.message || err) : errorText(res && res.code)) + '</p>', '');
+            return;
+          }
+          followJob();
+        });
+      });
+
+      // Jobben lever i appen, ikke i denne siden: lukker brukeren
+      // innstillingene midt i, går oppdateringen videre.
+      function followJob() {
+        if (poller) clearInterval(poller);
+        poller = setInterval(function () {
+          Homey.api('GET', '/firmwareStatus', null, function (err, res) {
+            if (err || !res || !res.ok || !res.job) return;
+            const job = res.job;
+            const fase = { download: 'fwDownload', send: 'fwSend', restart: 'fwRestart' }[job.phase];
+            if (fase) {
+              fwShow(head + '<p class="verdict">' + esc(T[fase]) + ' '
+                + Math.round((job.percent || 0) * 100) + ' %</p>', '');
+              return;
+            }
+            clearInterval(poller);
+            poller = null;
+            installEl.disabled = false;
+            checkEl.disabled = false;
+            if (job.phase === 'done') {
+              installEl.style.display = 'none';
+              fwShow(head + '<p class="verdict ok">' + esc(fill(T.fwDone, { version: job.version })) + '</p>', '');
+            } else {
+              fwShow(head + '<p class="bad">' + esc(T.fwFail) + ': ' + esc(errorText(job.code)) + '</p>', '');
+            }
+          });
+        }, 2000);
+      }
 
       Homey.ready();
     }

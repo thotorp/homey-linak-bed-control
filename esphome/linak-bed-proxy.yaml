@@ -114,6 +114,13 @@ sensor:
     block:
       name: "Bed Proxy Max Free Block"
 
+  # Brikken, ikke rommet: den ligger godt over lufta rundt seg. Klassisk ESP32
+  # måler dette dårlig, C3 og S3 treffer innen et par grader. Homey-appen leser
+  # den på device class temperature og viser den i innstillingene.
+  - platform: internal_temperature
+    name: "Bed Proxy Chip Temperature"
+    update_interval: 60s
+
   - platform: uptime
     name: "Bed Proxy Uptime"
 

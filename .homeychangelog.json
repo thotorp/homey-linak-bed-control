@@ -157,5 +157,9 @@
   "1.0.42": {
     "en": "The app now speaks thirteen languages: everything you see, from the store page and the device buttons to the flow cards, the settings and the setup screens, is translated. The under-bed light is also available as a separate device with a plain on/off switch, so it can be controlled by voice. The app can talk to a Bluetooth proxy that uses an encrypted API. And twelve new flow cards let a flow follow the bed and repair the connection by itself, set the bed flat, or move it to a position you define in seconds.",
     "no": "Appen snakker nå tretten språk: alt du ser, fra butikksiden og knappene på enheten til flow-kortene, innstillingene og oppsettsskjermene, er oversatt. Undersengslyset finnes også som egen enhet med en ren av/på-bryter, slik at det kan styres med stemmen. Appen kan snakke med en Bluetooth-proxy som bruker kryptert API. Og tolv nye flow-kort lar en flow følge sengen og reparere forbindelsen selv, legge sengen flat, eller kjøre den til en stilling du angir i sekunder."
+  },
+  "1.0.43": {
+    "en": "The app settings now show what the Bluetooth proxy is doing: which firmware it runs, its WiFi signal and the temperature of its chip. If the ESP32 was flashed from this app's web installer, a published firmware update can be installed straight from there, with the image checked against the page before anything is sent and the update refused while a bed is moving. A board running its own build is left untouched, so nothing you built into it is lost.",
+    "no": "Innstillingene viser nå hva Bluetooth-proxyen driver med: hvilken firmware den kjører, WiFi-signalet og temperaturen i brikken. Er ESP32-en flashet fra appens egen nettinstallasjon, kan en publisert firmwareoppdatering installeres derfra, med bildet kontrollert mot siden før noe sendes, og oppdateringen nektes mens en seng er i bevegelse. Et kort som kjører sitt eget bygg får stå i fred, så ingenting du har bygget inn i det går tapt."
   }
 }
