@@ -107,6 +107,10 @@
       "method": "GET",
       "path": "/language"
     },
+    "measureBeds": {
+      "method": "POST",
+      "path": "/measureBeds"
+    },
     "bedSignals": {
       "method": "GET",
       "path": "/bedSignals"
@@ -950,6 +954,116 @@
               "sv": "Signal, dBm"
             },
             "example": -88
+          }
+        ]
+      },
+      {
+        "id": "linak_bed_firmware_available",
+        "title": {
+          "en": "New firmware for the proxy is available",
+          "no": "Ny firmware til proxyen er tilgjengelig",
+          "ar": "يتوفر برنامج ثابت جديد للوكيل",
+          "da": "Ny firmware til proxyen er tilgængelig",
+          "de": "Neue Firmware für den Proxy ist verfügbar",
+          "es": "Hay firmware nuevo para el proxy",
+          "fr": "Un nouveau micrologiciel est disponible pour le proxy",
+          "it": "È disponibile un nuovo firmware per il proxy",
+          "ko": "프록시용 새 펌웨어가 있습니다",
+          "nl": "Er is nieuwe firmware voor de proxy",
+          "pl": "Dostępny jest nowy firmware dla proxy",
+          "ru": "Доступна новая прошивка для прокси",
+          "sv": "Ny firmware till proxyn är tillgänglig"
+        },
+        "hint": {
+          "en": "Runs when the app finds a newer firmware on the install page. It only looks while automatic updating is off, and says so once per version.",
+          "no": "Kjører når appen finner en nyere firmware på installasjonssiden. Den ser bare etter mens automatisk oppdatering står av, og sier fra én gang per versjon.",
+          "ar": "يعمل عندما يجد التطبيق برنامجًا ثابتًا أحدث على صفحة التثبيت. ولا يبحث إلا والتحديث التلقائي متوقف، ويُبلغ مرة واحدة لكل إصدار.",
+          "da": "Kører, når appen finder en nyere firmware på installationssiden. Den ser kun efter, mens automatisk opdatering er slået fra, og siger til én gang pr. version.",
+          "de": "Läuft, wenn die App auf der Installationsseite eine neuere Firmware findet. Sie sucht nur, solange die automatische Aktualisierung aus ist, und meldet es einmal je Version.",
+          "es": "Se ejecuta cuando la aplicación encuentra un firmware más nuevo en la página de instalación. Solo mira mientras la actualización automática está desactivada, y avisa una vez por versión.",
+          "fr": "Se déclenche quand l'application trouve un micrologiciel plus récent sur la page d'installation. Elle ne regarde que si la mise à jour automatique est désactivée, et le signale une fois par version.",
+          "it": "Si attiva quando l'app trova un firmware più recente nella pagina di installazione. Controlla solo mentre l'aggiornamento automatico è spento, e lo segnala una volta per versione.",
+          "ko": "앱이 설치 페이지에서 더 새로운 펌웨어를 찾으면 실행됩니다. 자동 업데이트가 꺼져 있을 때만 확인하며, 버전마다 한 번씩 알립니다.",
+          "nl": "Draait wanneer de app nieuwere firmware vindt op de installatiepagina. Hij kijkt alleen terwijl automatisch bijwerken uit staat, en meldt het één keer per versie.",
+          "pl": "Uruchamia się, gdy aplikacja znajdzie nowszy firmware na stronie instalacyjnej. Sprawdza tylko wtedy, gdy automatyczna aktualizacja jest wyłączona, i informuje raz na wersję.",
+          "ru": "Срабатывает, когда приложение находит более новую прошивку на странице установки. Оно смотрит только при выключенном автообновлении и сообщает один раз на версию.",
+          "sv": "Körs när appen hittar nyare firmware på installationssidan. Den tittar bara medan automatisk uppdatering är avstängd, och säger till en gång per version."
+        },
+        "tokens": [
+          {
+            "name": "version",
+            "type": "string",
+            "title": {
+              "en": "Version",
+              "no": "Versjon",
+              "ar": "الإصدار",
+              "da": "Version",
+              "de": "Version",
+              "es": "Versión",
+              "fr": "Version",
+              "it": "Versione",
+              "ko": "버전",
+              "nl": "Versie",
+              "pl": "Wersja",
+              "ru": "Версия",
+              "sv": "Version"
+            },
+            "example": "1.2"
+          }
+        ]
+      },
+      {
+        "id": "linak_bed_firmware_updated",
+        "title": {
+          "en": "The proxy was updated",
+          "no": "Proxyen ble oppdatert",
+          "ar": "تم تحديث الوكيل",
+          "da": "Proxyen blev opdateret",
+          "de": "Der Proxy wurde aktualisiert",
+          "es": "El proxy se actualizó",
+          "fr": "Le proxy a été mis à jour",
+          "it": "Il proxy è stato aggiornato",
+          "ko": "프록시가 업데이트되었습니다",
+          "nl": "De proxy is bijgewerkt",
+          "pl": "Proxy zostało zaktualizowane",
+          "ru": "Прокси обновлён",
+          "sv": "Proxyn uppdaterades"
+        },
+        "hint": {
+          "en": "Runs after the app has installed a firmware on the proxy by itself. A version you choose by hand does not run this.",
+          "no": "Kjører etter at appen har installert en firmware på proxyen av seg selv. En versjon du velger for hånd utløser den ikke.",
+          "ar": "يعمل بعد أن يثبّت التطبيق برنامجًا ثابتًا على الوكيل من تلقاء نفسه. ولا يعمل عند اختيارك إصدارًا يدويًا.",
+          "da": "Kører, efter at appen selv har installeret en firmware på proxyen. En version, du vælger manuelt, udløser den ikke.",
+          "de": "Läuft, nachdem die App von selbst eine Firmware auf dem Proxy installiert hat. Eine von Hand gewählte Version löst das nicht aus.",
+          "es": "Se ejecuta después de que la aplicación haya instalado por su cuenta un firmware en el proxy. Una versión elegida a mano no lo dispara.",
+          "fr": "Se déclenche après que l'application a installé elle-même un micrologiciel sur le proxy. Une version choisie à la main ne le déclenche pas.",
+          "it": "Si attiva dopo che l'app ha installato da sola un firmware sul proxy. Una versione scelta a mano non lo attiva.",
+          "ko": "앱이 스스로 프록시에 펌웨어를 설치한 뒤 실행됩니다. 직접 고른 버전으로는 실행되지 않습니다.",
+          "nl": "Draait nadat de app zelf firmware op de proxy heeft gezet. Een versie die je met de hand kiest, zet dit niet in gang.",
+          "pl": "Uruchamia się po tym, jak aplikacja sama zainstaluje firmware na proxy. Wersja wybrana ręcznie tego nie wyzwala.",
+          "ru": "Срабатывает после того, как приложение само установило прошивку на прокси. Версия, выбранная вручную, его не запускает.",
+          "sv": "Körs efter att appen själv har installerat en firmware på proxyn. En version du väljer för hand utlöser den inte."
+        },
+        "tokens": [
+          {
+            "name": "version",
+            "type": "string",
+            "title": {
+              "en": "Version",
+              "no": "Versjon",
+              "ar": "الإصدار",
+              "da": "Version",
+              "de": "Version",
+              "es": "Versión",
+              "fr": "Version",
+              "it": "Versione",
+              "ko": "버전",
+              "nl": "Versie",
+              "pl": "Wersja",
+              "ru": "Версия",
+              "sv": "Version"
+            },
+            "example": "1.2"
           }
         ]
       }

@@ -22,9 +22,17 @@ const Homey = require('homey');
 // The device has no radio of its own, like the light and the group: pairing
 // here only creates it.
 
-// The movement each device drives, as pressMotor() names it on the bed device.
-const MOVEMENTS = Object.freeze(['backUp', 'backDown', 'legUp', 'legDown',
-  'bothUp', 'bothDown', 'sitUp', 'legRelief']);
+// Only the positions, not the six hold movements the bed also has.
+//
+// A position has an end: it runs and stops, which is what a switch and a voice
+// command can honestly express. Holding "back up" cannot be said out loud, and
+// a switch for it would run the motor until maxRunSeconds gave up, with nothing
+// to stop at. Offering all eight also meant twenty-four devices for two beds
+// and a group, which is not a list anyone wants to read.
+//
+// The device itself can drive any movement, so adding one back here is a single
+// line if a reason ever turns up.
+const MOVEMENTS = Object.freeze(['sitUp', 'legRelief', 'flat']);
 
 // The names are here and not in locales/, for the same reason as everywhere
 // else in this app: the folder does not exist, and homey.__ would return the
@@ -70,6 +78,13 @@ const MOVEMENT_NAMES = Object.freeze({
     de: 'Beinentlastung', es: 'Descanso de piernas', fr: 'Soulagement des jambes',
     it: 'Sollievo gambe', ko: '다리 완화', nl: 'Beenontlasting',
     pl: 'Odciążenie nóg', ru: 'Разгрузка ног', sv: 'Benavlastning',
+  },
+  // Not a motor but a timed run of both sections down, from the bed's own
+  // flatSeconds setting; see goFlat() on the bed device.
+  flat: {
+    en: 'Flat', no: 'Flatt', ar: 'مستوٍ', da: 'Fladt', de: 'Flach',
+    es: 'Plana', fr: 'À plat', it: 'Piatto', ko: '평평하게', nl: 'Vlak',
+    pl: 'Płasko', ru: 'Ровно', sv: 'Platt',
   },
 });
 

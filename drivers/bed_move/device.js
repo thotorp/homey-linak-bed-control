@@ -65,7 +65,11 @@ class BedMoveDevice extends Homey.Device {
   async _start(beds) {
     this.log(`${this._movement}: started from the switch`);
     try {
-      await Promise.allSettled(beds.map((bed) => bed.pressMotor(this._movement)));
+      // 'flat' is not a motor: it is a timed run of both sections down, which
+      // the bed owns together with the setting that says how long.
+      await Promise.allSettled(beds.map((bed) => (this._movement === 'flat'
+        ? bed.goFlat()
+        : bed.pressMotor(this._movement))));
       await this.setAvailable().catch(() => {});
     } finally {
       await this.setCapabilityValue('onoff', false).catch(() => {});

@@ -182,6 +182,26 @@ class LinakBedApp extends Homey.App {
   // only the name "Bed 9062" (measured 28.12.2026), and ESPHome's ble_rssi cannot
   // look up by name. A published firmware knows no MAC addresses, so the list
   // belongs here.
+  // Measures every bed now, instead of waiting for the next scheduled scan.
+  // Fire and forget on purpose: a scan takes twelve seconds per bed, and a POST
+  // held open that long is cut off by Homey's own timeout. The page watches the
+  // timestamps in bedSignals() to see when the answer has landed.
+  measureBeds() {
+    let beds = [];
+    try {
+      beds = this.homey.drivers.getDriver('bed').getDevices();
+    } catch (error) {
+      return 0;
+    }
+    // The beds run at the same time: each has its own queue in the proxy, so
+    // two of them cost the same twelve seconds as one.
+    for (const bed of beds) {
+      Promise.resolve(bed.measureStatus()).catch((error) =>
+        this.log('[beds] measurement failed:', (error && error.message) || error));
+    }
+    return beds.length;
+  }
+
   bedSignals() {
     let beds = [];
     try {
@@ -227,6 +247,16 @@ class LinakBedApp extends Homey.App {
           // An update that happens at night must not happen silently: without this the
           // board would change version under the user's feet.
           notify: async (slag, version) => {
+            // The timeline, and a Flow card for the same moment. The card is
+            // what lets the user send the message themselves, as a critical
+            // notification or anywhere else, instead of taking what we write.
+            const kort = slag === 'installed'
+              ? 'linak_bed_firmware_updated'
+              : 'linak_bed_firmware_available';
+            this.homey.flow.getTriggerCard(kort)
+              .trigger({ version: String(version || '') })
+              .catch((error) => this.error(`${kort} failed`, error.message));
+
             const tekst = noticeFor(slag, version, this.homey.i18n.getLanguage());
             if (tekst) await this.homey.notifications.createNotification({ excerpt: tekst });
           },

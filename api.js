@@ -24,6 +24,11 @@ module.exports = {
     return { ok: true, beds: homey.app.bedSignals() };
   },
 
+  // Starts a measurement on every bed and answers at once; see app.js.
+  async measureBeds({ homey }) {
+    return { ok: true, beds: homey.app.measureBeds() };
+  },
+
   // Used by the settings page to confirm the address before it is saved. The test
   // itself is in app.js, since pairing uses the same one.
   async testProxy({ homey, query }) {
