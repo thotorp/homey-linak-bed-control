@@ -678,6 +678,9 @@ class BedDevice extends Homey.Device {
       this._notifyLights(on);
       await this._markAvailable();
       if (!moving) await this._setConnection('idle');
+      // Bevegelsene logger hver sin linje. Uten denne var lyset det eneste
+      // man kunne trykke på uten at loggen viste noe som helst.
+      this.log(`light ${on ? 'on' : 'off'}: sendt, RSSI ${result.rssi}`);
       return true;
     } catch (error) {
       this._onCommandError(error);

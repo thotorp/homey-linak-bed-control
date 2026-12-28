@@ -10,6 +10,14 @@ const failed = (error) => ({
 });
 
 module.exports = {
+  // Innstillingssiden bærer sine egne språktabeller, siden appen ikke har en
+  // locales/-mappe. Den kan ikke lese språket selv: Homey.getLanguage er ikke
+  // en del av API-et for en innstillingsvisning, og falt stille gjennom til
+  // nettleserspråket, så en norsk Homey viste engelsk side.
+  async language({ homey }) {
+    return { ok: true, language: homey.i18n.getLanguage() };
+  },
+
   // Brukes av innstillingssiden for å bekrefte adressen før den lagres.
   // Selve testen ligger i app.js, siden paringen bruker den samme.
   async testProxy({ homey, query }) {

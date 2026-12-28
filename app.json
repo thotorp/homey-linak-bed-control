@@ -103,6 +103,10 @@
     "xlarge": "/assets/images/xlarge.png"
   },
   "api": {
+    "language": {
+      "method": "GET",
+      "path": "/language"
+    },
     "testProxy": {
       "method": "GET",
       "path": "/testProxy"

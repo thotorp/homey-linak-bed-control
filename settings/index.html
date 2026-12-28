@@ -945,12 +945,29 @@
     let T = STRINGS.en;
 
     function onHomeyReady(Homey) {
-      // Engelsk i bunnen: en nokkel som mangler i et spraak faller tilbake
-      // til engelsk i stedet for aa vise ordet undefined.
-      T = Object.assign({}, STRINGS.en, (Homey.getLanguage && STRINGS[Homey.getLanguage()]) || {});
-      document.querySelectorAll('[data-i18n]').forEach(function (el) {
-        const key = el.getAttribute('data-i18n');
-        if (T[key]) el.textContent = T[key];
+      // Engelsk i bunnen: en nøkkel som mangler i et språk faller tilbake
+      // til engelsk i stedet for å vise ordet undefined.
+      function useLanguage(tag) {
+        const valgt = STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag];
+        if (!valgt) return;
+        T = Object.assign({}, STRINGS.en, valgt);
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const key = el.getAttribute('data-i18n');
+          if (T[key]) el.textContent = T[key];
+        });
+      }
+
+      // Homey.getLanguage er ikke en del av API-et for en innstillingsvisning.
+      // Den falt stille gjennom, og siden ble engelsk selv om Homeyen står på
+      // norsk. Appen vet det, så den spørres. Svaret kommer på et øyeblikk, og
+      // ingenting annet enn disse tekstene er tegnet før brukeren trykker på
+      // noe, så en omtegning her rekker alt som står på skjermen.
+      useLanguage(String(navigator.language || 'en').toLowerCase().slice(0, 2));
+      try {
+        if (Homey.getLanguage) useLanguage(Homey.getLanguage());
+      } catch (error) { /* svaret under er fasiten uansett */ }
+      Homey.api('GET', '/language', null, function (err, res) {
+        if (!err && res && res.ok && res.language) useLanguage(res.language);
       });
 
       const hostEl = document.getElementById('host');
