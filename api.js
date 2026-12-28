@@ -50,9 +50,23 @@ module.exports = {
   // Starter installasjonen og svarer med én gang. Framdriften hentes med
   // firmwareStatus: en POST som står åpen i et halvt minutt ville uansett
   // blitt brutt av Homeys egen tidsgrense.
-  async firmwareInstall({ homey }) {
+  //
+  // Med `version` settes kortet på nettopp den versjonen, også en eldre. Uten
+  // installeres det søket fant, og bare hvis det er nyere.
+  async firmwareInstall({ homey, body }) {
     try {
-      return { ok: true, ...homey.app.firmware().install() };
+      const version = body && body.version ? String(body.version) : null;
+      return { ok: true, ...await homey.app.firmware().install(version) };
+    } catch (error) {
+      return failed(error);
+    }
+  },
+
+  // Slår automatisk oppdatering av eller på. `hour` null betyr når som helst.
+  async firmwareAuto({ homey, body }) {
+    try {
+      const hour = body && Number.isInteger(body.hour) ? body.hour : null;
+      return { ok: true, ...homey.app.firmware().setAuto({ on: Boolean(body && body.on), hour }) };
     } catch (error) {
       return failed(error);
     }

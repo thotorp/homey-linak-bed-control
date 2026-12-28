@@ -60,10 +60,33 @@
   </div>
   <div id="fwResult"></div>
 
+  <div id="fwAuto" style="display:none">
+    <label for="fwAutoOn" data-i18n="fwAutoTitle">Update by itself</label>
+    <div class="row">
+      <select id="fwAutoOn"></select>
+      <select id="fwAutoHour" style="display:none"></select>
+    </div>
+    <p class="hint" data-i18n="fwAutoHint">The app looks once an hour.</p>
+  </div>
+
+  <div id="fwEarlier" style="display:none">
+    <label data-i18n="fwEarlierTitle">Earlier versions</label>
+    <div id="fwVersions"></div>
+  </div>
+
 
   <script type="text/javascript">
     const STRINGS = {
       en: {
+        fwAutoTitle: "Update by itself",
+        fwAutoNo: "Off",
+        fwAutoYes: "On",
+        fwAutoAny: "Any time of day",
+        fwAutoHint: "The app looks once an hour and installs a new version on its own. It never installs while a bed is moving, and it leaves a version alone after three failed attempts.",
+        fwEarlierTitle: "Earlier versions",
+        fwInstalledNow: "on the board now",
+        fwInstallThis: "Install",
+        fwAutoSaved: "Saved.",
         title: "ESPHome Bluetooth proxy",
         hint: "This app reaches the bed through an ESP32 running ESPHome with bluetooth_proxy, not through Homey’s own Bluetooth. Enter the address of that ESP32. Place it near the bed, for below -70 dBm the link gets unreliable. Use a fixed IP so it does not move.",
         hostLabel: "Address",
@@ -118,6 +141,15 @@
         err_OTHER: "Something went wrong.",
       },
       no: {
+        fwAutoTitle: "Oppdater av seg selv",
+        fwAutoNo: "Av",
+        fwAutoYes: "På",
+        fwAutoAny: "Når som helst på døgnet",
+        fwAutoHint: "Appen ser etter én gang i timen og installerer en ny versjon selv. Den installerer aldri mens en seng er i bevegelse, og lar en versjon ligge etter tre mislykkede forsøk.",
+        fwEarlierTitle: "Eldre versjoner",
+        fwInstalledNow: "på kortet nå",
+        fwInstallThis: "Installer",
+        fwAutoSaved: "Lagret.",
         title: "ESPHome Bluetooth-proxy",
         hint: "Appen når sengen gjennom en ESP32 som kjører ESPHome med bluetooth_proxy, ikke gjennom Homeys egen Bluetooth. Skriv inn adressen til denne ESP32-en. Plasser den nær sengen, for under -70 dBm blir forbindelsen ustabil. Bruk fast IP så den ikke flytter seg.",
         hostLabel: "Adresse",
@@ -172,6 +204,15 @@
         err_OTHER: "Noe gikk galt.",
       },
       ar: {
+        fwAutoTitle: "التحديث تلقائيًا",
+        fwAutoNo: "إيقاف",
+        fwAutoYes: "تشغيل",
+        fwAutoAny: "في أي وقت من اليوم",
+        fwAutoHint: "يتحقق التطبيق مرة كل ساعة ويثبّت الإصدار الجديد من تلقاء نفسه. ولا يثبّت أبدًا أثناء حركة السرير، ويترك الإصدار بعد ثلاث محاولات فاشلة.",
+        fwEarlierTitle: "الإصدارات السابقة",
+        fwInstalledNow: "على اللوحة الآن",
+        fwInstallThis: "تثبيت",
+        fwAutoSaved: "تم الحفظ.",
         title: "وسيط بلوتوث ESPHome",
         hint: "يصل هذا التطبيق إلى السرير عبر وحدة ESP32 تعمل بنظام ESPHome مع bluetooth_proxy، لا عبر بلوتوث Homey نفسه. أدخل عنوان تلك الوحدة. ضعها قرب السرير، فدون -70 dBm تصبح الوصلة غير موثوقة. استخدم عنوان IP ثابتًا كي لا يتغير.",
         hostLabel: "العنوان",
@@ -226,6 +267,15 @@
         err_OTHER: "حدث خطأ ما.",
       },
       da: {
+        fwAutoTitle: "Opdatér af sig selv",
+        fwAutoNo: "Fra",
+        fwAutoYes: "Til",
+        fwAutoAny: "Når som helst på døgnet",
+        fwAutoHint: "Appen ser efter én gang i timen og installerer en ny version selv. Den installerer aldrig, mens en seng er i bevægelse, og lader en version ligge efter tre mislykkede forsøg.",
+        fwEarlierTitle: "Tidligere versioner",
+        fwInstalledNow: "på printet nu",
+        fwInstallThis: "Installér",
+        fwAutoSaved: "Gemt.",
         title: "ESPHome Bluetooth-proxy",
         hint: "Appen når sengen gennem en ESP32, der kører ESPHome med bluetooth_proxy, ikke gennem Homeys egen Bluetooth. Indtast adressen på den ESP32. Placér den tæt på sengen, for under -70 dBm bliver forbindelsen upålidelig. Brug fast IP, så den ikke flytter sig.",
         hostLabel: "Adresse",
@@ -280,6 +330,15 @@
         err_OTHER: "Noget gik galt.",
       },
       de: {
+        fwAutoTitle: "Von selbst aktualisieren",
+        fwAutoNo: "Aus",
+        fwAutoYes: "Ein",
+        fwAutoAny: "Zu jeder Tageszeit",
+        fwAutoHint: "Die App sieht einmal pro Stunde nach und installiert eine neue Version von selbst. Sie installiert nie, während ein Bett in Bewegung ist, und lässt eine Version nach drei Fehlversuchen liegen.",
+        fwEarlierTitle: "Frühere Versionen",
+        fwInstalledNow: "jetzt auf der Platine",
+        fwInstallThis: "Installieren",
+        fwAutoSaved: "Gespeichert.",
         title: "ESPHome-Bluetooth-Proxy",
         hint: "Diese App erreicht das Bett über einen ESP32 mit ESPHome und bluetooth_proxy, nicht über das eigene Bluetooth von Homey. Gib die Adresse dieses ESP32 ein. Stelle ihn nah ans Bett, denn unter -70 dBm wird die Verbindung unzuverlässig. Nimm eine feste IP, damit sie sich nicht verschiebt.",
         hostLabel: "Adresse",
@@ -334,6 +393,15 @@
         err_OTHER: "Etwas ist schiefgelaufen.",
       },
       es: {
+        fwAutoTitle: "Actualizar por sí sola",
+        fwAutoNo: "Apagado",
+        fwAutoYes: "Encendido",
+        fwAutoAny: "A cualquier hora del día",
+        fwAutoHint: "La aplicación mira una vez por hora e instala una versión nueva por su cuenta. Nunca instala mientras una cama está en movimiento, y deja en paz una versión tras tres intentos fallidos.",
+        fwEarlierTitle: "Versiones anteriores",
+        fwInstalledNow: "ahora en la placa",
+        fwInstallThis: "Instalar",
+        fwAutoSaved: "Guardado.",
         title: "Proxy Bluetooth ESPHome",
         hint: "Esta app llega a la cama a través de un ESP32 con ESPHome y bluetooth_proxy, no mediante el Bluetooth propio de Homey. Introduce la dirección de ese ESP32. Colócalo cerca de la cama, porque por debajo de -70 dBm el enlace se vuelve poco fiable. Usa una IP fija para que no cambie.",
         hostLabel: "Dirección",
@@ -388,6 +456,15 @@
         err_OTHER: "Algo ha salido mal.",
       },
       fr: {
+        fwAutoTitle: "Mettre à jour tout seul",
+        fwAutoNo: "Désactivé",
+        fwAutoYes: "Activé",
+        fwAutoAny: "À n'importe quelle heure",
+        fwAutoHint: "L'application regarde une fois par heure et installe une nouvelle version toute seule. Elle n'installe jamais pendant qu'un lit bouge, et laisse une version de côté après trois tentatives manquées.",
+        fwEarlierTitle: "Versions précédentes",
+        fwInstalledNow: "sur la carte en ce moment",
+        fwInstallThis: "Installer",
+        fwAutoSaved: "Enregistré.",
         title: "Proxy Bluetooth ESPHome",
         hint: "Cette app atteint le lit via un ESP32 sous ESPHome avec bluetooth_proxy, et non via le Bluetooth de Homey. Saisissez l'adresse de cet ESP32. Placez-le près du lit, car sous -70 dBm la liaison devient peu fiable. Utilisez une IP fixe pour qu'elle ne change pas.",
         hostLabel: "Adresse",
@@ -442,6 +519,15 @@
         err_OTHER: "Quelque chose s’est mal passé.",
       },
       it: {
+        fwAutoTitle: "Aggiorna da solo",
+        fwAutoNo: "Spento",
+        fwAutoYes: "Acceso",
+        fwAutoAny: "A qualsiasi ora del giorno",
+        fwAutoHint: "L'app controlla una volta all'ora e installa da sola una nuova versione. Non installa mai mentre un letto è in movimento, e lascia stare una versione dopo tre tentativi falliti.",
+        fwEarlierTitle: "Versioni precedenti",
+        fwInstalledNow: "ora sulla scheda",
+        fwInstallThis: "Installa",
+        fwAutoSaved: "Salvato.",
         title: "Proxy Bluetooth ESPHome",
         hint: "Questa app raggiunge il letto tramite un ESP32 con ESPHome e bluetooth_proxy, non tramite il Bluetooth di Homey. Inserisci l'indirizzo di quell'ESP32. Mettilo vicino al letto, perché sotto i -70 dBm il collegamento diventa inaffidabile. Usa un IP fisso perché non cambi.",
         hostLabel: "Indirizzo",
@@ -496,6 +582,15 @@
         err_OTHER: "Qualcosa è andato storto.",
       },
       ko: {
+        fwAutoTitle: "스스로 업데이트",
+        fwAutoNo: "꺼짐",
+        fwAutoYes: "켜짐",
+        fwAutoAny: "하루 중 아무 때나",
+        fwAutoHint: "앱이 한 시간에 한 번 확인하고 새 버전을 스스로 설치합니다. 침대가 움직이는 동안에는 절대 설치하지 않으며, 세 번 실패한 버전은 더 시도하지 않습니다.",
+        fwEarlierTitle: "이전 버전",
+        fwInstalledNow: "현재 보드에 설치됨",
+        fwInstallThis: "설치",
+        fwAutoSaved: "저장되었습니다.",
         title: "ESPHome 블루투스 프록시",
         hint: "이 앱은 Homey 자체 블루투스가 아니라 bluetooth_proxy가 있는 ESPHome ESP32를 통해 침대에 닿습니다. 그 ESP32의 주소를 입력하세요. -70 dBm 아래로 내려가면 연결이 불안정해지므로 침대 가까이 두세요. 주소가 바뀌지 않도록 고정 IP를 쓰세요.",
         hostLabel: "주소",
@@ -550,6 +645,15 @@
         err_OTHER: "문제가 발생했습니다.",
       },
       nl: {
+        fwAutoTitle: "Zelf bijwerken",
+        fwAutoNo: "Uit",
+        fwAutoYes: "Aan",
+        fwAutoAny: "Op elk moment van de dag",
+        fwAutoHint: "De app kijkt één keer per uur en installeert zelf een nieuwe versie. Hij installeert nooit terwijl een bed beweegt, en laat een versie liggen na drie mislukte pogingen.",
+        fwEarlierTitle: "Eerdere versies",
+        fwInstalledNow: "nu op het bord",
+        fwInstallThis: "Installeren",
+        fwAutoSaved: "Opgeslagen.",
         title: "ESPHome Bluetooth-proxy",
         hint: "Deze app bereikt het bed via een ESP32 met ESPHome en bluetooth_proxy, niet via de eigen Bluetooth van Homey. Vul het adres van die ESP32 in. Zet hem dicht bij het bed, want onder -70 dBm wordt de verbinding onbetrouwbaar. Gebruik een vast IP zodat hij niet verschuift.",
         hostLabel: "Adres",
@@ -604,6 +708,15 @@
         err_OTHER: "Er ging iets mis.",
       },
       pl: {
+        fwAutoTitle: "Aktualizuj samoczynnie",
+        fwAutoNo: "Wyłączone",
+        fwAutoYes: "Włączone",
+        fwAutoAny: "O dowolnej porze doby",
+        fwAutoHint: "Aplikacja sprawdza raz na godzinę i sama instaluje nową wersję. Nigdy nie instaluje, gdy łóżko jest w ruchu, i zostawia wersję po trzech nieudanych próbach.",
+        fwEarlierTitle: "Wcześniejsze wersje",
+        fwInstalledNow: "teraz na płytce",
+        fwInstallThis: "Zainstaluj",
+        fwAutoSaved: "Zapisano.",
         title: "Proxy Bluetooth ESPHome",
         hint: "Ta aplikacja dociera do łóżka przez ESP32 z ESPHome i bluetooth_proxy, a nie przez własny Bluetooth Homey. Podaj adres tego ESP32. Ustaw go blisko łóżka, bo poniżej -70 dBm łączność staje się zawodna. Użyj stałego IP, żeby się nie zmieniał.",
         hostLabel: "Adres",
@@ -658,6 +771,15 @@
         err_OTHER: "Coś poszło nie tak.",
       },
       ru: {
+        fwAutoTitle: "Обновлять самостоятельно",
+        fwAutoNo: "Выключено",
+        fwAutoYes: "Включено",
+        fwAutoAny: "В любое время суток",
+        fwAutoHint: "Приложение проверяет раз в час и само устанавливает новую версию. Оно никогда не устанавливает, пока кровать движется, и оставляет версию в покое после трёх неудачных попыток.",
+        fwEarlierTitle: "Прежние версии",
+        fwInstalledNow: "сейчас на плате",
+        fwInstallThis: "Установить",
+        fwAutoSaved: "Сохранено.",
         title: "Bluetooth-прокси ESPHome",
         hint: "Приложение добирается до кровати через ESP32 с ESPHome и bluetooth_proxy, а не через собственный Bluetooth Homey. Введите адрес этой ESP32. Поставьте её рядом с кроватью: ниже -70 дБм связь становится ненадёжной. Задайте статический IP, чтобы адрес не менялся.",
         hostLabel: "Адрес",
@@ -712,6 +834,15 @@
         err_OTHER: "Что-то пошло не так.",
       },
       sv: {
+        fwAutoTitle: "Uppdatera av sig själv",
+        fwAutoNo: "Av",
+        fwAutoYes: "På",
+        fwAutoAny: "När som helst på dygnet",
+        fwAutoHint: "Appen ser efter en gång i timmen och installerar en ny version själv. Den installerar aldrig medan en säng är i rörelse, och låter en version vara efter tre misslyckade försök.",
+        fwEarlierTitle: "Tidigare versioner",
+        fwInstalledNow: "på kortet nu",
+        fwInstallThis: "Installera",
+        fwAutoSaved: "Sparat.",
         title: "ESPHome Bluetooth-proxy",
         hint: "Appen når sängen via en ESP32 som kör ESPHome med bluetooth_proxy, inte via Homeys egen Bluetooth. Ange adressen till den ESP32. Placera den nära sängen, för under -70 dBm blir länken opålitlig. Använd fast IP så att den inte flyttar sig.",
         hostLabel: "Adress",
@@ -925,18 +1056,30 @@
           Homey.api('GET', '/firmwareLook', null, function (err2, res) {
             checkEl.disabled = false;
             if (err2 || !res || !res.ok) {
+              renderAuto(null);
+              renderVersions(null);
               fwShow(head + '<p class="bad">' + esc(err2 ? (err2.message || err2) : errorText(res && res.code)) + '</p>', '');
               return;
             }
             fwShow(head + renderFound(res.found), '');
+            renderAuto(res.auto);
+            renderVersions(res.found);
           });
         });
       });
 
-      installEl.addEventListener('click', function () {
+      const autoEl = document.getElementById('fwAuto');
+      const autoOnEl = document.getElementById('fwAutoOn');
+      const autoHourEl = document.getElementById('fwAutoHour');
+      const earlierEl = document.getElementById('fwEarlier');
+      const versionsEl = document.getElementById('fwVersions');
+
+      // Både knappen og en valgt versjon går hit. Uten versjon installeres det
+      // søket fant, og bare hvis det er nyere; med versjon nettopp den.
+      function startInstall(version) {
         installEl.disabled = true;
         checkEl.disabled = true;
-        Homey.api('POST', '/firmwareInstall', null, function (err, res) {
+        Homey.api('POST', '/firmwareInstall', version ? { version: version } : null, function (err, res) {
           if (err || !res || !res.ok) {
             installEl.disabled = false;
             checkEl.disabled = false;
@@ -945,7 +1088,67 @@
           }
           followJob();
         });
-      });
+      }
+
+      installEl.addEventListener('click', function () { startInstall(null); });
+
+      // Automatikken finnes bare for et kort som er på det publiserte sporet.
+      function renderAuto(auto) {
+        if (!auto) {
+          autoEl.style.display = 'none';
+          return;
+        }
+        if (!autoOnEl.options.length) {
+          autoOnEl.innerHTML = '<option value="off">' + esc(T.fwAutoNo) + '</option>'
+            + '<option value="on">' + esc(T.fwAutoYes) + '</option>';
+          let timer = '<option value="">' + esc(T.fwAutoAny) + '</option>';
+          for (let t = 0; t < 24; t += 1) {
+            timer += '<option value="' + t + '">' + (t < 10 ? '0' : '') + t + ':00</option>';
+          }
+          autoHourEl.innerHTML = timer;
+        }
+        autoOnEl.value = auto.on ? 'on' : 'off';
+        autoHourEl.value = (auto.hour === null || auto.hour === undefined) ? '' : String(auto.hour);
+        autoHourEl.style.display = auto.on ? '' : 'none';
+        autoEl.style.display = '';
+      }
+
+      function sendAuto() {
+        const on = autoOnEl.value === 'on';
+        const hour = autoHourEl.value === '' ? null : Number(autoHourEl.value);
+        autoHourEl.style.display = on ? '' : 'none';
+        Homey.api('POST', '/firmwareAuto', { on: on, hour: hour }, function (err, res) {
+          if (err || !res || !res.ok) {
+            fwShow(head + '<p class="bad">' + esc(err ? (err.message || err) : errorText(res && res.code)) + '</p>', '');
+            return;
+          }
+          renderAuto(res.auto);
+          fwShow(head + '<p class="hint">' + esc(T.fwAutoSaved) + '</p>', '');
+        });
+      }
+      autoOnEl.addEventListener('change', sendAuto);
+      autoHourEl.addEventListener('change', sendAuto);
+
+      // Siden holder de siste versjonene. Den som står på kortet nå får ingen
+      // knapp: å sende et kort den versjonen det allerede kjører er bortkastet.
+      function renderVersions(found) {
+        const liste = (found && found.versions) || [];
+        if (!liste.length) {
+          earlierEl.style.display = 'none';
+          return;
+        }
+        versionsEl.innerHTML = liste.map(function (v) {
+          if (v === found.installed) {
+            return '<p class="hint"><b>' + esc(v) + '</b> ' + esc(T.fwInstalledNow) + '</p>';
+          }
+          return '<div class="row"><b>' + esc(v) + '</b>'
+            + '<button class="pick" data-version="' + esc(v) + '">' + esc(T.fwInstallThis) + '</button></div>';
+        }).join('');
+        Array.prototype.forEach.call(versionsEl.querySelectorAll('button.pick'), function (btn) {
+          btn.addEventListener('click', function () { startInstall(btn.getAttribute('data-version')); });
+        });
+        earlierEl.style.display = '';
+      }
 
       // Jobben lever i appen, ikke i denne siden: lukker brukeren
       // innstillingene midt i, går oppdateringen videre.

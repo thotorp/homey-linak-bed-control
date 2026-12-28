@@ -122,6 +122,10 @@
     "firmwareInstall": {
       "method": "POST",
       "path": "/firmwareInstall"
+    },
+    "firmwareAuto": {
+      "method": "POST",
+      "path": "/firmwareAuto"
     }
   },
   "capabilities": {

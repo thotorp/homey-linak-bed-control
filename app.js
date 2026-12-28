@@ -10,11 +10,16 @@ const {
   SETTING_HOST, SETTING_PORT, SETTING_KEY, DEFAULT_PORT,
 } = require('./lib/proxy-config');
 
+// Automatisk firmware-oppdatering: { on, hour, failed }. Egen nøkkel, ikke en del
+// av proxy-oppsettet, så en adresseendring ikke rører brukerens valg.
+const SETTING_AUTO = 'firmwareAuto';
+
 class LinakBedApp extends Homey.App {
   async onInit() {
     this._proxy = null;
     this._firmware = null;
     this.registerFlowCards();
+    this._startFirmwareClock();
 
     // Endrer brukeren proxy-adressen, rives den gamle klienten ned slik at
     // neste kall bygger en ny mot riktig vert.
@@ -182,11 +187,39 @@ class LinakBedApp extends Homey.App {
             : Promise.resolve()),
           back: (ms) => this._waitForProxy(ms),
           language: () => this.homey.i18n.getLanguage(),
+          auto: {
+            read: () => this.homey.settings.get(SETTING_AUTO) || null,
+            write: (verdi) => this.homey.settings.set(SETTING_AUTO, verdi),
+            // Homeyens egen tidssone, ikke containerens. En bruker som velger
+            // 04 mener klokka fire hjemme hos seg.
+            hour: () => this._hourHere(),
+          },
         },
         log: (...args) => this.log('[firmware]', ...args),
       });
     }
     return this._firmware;
+  }
+
+  /** Timen akkurat nå i Homeyens tidssone, 0-23. */
+  _hourHere() {
+    try {
+      const sone = this.homey.clock.getTimezone();
+      return Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: sone }).format(new Date()));
+    } catch (error) {
+      // En ugyldig sone skal ikke stoppe en oppdatering, bare gjøre timen upresis.
+      this.error('Klarte ikke lese tidssonen, bruker lokal tid', error);
+      return new Date().getHours();
+    }
+  }
+
+  // Automatikken trenger noen som banker på. Kvarteret er for klokkeslettet:
+  // selve oppslaget mot nettet skjer høyst én gang i timen, og bare når
+  // brukeren har slått det på. Står det av, koster dette ingenting.
+  _startFirmwareClock() {
+    this.homey.setInterval(() => {
+      this.firmware().tick().catch((error) => this.error('Automatisk firmware-sjekk feilet', error));
+    }, 15 * 60 * 1000);
   }
 
   // Kortet starter på nytt midt i en oppdatering. Gjør det mens en motor går,
