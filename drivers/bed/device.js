@@ -412,6 +412,11 @@ class BedDevice extends Homey.Device {
     const previous = this.getCapabilityValue('linak_bed_signal');
     await this.setCapabilityValue('linak_bed_signal', rssi).catch(() => {});
 
+    // Tidspunktet lagres, ikke bare verdien: appinnstillingene viser «sist
+    // signal», og et tall uten alder sier ingenting om sengen fortsatt svarer.
+    // Store og ikke et felt i minnet, siden en omstart ellers ville nullet det.
+    await this.setStoreValue('signalAt', Date.now()).catch(() => {});
+
     this._trigger('linak_bed_signal_below', { signal: rssi }, {
       signal: rssi,
       previous: Number.isFinite(previous) ? previous : null,

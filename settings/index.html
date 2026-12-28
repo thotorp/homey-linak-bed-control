@@ -79,10 +79,18 @@
     <div id="fwVersions"></div>
   </div>
 
+  <h2 class="section" data-i18n="bedsTitle">Beds</h2>
+  <p class="hint" data-i18n="bedsHint">The Bluetooth signal each bed had the last time the app heard it. This is not a fresh measurement: taking one holds the bed's own remote for twelve seconds.</p>
+  <div id="beds"></div>
+
 
   <script type="text/javascript">
     const STRINGS = {
       en: {
+        bedsTitle: "Beds",
+        bedsHint: "The Bluetooth signal each bed had the last time the app heard it. This is not a fresh measurement: taking one holds the bed's own remote for twelve seconds.",
+        bedsNone: "No beds have been added yet.",
+        bedsNever: "not measured yet",
         fwLatest: "Newest",
         fwMayClose: "You can close this screen. The update goes on.",
         fwBefore: "This takes a few minutes. Keep the power to the ESP32 on. The bed cannot be controlled meanwhile. WiFi and the other settings on the board are kept.",
@@ -149,6 +157,10 @@
         err_OTHER: "Something went wrong.",
       },
       no: {
+        bedsTitle: "Senger",
+        bedsHint: "Bluetooth-signalet hver seng hadde sist appen hørte den. Dette er ingen fersk måling: å ta en holder sengens egen fjernkontroll opptatt i tolv sekunder.",
+        bedsNone: "Ingen senger er lagt til ennå.",
+        bedsNever: "ikke målt ennå",
         fwLatest: "Nyeste",
         fwMayClose: "Du kan lukke dette vinduet. Oppdateringen går videre.",
         fwBefore: "Dette tar noen minutter. La strømmen til ESP32-en stå på. Sengen kan ikke styres imens. WiFi og de andre innstillingene på kortet beholdes.",
@@ -215,6 +227,10 @@
         err_OTHER: "Noe gikk galt.",
       },
       ar: {
+        bedsTitle: "الأسرّة",
+        bedsHint: "إشارة البلوتوث لكل سرير آخر مرة سمعه التطبيق. ليس هذا قياسًا جديدًا: القياس يشغل جهاز التحكم الخاص بالسرير اثنتي عشرة ثانية.",
+        bedsNone: "لم تُضَف أي أسرّة بعد.",
+        bedsNever: "لم يُقس بعد",
         fwLatest: "الأحدث",
         fwMayClose: "يمكنك إغلاق هذه النافذة. سيستمر التحديث.",
         fwBefore: "يستغرق هذا بضع دقائق. أبقِ التيار واصلًا إلى ESP32. لا يمكن التحكم بالسرير في هذه الأثناء. يُحتفظ بشبكة الواي فاي وبقية إعدادات اللوحة.",
@@ -281,6 +297,10 @@
         err_OTHER: "حدث خطأ ما.",
       },
       da: {
+        bedsTitle: "Senge",
+        bedsHint: "Bluetooth-signalet hver seng havde, sidst appen hørte den. Det er ikke en ny måling: en måling optager sengens egen fjernbetjening i tolv sekunder.",
+        bedsNone: "Der er ikke tilføjet nogen senge endnu.",
+        bedsNever: "ikke målt endnu",
         fwLatest: "Nyeste",
         fwMayClose: "Du kan lukke dette vindue. Opdateringen fortsætter.",
         fwBefore: "Det tager et par minutter. Lad strømmen til ESP32'eren blive på. Sengen kan ikke styres imens. Wi-Fi og de øvrige indstillinger på printet bevares.",
@@ -347,6 +367,10 @@
         err_OTHER: "Noget gik galt.",
       },
       de: {
+        bedsTitle: "Betten",
+        bedsHint: "Das Bluetooth-Signal, das jedes Bett hatte, als die App es zuletzt gehört hat. Das ist keine neue Messung: eine Messung belegt die Fernbedienung des Betts zwölf Sekunden lang.",
+        bedsNone: "Es wurden noch keine Betten hinzugefügt.",
+        bedsNever: "noch nicht gemessen",
         fwLatest: "Neueste",
         fwMayClose: "Du kannst dieses Fenster schließen. Die Aktualisierung läuft weiter.",
         fwBefore: "Das dauert einige Minuten. Lass den ESP32 am Strom. Das Bett lässt sich währenddessen nicht steuern. WLAN und die übrigen Einstellungen auf der Platine bleiben erhalten.",
@@ -413,6 +437,10 @@
         err_OTHER: "Etwas ist schiefgelaufen.",
       },
       es: {
+        bedsTitle: "Camas",
+        bedsHint: "La señal Bluetooth que tenía cada cama la última vez que la aplicación la oyó. No es una medición nueva: hacerla ocupa el mando de la cama durante doce segundos.",
+        bedsNone: "Aún no se ha añadido ninguna cama.",
+        bedsNever: "aún sin medir",
         fwLatest: "La más reciente",
         fwMayClose: "Puedes cerrar esta ventana. La actualización sigue.",
         fwBefore: "Esto tarda unos minutos. Deja el ESP32 con corriente. Mientras tanto la cama no se puede controlar. El wifi y los demás ajustes de la placa se conservan.",
@@ -479,6 +507,10 @@
         err_OTHER: "Algo ha salido mal.",
       },
       fr: {
+        bedsTitle: "Lits",
+        bedsHint: "Le signal Bluetooth de chaque lit lors de la dernière fois que l’application l’a entendu. Ce n’est pas une nouvelle mesure : en faire une occupe la télécommande du lit pendant douze secondes.",
+        bedsNone: "Aucun lit n’a encore été ajouté.",
+        bedsNever: "pas encore mesuré",
         fwLatest: "La plus récente",
         fwMayClose: "Vous pouvez fermer cette fenêtre. La mise à jour continue.",
         fwBefore: "Cela prend quelques minutes. Laissez l'ESP32 sous tension. Le lit ne peut pas être commandé pendant ce temps. Le Wi-Fi et les autres réglages de la carte sont conservés.",
@@ -545,6 +577,10 @@
         err_OTHER: "Quelque chose s’est mal passé.",
       },
       it: {
+        bedsTitle: "Letti",
+        bedsHint: "Il segnale Bluetooth di ogni letto l’ultima volta che l’app lo ha sentito. Non è una misura nuova: farne una occupa il telecomando del letto per dodici secondi.",
+        bedsNone: "Non è stato ancora aggiunto nessun letto.",
+        bedsNever: "non ancora misurato",
         fwLatest: "La più recente",
         fwMayClose: "Puoi chiudere questa finestra. L'aggiornamento prosegue.",
         fwBefore: "Ci vogliono alcuni minuti. Lascia l'ESP32 alimentato. Nel frattempo il letto non si può comandare. Il Wi-Fi e le altre impostazioni sulla scheda vengono mantenuti.",
@@ -611,6 +647,10 @@
         err_OTHER: "Qualcosa è andato storto.",
       },
       ko: {
+        bedsTitle: "침대",
+        bedsHint: "앱이 마지막으로 감지했을 때 각 침대의 블루투스 신호입니다. 새로 측정한 값이 아닙니다. 측정하면 침대 리모콘이 12초 동안 점유됩니다.",
+        bedsNone: "아직 추가된 침대가 없습니다.",
+        bedsNever: "아직 측정되지 않음",
         fwLatest: "최신",
         fwMayClose: "이 창을 닫아도 됩니다. 업데이트는 계속됩니다.",
         fwBefore: "몇 분 걸립니다. ESP32의 전원을 켠 채로 두세요. 그동안 침대는 조작할 수 없습니다. Wi-Fi와 보드의 다른 설정은 유지됩니다.",
@@ -677,6 +717,10 @@
         err_OTHER: "문제가 발생했습니다.",
       },
       nl: {
+        bedsTitle: "Bedden",
+        bedsHint: "Het bluetooth-signaal dat elk bed had toen de app het voor het laatst hoorde. Dit is geen nieuwe meting: een meting bezet de afstandsbediening van het bed twaalf seconden lang.",
+        bedsNone: "Er zijn nog geen bedden toegevoegd.",
+        bedsNever: "nog niet gemeten",
         fwLatest: "Nieuwste",
         fwMayClose: "Je kunt dit venster sluiten. De update gaat door.",
         fwBefore: "Dit duurt een paar minuten. Laat de ESP32 aan de stroom. Het bed kan ondertussen niet worden bediend. Wi-Fi en de overige instellingen op het bord blijven behouden.",
@@ -743,6 +787,10 @@
         err_OTHER: "Er ging iets mis.",
       },
       pl: {
+        bedsTitle: "Łóżka",
+        bedsHint: "Sygnał Bluetooth każdego łóżka z chwili, gdy aplikacja słyszała je ostatnio. To nie jest nowy pomiar: pomiar zajmuje pilota łóżka na dwanaście sekund.",
+        bedsNone: "Nie dodano jeszcze żadnego łóżka.",
+        bedsNever: "jeszcze niezmierzone",
         fwLatest: "Najnowsza",
         fwMayClose: "Możesz zamknąć to okno. Aktualizacja trwa dalej.",
         fwBefore: "To potrwa kilka minut. Zostaw ESP32 pod napięciem. W tym czasie nie można sterować łóżkiem. Wi-Fi i pozostałe ustawienia na płytce zostają zachowane.",
@@ -809,6 +857,10 @@
         err_OTHER: "Coś poszło nie tak.",
       },
       ru: {
+        bedsTitle: "Кровати",
+        bedsHint: "Сигнал Bluetooth каждой кровати на момент, когда приложение слышало её в последний раз. Это не новое измерение: оно занимает пульт кровати на двенадцать секунд.",
+        bedsNone: "Кровати ещё не добавлены.",
+        bedsNever: "ещё не измерено",
         fwLatest: "Новейшая",
         fwMayClose: "Это окно можно закрыть. Обновление продолжится.",
         fwBefore: "Это займёт несколько минут. Не отключайте питание ESP32. Кроватью пока управлять нельзя. Wi-Fi и остальные настройки на плате сохранятся.",
@@ -875,6 +927,10 @@
         err_OTHER: "Что-то пошло не так.",
       },
       sv: {
+        bedsTitle: "Sängar",
+        bedsHint: "Bluetooth-signalen varje säng hade senast appen hörde den. Det här är ingen ny mätning: en mätning upptar sängens egen fjärrkontroll i tolv sekunder.",
+        bedsNone: "Inga sängar har lagts till än.",
+        bedsNever: "inte mätt än",
         fwLatest: "Nyaste",
         fwMayClose: "Du kan stänga det här fönstret. Uppdateringen fortsätter.",
         fwBefore: "Det här tar några minuter. Låt strömmen till ESP32:an vara på. Sängen kan inte styras under tiden. Wi-Fi och de andra inställningarna på kortet behålls.",
@@ -943,6 +999,7 @@
     };
 
     let T = STRINGS.en;
+    let languageTag = 'en';
 
     function onHomeyReady(Homey) {
       // Engelsk i bunnen: en nøkkel som mangler i et språk faller tilbake
@@ -950,6 +1007,9 @@
       function useLanguage(tag) {
         const valgt = STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag];
         if (!valgt) return;
+        // Intl trenger den ekte merkelappen, ikke «no» for nb: begge finnes,
+        // men datoformatene skiller seg.
+        languageTag = tag;
         T = Object.assign({}, STRINGS.en, valgt);
         document.querySelectorAll('[data-i18n]').forEach(function (el) {
           const key = el.getAttribute('data-i18n');
@@ -968,7 +1028,48 @@
       } catch (error) { /* svaret under er fasiten uansett */ }
       Homey.api('GET', '/language', null, function (err, res) {
         if (!err && res && res.ok && res.language) useLanguage(res.language);
+        renderBeds();
       });
+
+      // Sengenes signal. Rene lagrede verdier i appen, så dette koster ingen
+      // radiotid og kan hentes med én gang siden åpnes. Alderen skrives av
+      // Intl.RelativeTimeFormat, så «5 minutter siden» slipper egen oversettelse.
+      const bedsEl = document.getElementById('beds');
+
+      function ageText(at) {
+        if (!at) return T.bedsNever;
+        const seconds = Math.round((Date.now() - at) / 1000);
+        const steps = [['second', 60], ['minute', 60], ['hour', 24], ['day', 365]];
+        let value = seconds;
+        let unit = 'second';
+        for (const [name, size] of steps) {
+          unit = name;
+          if (Math.abs(value) < size) break;
+          value = Math.round(value / size);
+        }
+        try {
+          return new Intl.RelativeTimeFormat(languageTag, { numeric: 'auto' }).format(-value, unit);
+        } catch (error) {
+          return new Date(at).toLocaleString();
+        }
+      }
+
+      function renderBeds() {
+        Homey.api('GET', '/bedSignals', null, function (err, res) {
+          if (err || !res || !res.ok) { bedsEl.innerHTML = ''; return; }
+          const beds = res.beds || [];
+          if (!beds.length) {
+            bedsEl.innerHTML = '<p class="hint">' + esc(T.bedsNone) + '</p>';
+            return;
+          }
+          bedsEl.innerHTML = beds.map(function (bed) {
+            const signal = bed.rssi === null ? '–' : bed.rssi + ' dBm';
+            return '<div class="diag"><span>' + esc(bed.name) + '</span>'
+              + '<b>' + esc(signal) + '</b></div>'
+              + '<p class="hint">' + esc(bed.mac) + ' · ' + esc(ageText(bed.at)) + '</p>';
+          }).join('');
+        });
+      }
 
       const hostEl = document.getElementById('host');
       const portEl = document.getElementById('port');

@@ -18,6 +18,12 @@ module.exports = {
     return { ok: true, language: homey.i18n.getLanguage() };
   },
 
+  // Sengenes Bluetooth-signal slik appen sist så det. Rene lagrede verdier,
+  // så siden kan hente dette når den åpnes uten å røre radioen.
+  async bedSignals({ homey }) {
+    return { ok: true, beds: homey.app.bedSignals() };
+  },
+
   // Brukes av innstillingssiden for å bekrefte adressen før den lagres.
   // Selve testen ligger i app.js, siden paringen bruker den samme.
   async testProxy({ homey, query }) {

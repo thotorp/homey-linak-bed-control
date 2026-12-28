@@ -174,6 +174,35 @@ class LinakBedApp extends Homey.App {
     });
   }
 
+  // Sengenes Bluetooth-signal, slik appen sist så det. Ingen BLE skjer her:
+  // dette er lagrede verdier, så kallet er gratis og låser ikke sengens egen
+  // fjernkontroll slik en fersk måling ville gjort.
+  //
+  // Kortets egen side kan ikke vise dette. Sengene annonserer ingen
+  // tjeneste-UUID, bare navnet «Bed 9062» (målt 28.12.2026), og ESPHomes
+  // ble_rssi kan ikke slå opp på navn. En publisert firmware kjenner ingen
+  // MAC-er, så listen hører hjemme her.
+  bedSignals() {
+    let beds = [];
+    try {
+      beds = this.homey.drivers.getDriver('bed').getDevices();
+    } catch (error) {
+      return [];
+    }
+
+    return beds.map((bed) => {
+      const at = Number(bed.getStoreValue('signalAt')) || null;
+      const rssi = bed.getCapabilityValue('linak_bed_signal');
+      return {
+        name: bed.getName(),
+        mac: String(bed.getStoreValue('mac') || bed.getData().id).toUpperCase(),
+        rssi: Number.isFinite(rssi) ? rssi : null,
+        at,
+        available: bed.getAvailable(),
+      };
+    }).sort((a, b) => (b.rssi === null ? -Infinity : b.rssi) - (a.rssi === null ? -Infinity : a.rssi));
+  }
+
   // Oppdatereren bor på appen, ikke på enheten: proxyen er felles for begge
   // sengene, og to senger skal ikke kunne sende hvert sitt bilde til samme kort.
   firmware() {

@@ -107,6 +107,10 @@
       "method": "GET",
       "path": "/language"
     },
+    "bedSignals": {
+      "method": "GET",
+      "path": "/bedSignals"
+    },
     "testProxy": {
       "method": "GET",
       "path": "/testProxy"
