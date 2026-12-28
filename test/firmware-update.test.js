@@ -339,10 +339,24 @@ test('en versjon siden ikke holder nektes', async () => {
   await assert.rejects(() => oppdaterer.install('9.9'), (e) => e.code === 'NOT_PUBLISHED');
 });
 
-test('å sende kortet den versjonen det alt kjører er bortkastet', async () => {
-  const { oppdaterer } = lagOmgivelser();
+test('samme versjon kan installeres på nytt', async () => {
+  // Et avbrutt bilde ser ut som riktig versjon utenfra. Da er ominstallering
+  // hele poenget, så den skal ikke avvises.
+  const { oppdaterer, sendt } = lagOmgivelser();
   await oppdaterer.look();
-  await assert.rejects(() => oppdaterer.install('1.0'), (e) => e.code === 'NOT_NEWER');
+  await oppdaterer.install('1.0');
+  await oppdaterer._running;
+  assert.equal(sendt.length, 1, 'bildet skal ha gått til kortet');
+});
+
+test('en ominstallering av samme versjon rører ikke automatikken', async () => {
+  // Bare tilbakeveien skal slå den av: å legge samme versjon inn igjen er
+  // ikke i strid med at nyere skal hentes når de kommer.
+  const { oppdaterer, lager } = lagOmgivelser({ autoLagret: { on: true, hour: null, failed: null } });
+  await oppdaterer.look();
+  await oppdaterer.install('1.0');
+  await oppdaterer._running;
+  assert.equal(lager.verdi.on, true);
 });
 
 test('et eget bygg kan heller ikke settes tilbake', async () => {
