@@ -44,6 +44,9 @@ api:
 ota:
   - platform: esphome
 
+  # Gir opplastingsskjemaet «OTA Update» på kortets egen side; se base.yaml.
+  - platform: web_server
+
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password

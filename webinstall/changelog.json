@@ -1,4 +1,19 @@
 {
+  "1.2": {
+    "en": "The board's own page can now take a firmware file: OTA Update under http://<the board's address>/.",
+    "no": "Kortets egen side tar nå imot en firmwarefil: OTA Update på http://<kortets adresse>/.",
+    "nl": "De eigen pagina van het bord accepteert nu een firmwarebestand: OTA Update op http://<adres van het bord>/.",
+    "de": "Die eigene Seite der Platine nimmt jetzt eine Firmwaredatei an: OTA Update unter http://<Adresse der Platine>/.",
+    "fr": "La page de la carte accepte désormais un fichier de micrologiciel : OTA Update sur http://<adresse de la carte>/.",
+    "it": "La pagina della scheda ora accetta un file firmware: OTA Update su http://<indirizzo della scheda>/.",
+    "es": "La página de la placa ya acepta un archivo de firmware: OTA Update en http://<dirección de la placa>/.",
+    "pl": "Własna strona płytki przyjmuje teraz plik firmware: OTA Update pod http://<adres płytki>/.",
+    "da": "Printets egen side tager nu imod en firmwarefil: OTA Update på http://<printets adresse>/.",
+    "sv": "Kortets egen sida tar nu emot en firmwarefil: OTA Update på http://<kortets adress>/.",
+    "ru": "Собственная страница платы теперь принимает файл прошивки: OTA Update по адресу http://<адрес платы>/.",
+    "ko": "보드 자체 페이지에서 펌웨어 파일을 받을 수 있습니다: http://<보드 주소>/ 의 OTA Update.",
+    "ar": "أصبحت صفحة اللوحة نفسها تقبل ملف برنامج ثابت: OTA Update على http://<عنوان اللوحة>/."
+  },
   "1.1": {
     "en": "The board reports its chip temperature, which the app shows under Board and firmware.",
     "no": "Kortet melder brikketemperaturen sin, som appen viser under Kortet og firmwaren.",

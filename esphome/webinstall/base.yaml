@@ -27,7 +27,7 @@ esphome:
     # one the board reports, so a change that leaves it alone is a change nobody
     # is ever offered: the app keeps saying the board is up to date. The build
     # fails if changelog.json has no entry for this number.
-    version: "1.1"
+    version: "1.2"
 
 logger:
   level: INFO
@@ -40,6 +40,12 @@ api:
 
 ota:
   - platform: esphome
+
+  # Adds the "OTA Update" upload form to the board's own page. Without this
+  # platform the page is there but the form is not. Note that anyone on the
+  # network can then flash the board from a browser; put a password on it with
+  # web_server: auth: if that matters on your network.
+  - platform: web_server
 
 wifi:
   power_save_mode: NONE   # avoids WiFi/BLE contention on the shared 2.4 GHz radio
