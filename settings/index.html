@@ -82,11 +82,16 @@
   <h2 class="section" data-i18n="bedsTitle">Beds</h2>
   <p class="hint" data-i18n="bedsHint">The Bluetooth signal each bed had the last time the app heard it. This is not a fresh measurement: taking one holds the bed's own remote for twelve seconds.</p>
   <div id="beds"></div>
+  <div class="row">
+    <button id="bedsMeasure" data-i18n="bedsMeasure">Measure now</button>
+  </div>
 
 
   <script type="text/javascript">
     const STRINGS = {
       en: {
+        bedsMeasure: "Measure now",
+        bedsMeasuring: "Measuring…",
         fwConfirm: "Install version {{version}} on the board now?",
         fwConfirmBack: "Go back to version {{version}}? It is older than the one the board runs now.",
         fwReinstall: "Install the same version again",
@@ -160,6 +165,8 @@
         err_OTHER: "Something went wrong.",
       },
       no: {
+        bedsMeasure: "Mål nå",
+        bedsMeasuring: "Måler…",
         fwConfirm: "Installere versjon {{version}} på kortet nå?",
         fwConfirmBack: "Gå tilbake til versjon {{version}}? Den er eldre enn den kortet kjører nå.",
         fwReinstall: "Installer samme versjon på nytt",
@@ -233,6 +240,8 @@
         err_OTHER: "Noe gikk galt.",
       },
       ar: {
+        bedsMeasure: "قس الآن",
+        bedsMeasuring: "جارٍ القياس…",
         fwConfirm: "تثبيت الإصدار {{version}} على اللوحة الآن؟",
         fwConfirmBack: "العودة إلى الإصدار {{version}}؟ إنه أقدم من الإصدار الذي تشغّله اللوحة الآن.",
         fwReinstall: "أعد تثبيت الإصدار نفسه",
@@ -306,6 +315,8 @@
         err_OTHER: "حدث خطأ ما.",
       },
       da: {
+        bedsMeasure: "Mål nu",
+        bedsMeasuring: "Måler…",
         fwConfirm: "Installer version {{version}} på printet nu?",
         fwConfirmBack: "Gå tilbage til version {{version}}? Den er ældre end den, printet kører nu.",
         fwReinstall: "Installer samme version igen",
@@ -379,6 +390,8 @@
         err_OTHER: "Noget gik galt.",
       },
       de: {
+        bedsMeasure: "Jetzt messen",
+        bedsMeasuring: "Wird gemessen…",
         fwConfirm: "Version {{version}} jetzt auf der Platine installieren?",
         fwConfirmBack: "Zurück zu Version {{version}}? Sie ist älter als die, die die Platine jetzt ausführt.",
         fwReinstall: "Dieselbe Version erneut installieren",
@@ -452,6 +465,8 @@
         err_OTHER: "Etwas ist schiefgelaufen.",
       },
       es: {
+        bedsMeasure: "Medir ahora",
+        bedsMeasuring: "Midiendo…",
         fwConfirm: "¿Instalar la versión {{version}} en la placa ahora?",
         fwConfirmBack: "¿Volver a la versión {{version}}? Es más antigua que la que ejecuta la placa ahora.",
         fwReinstall: "Instalar de nuevo la misma versión",
@@ -525,6 +540,8 @@
         err_OTHER: "Algo ha salido mal.",
       },
       fr: {
+        bedsMeasure: "Mesurer maintenant",
+        bedsMeasuring: "Mesure en cours…",
         fwConfirm: "Installer la version {{version}} sur la carte maintenant ?",
         fwConfirmBack: "Revenir à la version {{version}} ? Elle est plus ancienne que celle que la carte exécute actuellement.",
         fwReinstall: "Réinstaller la même version",
@@ -598,6 +615,8 @@
         err_OTHER: "Quelque chose s’est mal passé.",
       },
       it: {
+        bedsMeasure: "Misura ora",
+        bedsMeasuring: "Misurazione…",
         fwConfirm: "Installare la versione {{version}} sulla scheda adesso?",
         fwConfirmBack: "Tornare alla versione {{version}}? È più vecchia di quella che la scheda esegue ora.",
         fwReinstall: "Installa di nuovo la stessa versione",
@@ -671,6 +690,8 @@
         err_OTHER: "Qualcosa è andato storto.",
       },
       ko: {
+        bedsMeasure: "지금 측정",
+        bedsMeasuring: "측정 중…",
         fwConfirm: "버전 {{version}}을(를) 지금 보드에 설치할까요?",
         fwConfirmBack: "버전 {{version}}(으)로 되돌릴까요? 보드가 지금 실행 중인 것보다 오래된 버전입니다.",
         fwReinstall: "같은 버전 다시 설치",
@@ -744,6 +765,8 @@
         err_OTHER: "문제가 발생했습니다.",
       },
       nl: {
+        bedsMeasure: "Nu meten",
+        bedsMeasuring: "Bezig met meten…",
         fwConfirm: "Versie {{version}} nu op het bord installeren?",
         fwConfirmBack: "Terug naar versie {{version}}? Die is ouder dan de versie die het bord nu draait.",
         fwReinstall: "Dezelfde versie opnieuw installeren",
@@ -817,6 +840,8 @@
         err_OTHER: "Er ging iets mis.",
       },
       pl: {
+        bedsMeasure: "Zmierz teraz",
+        bedsMeasuring: "Mierzenie…",
         fwConfirm: "Zainstalować wersję {{version}} na płytce teraz?",
         fwConfirmBack: "Wrócić do wersji {{version}}? Jest starsza niż ta, którą płytka ma teraz.",
         fwReinstall: "Zainstaluj ponownie tę samą wersję",
@@ -890,6 +915,8 @@
         err_OTHER: "Coś poszło nie tak.",
       },
       ru: {
+        bedsMeasure: "Измерить сейчас",
+        bedsMeasuring: "Измерение…",
         fwConfirm: "Установить версию {{version}} на плату сейчас?",
         fwConfirmBack: "Вернуться к версии {{version}}? Она старше той, что плата выполняет сейчас.",
         fwReinstall: "Установить ту же версию заново",
@@ -963,6 +990,8 @@
         err_OTHER: "Что-то пошло не так.",
       },
       sv: {
+        bedsMeasure: "Mät nu",
+        bedsMeasuring: "Mäter…",
         fwConfirm: "Installera version {{version}} på kortet nu?",
         fwConfirmBack: "Gå tillbaka till version {{version}}? Den är äldre än den kortet kör nu.",
         fwReinstall: "Installera samma version igen",
@@ -1096,8 +1125,9 @@
         }
       }
 
-      function renderBeds() {
+      function renderBeds(done) {
         Homey.api('GET', '/bedSignals', null, function (err, res) {
+          if (done) done(err || !res || !res.ok ? [] : (res.beds || []));
           if (err || !res || !res.ok) { bedsEl.innerHTML = ''; return; }
           const beds = res.beds || [];
           if (!beds.length) {
@@ -1112,6 +1142,46 @@
           }).join('');
         });
       }
+
+      // A measurement takes twelve seconds per bed and the beds take turns, so
+      // the app answers immediately and the page watches the timestamps instead
+      // of holding a request open past Homey's own limit.
+      const measureEl = document.getElementById('bedsMeasure');
+
+      measureEl.addEventListener('click', function () {
+        measureEl.disabled = true;
+        measureEl.textContent = T.bedsMeasuring;
+
+        renderBeds(function (before) {
+          const was = {};
+          before.forEach(function (bed) { was[bed.mac] = bed.at || 0; });
+
+          const done = function () {
+            measureEl.disabled = false;
+            measureEl.textContent = T.bedsMeasure;
+          };
+
+          Homey.api('POST', '/measureBeds', null, function (err, res) {
+            if (err || !res || !res.ok) { done(); return; }
+
+            // Twenty seconds per bed (twelve for the scan, up to eight for the
+            // WiFi reading in the same queue) and ten to spare. Stops as soon as
+            // every bed has answered; a bed that never does runs out the clock.
+            let left = Math.ceil((res.beds * 20 + 10) / 2);
+            const timer = setInterval(function () {
+              renderBeds(function (now) {
+                const fresh = now.length > 0 && now.every(function (bed) {
+                  return (bed.at || 0) > (was[bed.mac] || 0);
+                });
+                if (fresh || (left -= 1) <= 0) {
+                  clearInterval(timer);
+                  done();
+                }
+              });
+            }, 2000);
+          });
+        });
+      });
 
       const hostEl = document.getElementById('host');
       const portEl = document.getElementById('port');

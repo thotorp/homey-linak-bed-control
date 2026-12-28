@@ -193,8 +193,8 @@ class LinakBedApp extends Homey.App {
     } catch (error) {
       return 0;
     }
-    // The beds run at the same time: each has its own queue in the proxy, so
-    // two of them cost the same twelve seconds as one.
+    // The beds take turns: every scan goes through the same queue in the proxy,
+    // so each bed adds its own twelve seconds, plus the WiFi reading after it.
     for (const bed of beds) {
       Promise.resolve(bed.measureStatus()).catch((error) =>
         this.log('[beds] measurement failed:', (error && error.message) || error));
