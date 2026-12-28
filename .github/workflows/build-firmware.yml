@@ -103,8 +103,10 @@ jobs:
             echo "No firmware found — cache miss and no build ran"; exit 1
           fi
           node webinstall/merge-manifests.mjs "${manifests[@]}" > site/firmware/manifest.json
-          # The last three versions, so the app can go back to one.
-          node webinstall/keep-versions.mjs site/firmware https://thotorp.github.io/homey-linak-bed-control/firmware/ 3
+          # The last five versions, so the app can go back to one. Five rather
+          # than three because releases can come close together, and three of
+          # those leaves nothing older than the same afternoon to go back to.
+          node webinstall/keep-versions.mjs site/firmware https://thotorp.github.io/homey-linak-bed-control/firmware/ 5
           echo "Combined manifest:"
           cat site/firmware/manifest.json
           echo "Published firmware files:"

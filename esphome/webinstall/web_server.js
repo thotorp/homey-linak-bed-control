@@ -1,79 +1,179 @@
-// Makes the addresses on the board's own page clickable.
+// Tidies the board's own page, which the web server draws from entities alone:
+// it has no link type, no way to show a note, and takes no custom HTML.
 //
-// The web server has no link entity and takes no custom HTML, so the addresses
-// are published as text sensors and arrive as plain text. This turns that text
-// into anchors after the page has rendered.
+//   - A row whose value is an address becomes a link on its NAME, with only the
+//     host left in the value. The whole address wrapped over two lines was the
+//     untidiest thing on the page, and nobody needs to read it to click it.
+//   - The row listing the beds is drawn as a line per bed, the signal against
+//     the name and the address and age underneath, the way the Homey app shows
+//     the same thing.
+//   - A text field saves itself when you click away from it, not only on Enter.
 //
-// It keys on the text being a URL, not on the structure of the frontend, so a
-// change to the ESPHome web component does not break it. If it ever fails to
-// find the text, the addresses simply stay as they were: text to copy. Nothing
-// here can stop the page working, which is why every step sits in a try.
+// Two things were measured on the board on 2026-12-28 and the rest follows from
+// them. A row is <div class="entity-row"> with three children, the second the
+// name and the third the value. And a plain change event on a text input posts
+// /text/<name>/set?value=... which is all that saving a field takes.
 //
-// Version 3 of the frontend draws into shadow roots, so the walk has to descend
-// into them; querySelectorAll does not cross that boundary on its own.
+// The page's own framework keeps the value nodes updated, so they must not be
+// written to: replacing one detaches its binding and the row then freezes on
+// whatever was there at the time. Every rewrite here therefore hides the
+// original node and draws a sibling next to it, rebuilt whenever the original
+// changes. That mistake froze the bed list on its first value, with both beds
+// reading "0s ago" minutes apart.
+//
+// Nothing here is required for the page to work. Every step sits in a try, and
+// a step that fails leaves the row exactly as the web server drew it.
 (() => {
-  const URL_PATTERN = /https?:\/\/[^\s<>"']+/;
-  const DONE = 'data-linked';
+  const MIRROR = 'data-tidied';
+  const COMMITS = 'data-commits-on-blur';
+  const BEDS = 'Bed Proxy Beds';
+  const BED = /^(.*?) (-?\d+) dBm, (\S+) ago \((.*)\)$/;
+  const ADDRESS = /^https?:\/\/\S+$/;
 
-  const linkifyNode = (node) => {
-    const text = node.nodeValue;
-    if (!text) return;
-    const found = URL_PATTERN.exec(text);
-    if (!found) return;
+  // The value node the framework owns, and a sibling of ours to draw into.
+  const mirrorOf = (cell) => {
+    const source = Array.prototype.find.call(cell.children, (c) => !c.hasAttribute(MIRROR));
+    if (!source) return null;
+    const value = source.textContent.trim();
+    if (!value) return null;
 
-    const parent = node.parentNode;
-    if (!parent || parent.closest === undefined) return;
-    // Already inside a link, or already handled.
-    if (parent.nodeName === 'A' || parent.hasAttribute(DONE)) return;
-
-    const before = text.slice(0, found.index);
-    const after = text.slice(found.index + found[0].length);
-    const anchor = document.createElement('a');
-    anchor.href = found[0];
-    anchor.textContent = found[0];
-    anchor.target = '_blank';
-    anchor.rel = 'noopener noreferrer';
-
-    parent.setAttribute(DONE, '');
-    parent.replaceChild(anchor, node);
-    if (before) parent.insertBefore(document.createTextNode(before), anchor);
-    if (after) parent.insertBefore(document.createTextNode(after), anchor.nextSibling);
+    let mirror = Array.prototype.find.call(cell.children, (c) => c.hasAttribute(MIRROR));
+    if (!mirror) {
+      mirror = document.createElement('div');
+      mirror.setAttribute(MIRROR, '');
+      cell.appendChild(mirror);
+    }
+    source.style.display = 'none';
+    if (mirror.getAttribute(MIRROR) === value) return null;
+    mirror.setAttribute(MIRROR, value);
+    mirror.textContent = '';
+    return { mirror, value };
   };
 
-  const walk = (root) => {
-    if (!root) return;
-    const nodes = [];
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    // Collected first: replacing a node while the walker is on it loses the rest.
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node);
-    for (const node of nodes) linkifyNode(node);
+  const linkTo = (address, text) => {
+    const anchor = document.createElement('a');
+    anchor.href = address;
+    anchor.textContent = text;
+    anchor.title = address;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    return anchor;
+  };
 
-    const elements = root.querySelectorAll ? root.querySelectorAll('*') : [];
-    for (const element of elements) if (element.shadowRoot) walk(element.shadowRoot);
+  const drawAddress = (nameCell, cell, address) => {
+    // The value is dropped, not shortened. Even the host alone said nothing:
+    // two of these rows would both have read "homey.app", and the name already
+    // says which is which.
+    mirrorOf(cell);
+
+    // The name is the easy thing to hit, so that is what the link is on.
+    if (nameCell.getAttribute(MIRROR) !== address) {
+      nameCell.setAttribute(MIRROR, address);
+      const label = nameCell.textContent.trim();
+      nameCell.textContent = '';
+      nameCell.appendChild(linkTo(address, label));
+    }
+  };
+
+  const drawBeds = (cell) => {
+    const drawn = mirrorOf(cell);
+    if (!drawn) return;
+    drawn.mirror.style.textAlign = 'right';
+
+    for (const part of drawn.value.split(' | ')) {
+      const found = BED.exec(part);
+      const line = document.createElement('div');
+      line.style.marginTop = '6px';
+      if (!found) {
+        line.textContent = part;
+      } else {
+        const top = document.createElement('div');
+        top.textContent = found[1] + '\u2003' + found[2] + ' dBm';
+        const under = document.createElement('div');
+        under.textContent = found[4] + ' \u00b7 ' + found[3] + ' ago';
+        under.style.opacity = '0.65';
+        under.style.fontSize = '0.85em';
+        line.appendChild(top);
+        line.appendChild(under);
+      }
+      drawn.mirror.appendChild(line);
+    }
+  };
+
+  const commitOnBlur = (root) => {
+    for (const input of root.querySelectorAll('input[id^="text/"]')) {
+      if (input.hasAttribute(COMMITS)) continue;
+      input.setAttribute(COMMITS, '');
+      input.addEventListener('blur', () => {
+        try {
+          input.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+        } catch (error) {
+          // Enter still saves the field; this was only the shortcut.
+        }
+      });
+    }
+  };
+
+  const tidy = (root) => {
+    if (!root || !root.querySelectorAll) return;
+
+    for (const row of root.querySelectorAll('.entity-row')) {
+      try {
+        const cells = row.children;
+        if (cells.length < 3) continue;
+        const name = cells[1].textContent.trim();
+        const value = cells[2].textContent.trim();
+        if (name === BEDS || name.endsWith(BEDS)) drawBeds(cells[2]);
+        else if (ADDRESS.test(value)) drawAddress(cells[1], cells[2], value);
+      } catch (error) {
+        // That row stays as it was drawn; the others are still worth trying.
+      }
+    }
+
+    try {
+      commitOnBlur(root);
+    } catch (error) {
+      // Then the fields behave as before: confirm them with Enter.
+    }
+
+    for (const element of root.querySelectorAll('*')) {
+      if (!element.shadowRoot) continue;
+      watch(element.shadowRoot);
+      tidy(element.shadowRoot);
+    }
+  };
+
+  // A MutationObserver does NOT cross a shadow boundary, and this page draws
+  // everything inside one. Watching only the document therefore never fires,
+  // which left every row untouched. Each shadow root is watched as it is found.
+  const watched = new WeakSet();
+  const watch = (root) => {
+    if (watched.has(root)) return;
+    watched.add(root);
+    try {
+      new MutationObserver(() => run()).observe(root, { childList: true, subtree: true });
+    } catch (error) {
+      // The timer below still covers it.
+    }
   };
 
   const run = () => {
     try {
-      walk(document.body);
+      tidy(document.body);
     } catch (error) {
-      // The addresses stay readable as text; that is a fine place to end up.
+      // The page is unchanged, which is a fine place to end up.
     }
   };
 
-  // The frontend renders after this script loads, and re-renders on every state
-  // update, so one pass is not enough. The observer catches the rendering, and
-  // the timer covers a render that replaces a whole subtree at once.
   try {
     run();
-    new MutationObserver(run).observe(document.documentElement, {
-      childList: true, subtree: true,
-    });
-    let left = 20;
-    const timer = setInterval(() => {
-      run();
-      if ((left -= 1) <= 0) clearInterval(timer);
-    }, 500);
+    // The page renders after this script loads, so the first pass finds nothing
+    // and has to be repeated. The observers above take over once the shadow
+    // roots exist; this timer is what gets us there, and what covers a render
+    // that replaces a whole root at once.
+    watch(document.documentElement);
+    setInterval(run, 2000);
   } catch (error) {
-    // Same as above: without this the page is unchanged, not broken.
+    // Without this the page is as the web server drew it, not broken.
   }
 })();

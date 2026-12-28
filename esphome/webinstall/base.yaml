@@ -28,7 +28,7 @@ esphome:
     # one the board reports, so a change that leaves it alone is a change nobody
     # is ever offered: the app keeps saying the board is up to date. The build
     # fails if changelog.json has no entry for this number.
-    version: "1.6"
+    version: "1.0"
 
 logger:
   level: INFO
@@ -83,6 +83,19 @@ web_server:
   # index loads /0.js whatever the version, alongside the CDN bundle.
   js_include: web_server.js
 
+  # Without these the page groups only by entity category, which put the two
+  # WiFi fields in one section and the button that uses them in another.
+  sorting_groups:
+    - id: group_beds
+      name: "Beds"
+      sorting_weight: 10
+    - id: group_wifi
+      name: "Change WiFi network"
+      sorting_weight: 20
+    - id: group_links
+      name: "Where things are"
+      sorting_weight: 30
+
 esp32_ble_tracker:
   id: ble_tracker_id
   scan_parameters:
@@ -90,7 +103,7 @@ esp32_ble_tracker:
     interval: 320ms
     window: 200ms
 
-  # How strong the nearest bed is, on the board's own page. ble_rssi cannot do
+  # Every bed the board hears, on the board's own page. ble_rssi cannot do
   # this: it matches on MAC, service UUID or iBeacon UUID, a published firmware
   # knows nobody's MAC, and these beds advertise no service UUID at all, only a
   # name (measured over this proxy on 2026-12-28). So the name is what we match,
@@ -110,12 +123,65 @@ esp32_ble_tracker:
             if (!((b == 'B' || b == 'b') && (e == 'E' || e == 'e') &&
                   (d == 'D' || d == 'd') && found[3] == ' ')) return;
             if (found[4] < '0' || found[4] > '9') return;
-            static uint32_t told = 0;
+
+            // Every bed heard, not just the last one: with two beds a single
+            // value flips between them and tells you nothing about either. The
+            // store lives in this lambda because it is the only place that
+            // writes it, and globals: cannot hold a list.
+            static std::vector<std::string> names;
+            static std::vector<std::string> macs;
+            static std::vector<int> levels;
+            static std::vector<uint32_t> heard;
             const uint32_t now = millis();
-            if (told != 0 && now - told < 30000) return;
+
+            size_t slot = names.size();
+            for (size_t i = 0; i < names.size(); i++) {
+              if (names[i] == found) { slot = i; break; }
+            }
+            if (slot == names.size()) {
+              if (names.size() >= 4) {
+                // Replace the one heard longest ago rather than grow forever.
+                size_t oldest = 0;
+                for (size_t i = 1; i < heard.size(); i++) {
+                  if (heard[i] < heard[oldest]) oldest = i;
+                }
+                slot = oldest;
+              } else {
+                names.push_back(found);
+                macs.push_back("");
+                levels.push_back(0);
+                heard.push_back(0);
+                // The BLE lines the proxy writes name a bed only by its
+                // address, which says nothing to a reader. This puts the key
+                // in the log itself, once per bed.
+                ESP_LOGI("beds", "%s is %s", x.address_str().c_str(), found.c_str());
+              }
+            }
+            names[slot] = found;
+            macs[slot] = x.address_str();
+            levels[slot] = x.get_rssi();
+            heard[slot] = now;
+
+            // This fires for every advertisement in range, so publishing is
+            // held to once every ten seconds.
+            static uint32_t told = 0;
+            if (told != 0 && now - told < 10000) return;
             told = now;
-            id(nearest_bed_signal).publish_state(x.get_rssi());
-            id(nearest_bed_name).publish_state(found);
+
+            std::string line;
+            for (size_t i = 0; i < names.size(); i++) {
+              const uint32_t age = (now - heard[i]) / 1000;
+              std::string when = age < 90 ? std::to_string(age) + "s"
+                                : (age < 5400 ? std::to_string(age / 60) + "m"
+                                              : std::to_string(age / 3600) + "h");
+              std::string part = names[i] + " " + std::to_string(levels[i])
+                                 + " dBm, " + when + " ago (" + macs[i] + ")";
+              if (!line.empty()) line += " | ";
+              // A text sensor state holds 255 characters.
+              if (line.size() + part.size() > 250) break;
+              line += part;
+            }
+            id(bed_list).publish_state(line);
 
 bluetooth_proxy:
   active: true
@@ -134,33 +200,54 @@ text:
   - platform: template
     name: "New WiFi Network"
     id: new_wifi_ssid
+    icon: mdi:wifi
     optimistic: true
     mode: text
     max_length: 32
     restore_value: false
+    web_server:
+      sorting_group_id: group_wifi
+      sorting_weight: 1
 
   - platform: template
     name: "New WiFi Password"
     id: new_wifi_password
+    icon: mdi:form-textbox-password
     optimistic: true
     mode: password
     max_length: 64
     restore_value: false
+    web_server:
+      sorting_group_id: group_wifi
+      sorting_weight: 2
 
 button:
   - platform: template
     name: "Switch WiFi Network"
-    entity_category: config
+    icon: mdi:wifi-sync
+    web_server:
+      sorting_group_id: group_wifi
+      sorting_weight: 3
     on_press:
-      - wifi.configure:
-          ssid: !lambda 'return id(new_wifi_ssid).state;'
-          password: !lambda 'return id(new_wifi_password).state;'
-          save: true
-          timeout: 30s
-          on_connect:
-            - logger.log: "WiFi: now on the new network"
-          on_error:
-            - logger.log: "WiFi: the new network did not answer, back on the old one"
+      # Pressed with an empty name, the board would leave a network that works
+      # to look for one that cannot exist, and take the full timeout to come
+      # back. The fields have to be confirmed before they hold anything, so an
+      # empty one is the likely mistake, not a rare one.
+      - if:
+          condition:
+            lambda: 'return id(new_wifi_ssid).state.empty();'
+          then:
+            - logger.log: "WiFi: no network name entered, nothing to switch to"
+          else:
+            - wifi.configure:
+                ssid: !lambda 'return id(new_wifi_ssid).state;'
+                password: !lambda 'return id(new_wifi_password).state;'
+                save: true
+                timeout: 30s
+                on_connect:
+                  - logger.log: "WiFi: now on the new network"
+                on_error:
+                  - logger.log: "WiFi: the new network did not answer, back on the old one"
 
   - platform: restart
     name: "Restart Bed Proxy"
@@ -174,21 +261,11 @@ button:
 debug:
 
 sensor:
-  # Deliberately WITHOUT device_class: signal_strength. The Homey app finds the
-  # WiFi sensor below by that class, and a second sensor carrying it could be
-  # picked instead, putting a bed's Bluetooth signal on the WiFi tile.
-  - platform: template
-    name: "Bed Proxy Bluetooth Signal"
-    id: nearest_bed_signal
-    unit_of_measurement: dBm
-    state_class: measurement
-    accuracy_decimals: 0
-    update_interval: never
-
   # The Homey app reads this one for its WiFi signal tile, by device class
   # signal_strength. Keep the platform; the name may change.
   - platform: wifi_signal
     name: "Bed Proxy WiFi Signal"
+    icon: mdi:wifi
     update_interval: 60s
 
   # Heap is the number that matters on this board. Below ~25 KB Max Free Block,
@@ -204,6 +281,7 @@ sensor:
   # Homey app reads it by device class temperature and shows it in settings.
   - platform: internal_temperature
     name: "Bed Proxy Chip Temperature"
+    icon: mdi:thermometer
     update_interval: 60s
 
   - platform: uptime
@@ -219,7 +297,23 @@ text_sensor:
   # drift out of step with it.
   - platform: template
     name: "Bed Proxy Firmware"
+    icon: mdi:package-variant
     lambda: 'return {ESPHOME_PROJECT_VERSION};'
+    update_interval: 6h
+
+  # What to do with the two fields above, on the page where they are. The web
+  # server has no way to show a note, so the note is an entity like everything
+  # else. Kept under 255 characters, which is what a text sensor state holds.
+  - platform: template
+    name: "Bed Proxy WiFi Help"
+    icon: mdi:help-circle-outline
+    web_server:
+      sorting_group_id: group_wifi
+      sorting_weight: 4
+    lambda: |-
+      return {"Type the network and password above, then press Switch WiFi Network. "
+              "If the new network does not answer within 30 s the board returns to the old one. "
+              "If that one is gone too, it opens the hotspot LINAK Bed Proxy Setup after 90 s."};
     update_interval: 6h
 
   # The addresses worth having next to the OTA Update form. The web server
@@ -229,33 +323,59 @@ text_sensor:
   # page the .ota.bin files are published on, which is what the form takes.
   - platform: template
     name: "Bed Proxy Firmware Files"
+    icon: mdi:download
+    web_server:
+      sorting_group_id: group_links
+      sorting_weight: 1
     lambda: 'return {"https://thotorp.github.io/homey-linak-bed-control/#firmware"};'
     update_interval: 6h
 
   - platform: template
     name: "Bed Proxy Project Page"
+    icon: mdi:github
+    web_server:
+      sorting_group_id: group_links
+      sorting_weight: 2
     lambda: 'return {"https://github.com/thotorp/homey-linak-bed-control"};'
     update_interval: 6h
 
+  # The short form, not /en-us/: it redirects to the reader's own language.
+  # Measured 2026-12-28, /a/<id>/ answered 302 to /no-no/app/<id>/ from here.
   - platform: template
     name: "Bed Proxy Homey App"
-    lambda: 'return {"https://homey.app/en-us/app/com.thomastorp.linak-bed/"};'
+    icon: mdi:cellphone
+    web_server:
+      sorting_group_id: group_links
+      sorting_weight: 3
+    lambda: 'return {"https://homey.app/a/com.thomastorp.linak-bed/"};'
     update_interval: 6h
 
   - platform: template
-    name: "Bed Proxy Homey App Test"
-    lambda: 'return {"https://homey.app/en-us/app/com.thomastorp.linak-bed/test/"};'
+    name: "Bed Proxy Homey App (test build)"
+    icon: mdi:test-tube
+    web_server:
+      sorting_group_id: group_links
+      sorting_weight: 4
+    lambda: 'return {"https://homey.app/a/com.thomastorp.linak-bed/test/"};'
     update_interval: 6h
 
-  # Which bed the signal above came from. Published together with it, never
-  # apart, so the pair is always about the same bed.
+  # Every bed the board hears, with how strong it was and how long ago, the
+  # same thing the Homey app lists under Beds. One row rather than one entity
+  # per bed, because the firmware cannot know at compile time how many beds
+  # anyone has.
   - platform: template
-    name: "Bed Proxy Nearest Bed"
-    id: nearest_bed_name
+    name: "Bed Proxy Beds"
+    id: bed_list
+    icon: mdi:bed
     update_interval: never
+    web_server:
+      sorting_group_id: group_beds
+      sorting_weight: 1
 
   - platform: wifi_info
     ip_address:
       name: "Bed Proxy IP Address"
+      icon: mdi:ip-network
     ssid:
       name: "Bed Proxy WiFi Network"
+      icon: mdi:access-point-network
