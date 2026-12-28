@@ -7,7 +7,8 @@
   er de første visningene i paringen, og feiler med «null is not an object
   (evaluating 'devices.length')» når man kommer til dem herfra.
 
-  Engelsk er appens grunnspråk — norsk vises kun når Homey står på norsk.
+  Tekstene ligger her, ikke i locales/: appen har ingen slik mappe. Engelsk er
+  grunnspråket og brukes når Homey står på noe annet enn de tretten her.
 -->
 <style>
   .lb-group { padding: 0 24px; line-height: 1.5; }
@@ -41,17 +42,106 @@
               + 'og får med seg senger du legger til senere.',
         add: 'Fortsett',
       },
+      ar: {
+        title: 'كلا السريرين',
+        lead: 'يرسل هذا الجهاز كل أمر إلى جميع الأسرّة التي أضفتها، في الوقت نفسه. '
+            + 'وهو مخصص لسرير مزدوج مكوّن من هيكلين منفصلين.',
+        detail: 'أضف الأسرّة واحدًا تلو الآخر أولاً. يعثر هذا الجهاز عليها من تلقاء نفسه، '
+              + 'ويلتقط الأسرّة التي تضيفها لاحقًا.',
+        add: 'تابع',
+      },
+      da: {
+        title: 'Begge senge',
+        lead: 'Denne enhed sender hver kommando til alle de senge, du har tilføjet, på samme '
+            + 'tid. Den er tænkt til en dobbeltseng, der består af to separate rammer.',
+        detail: 'Tilføj sengene en ad gangen først. Denne enhed finder dem selv og får også '
+              + 'de senge med, du tilføjer senere.',
+        add: 'Fortsæt',
+      },
+      de: {
+        title: 'Beide Betten',
+        lead: 'Dieses Gerät sendet jeden Befehl gleichzeitig an alle Betten, die du '
+            + 'hinzugefügt hast. Es ist für ein Doppelbett aus zwei getrennten Rahmen gedacht.',
+        detail: 'Füge die Betten zuerst einzeln hinzu. Dieses Gerät findet sie von selbst und '
+              + 'erfasst auch Betten, die du später hinzufügst.',
+        add: 'Weiter',
+      },
+      es: {
+        title: 'Ambas camas',
+        lead: 'Este dispositivo envía cada orden a todas las camas que has añadido, a la vez. '
+            + 'Está pensado para una cama doble formada por dos somieres independientes.',
+        detail: 'Añade primero las camas una a una. Este dispositivo las encuentra por su '
+              + 'cuenta, y también recoge las camas que añadas más tarde.',
+        add: 'Continuar',
+      },
+      fr: {
+        title: 'Les deux lits',
+        lead: 'Cet appareil envoie chaque commande à tous les lits que vous avez ajoutés, en '
+            + 'même temps. Il est prévu pour un lit double composé de deux sommiers séparés.',
+        detail: 'Ajoutez d’abord les lits un par un. Cet appareil les trouve tout seul, et '
+              + 'prend aussi les lits que vous ajoutez plus tard.',
+        add: 'Continuer',
+      },
+      it: {
+        title: 'Entrambi i letti',
+        lead: 'Questo dispositivo invia ogni comando a tutti i letti che hai aggiunto, nello '
+            + 'stesso momento. È pensato per un letto matrimoniale composto da due reti separate.',
+        detail: 'Aggiungi prima i letti uno per uno. Questo dispositivo li trova da solo, e '
+              + 'prende anche i letti che aggiungi in seguito.',
+        add: 'Continua',
+      },
+      ko: {
+        title: '두 침대',
+        lead: '이 장치는 추가한 모든 침대에 같은 명령을 동시에 보냅니다. '
+            + '분리된 두 프레임으로 이루어진 더블 침대를 위한 것입니다.',
+        detail: '먼저 침대를 하나씩 추가하세요. 이 장치는 침대를 스스로 찾고, '
+              + '나중에 추가하는 침대도 함께 가져옵니다.',
+        add: '계속',
+      },
+      nl: {
+        title: 'Beide bedden',
+        lead: 'Dit apparaat stuurt elke opdracht tegelijk naar alle bedden die je hebt '
+            + 'toegevoegd. Het is bedoeld voor een tweepersoonsbed dat uit twee losse frames '
+            + 'bestaat.',
+        detail: 'Voeg de bedden eerst een voor een toe. Dit apparaat vindt ze vanzelf, en neemt '
+              + 'ook bedden mee die je later toevoegt.',
+        add: 'Doorgaan',
+      },
+      pl: {
+        title: 'Oba łóżka',
+        lead: 'To urządzenie wysyła każde polecenie do wszystkich dodanych łóżek jednocześnie. '
+            + 'Jest przeznaczone do łóżka podwójnego złożonego z dwóch osobnych ram.',
+        detail: 'Najpierw dodaj łóżka pojedynczo. To urządzenie znajdzie je samo i obejmie '
+              + 'także łóżka dodane później.',
+        add: 'Kontynuuj',
+      },
+      ru: {
+        title: 'Обе кровати',
+        lead: 'Это устройство отправляет каждую команду всем добавленным кроватям '
+            + 'одновременно. Оно предназначено для двуспальной кровати из двух отдельных каркасов.',
+        detail: 'Сначала добавьте кровати по одной. Это устройство находит их само и '
+              + 'подхватывает кровати, добавленные позже.',
+        add: 'Продолжить',
+      },
+      sv: {
+        title: 'Båda sängarna',
+        lead: 'Den här enheten skickar varje kommando till alla sängar du har lagt till, '
+            + 'samtidigt. Den är avsedd för en dubbelsäng som består av två separata ramar.',
+        detail: 'Lägg till sängarna en i taget först. Den här enheten hittar dem själv, och '
+              + 'får med sängar du lägger till senare.',
+        add: 'Fortsätt',
+      },
     };
 
     function pickLanguage() {
       try {
         if (typeof Homey !== 'undefined' && typeof Homey.getLanguage === 'function') {
-          if (Homey.getLanguage() === 'no') return STRINGS.no;
+          const picked = STRINGS[Homey.getLanguage()];
+          if (picked) return picked;
         }
       } catch (error) { /* faller gjennom til nettleserspråket */ }
-      const tag = String((navigator && navigator.language) || '').toLowerCase();
-      return (tag.indexOf('nb') === 0 || tag.indexOf('nn') === 0 || tag.indexOf('no') === 0)
-        ? STRINGS.no : STRINGS.en;
+      const tag = String((navigator && navigator.language) || '').toLowerCase().slice(0, 2);
+      return STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag] || STRINGS.en;
     }
 
     // Homey.getLanguage finnes ikke i en paringsvisning, så gjetningen over kan

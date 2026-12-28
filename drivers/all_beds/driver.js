@@ -16,11 +16,22 @@ class AllBedsDriver extends Homey.Driver {
 
   async onPairListDevices() {
     // Navnet settes direkte i stedet for via homey.__ — appen har ingen
-    // locales-mappe, og oversetteren ville returnert selve nøkkelen.
+    // locales-mappe, og oversetteren ville returnert selve nøkkelen. Det hentes
+    // fra app.json, der driverens navn allerede står på alle språkene appen
+    // støtter, så de to stedene ikke kan komme i utakt.
     return [{
-      name: this.homey.i18n.getLanguage() === 'no' ? 'Begge senger' : 'Both beds',
+      name: this._driverName(),
       data: { id: 'all-beds' },
     }];
+  }
+
+  _driverName() {
+    try {
+      const mine = this.homey.manifest.drivers.find((driver) => driver.id === 'all_beds');
+      return mine.name[this.homey.i18n.getLanguage()] || mine.name.en;
+    } catch (error) {
+      return 'Both beds';
+    }
   }
 }
 
