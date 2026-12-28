@@ -1,6 +1,6 @@
 {
   "id": "com.thomastorp.linak-bed",
-  "version": "1.0.43",
+  "version": "1.0.44",
   "compatibility": ">=12.2.0",
   "sdk": 3,
   "platforms": [

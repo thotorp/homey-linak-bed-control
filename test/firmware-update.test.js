@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 
 const {
   FirmwareUpdater, PROJECT, chipOf, release, compare, refusal, imageOf, checkImage, notesFromJson,
+  textsFromJson,
 } = require('../lib/firmware-update');
 
 // The updater sends an image to a board that cannot undo it. So most of the
@@ -133,6 +134,31 @@ const LOGG = {
   '1.1': { en: 'second', no: 'andre' },
   '1.2': { en: 'third' },
 };
+
+test("every version the page holds carries its own line, in the user's language", () => {
+  // notesFromJson answers "what would I gain", and goes empty the moment the
+  // board is up to date. The list of earlier versions needs a line regardless.
+  const tekster = textsFromJson(LOGG, ['1.2', '1.1', '1.0'], 'no');
+  assert.deepEqual(tekster, { '1.2': 'third', '1.1': 'andre', '1.0': 'f\u00f8rste' });
+});
+
+test('a version with no entry is left out rather than shown empty', () => {
+  assert.deepEqual(textsFromJson(LOGG, ['9.9'], 'en'), {});
+});
+
+test('the look hands the page a line for each earlier version', async () => {
+  // The board is on the newest version here, which is exactly when "what is
+  // new" is empty and this is the only text there is.
+  const { oppdaterer } = lagOmgivelser({
+    info: { projectName: PROJECT, projectVersion: '1.1', model: 'esp32-c3-devkitm-1' },
+    manifestVersjon: '1.1',
+  });
+  const { found } = await oppdaterer.look();
+  assert.equal(found.state, 'same');
+  assert.deepEqual(found.notes, []);
+  assert.equal(found.texts['1.1'], 'andre');
+  assert.equal(found.texts['1.0'], 'f\u00f8rste');
+});
 
 test('only what came between installed and new, newest first', () => {
   const notater = notesFromJson(LOGG, '1.0', '1.2', 'en');

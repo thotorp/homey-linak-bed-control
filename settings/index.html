@@ -1413,12 +1413,18 @@
           earlierEl.style.display = 'none';
           return;
         }
+        // Each version carries its own changelog line. "What is new" above only
+        // covers what the board would gain, so it says nothing at all once the
+        // board is up to date, which is when this list is most worth reading.
+        const texts = (found && found.texts) || {};
         versionsEl.innerHTML = liste.map(function (v) {
+          const text = texts[v] ? '<p class="hint">' + esc(texts[v]) + '</p>' : '';
           if (v === found.installed) {
-            return '<p class="hint"><b>' + esc(v) + '</b> ' + esc(T.fwInstalledNow) + '</p>';
+            return '<p class="hint"><b>' + esc(v) + '</b> ' + esc(T.fwInstalledNow) + '</p>' + text;
           }
           return '<div class="row"><b>' + esc(v) + '</b>'
-            + '<button class="pick" data-version="' + esc(v) + '">' + esc(T.fwInstallThis) + '</button></div>';
+            + '<button class="pick" data-version="' + esc(v) + '">' + esc(T.fwInstallThis) + '</button></div>'
+            + text;
         }).join('');
         Array.prototype.forEach.call(versionsEl.querySelectorAll('button.pick'), function (btn) {
           btn.addEventListener('click', function () { askThenInstall(btn.getAttribute('data-version')); });
