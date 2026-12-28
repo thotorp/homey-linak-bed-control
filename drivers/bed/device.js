@@ -19,6 +19,9 @@ const MOTOR_CAPABILITIES = Object.freeze({
 
 // What the Flow token says about which section moved. English, like the rest
 // of what the user sees.
+// A label that starts a log line reads better with a capital.
+const sentence = (text) => String(text).charAt(0).toUpperCase() + String(text).slice(1);
+
 const SECTION_LABELS = Object.freeze({
   legUp: 'legs up',
   legDown: 'legs down',
@@ -553,11 +556,13 @@ class BedDevice extends Homey.Device {
       if (result.stoppedBy === 'erstattet') {
         // A newer press took over. That press owns the state now: setting
         // 'idle' here would overwrite its 'moving' while the bed is moving.
-        this.log(`${command}: replaced by a newer press`);
+        this.log(`${sentence(SECTION_LABELS[command] || command)}: replaced by a newer press`);
         return true;
       }
 
-      this.log(`${command}: ${result.repeats} writes, stopped by ${result.stoppedBy || 'command'}, RSSI ${result.rssi}`);
+      this.log(`${sentence(SECTION_LABELS[command] || command)}: ${result.repeats} writes,`
+        + ` stopped because ${STOP_REASONS[result.stoppedBy] || 'the command finished'},`
+        + ` RSSI ${result.rssi} dBm`);
       if (announce) {
         this._trigger('linak_bed_stopped_moving', {
           section,
@@ -695,7 +700,7 @@ class BedDevice extends Homey.Device {
       if (!moving) await this._setConnection('idle');
       // Each movement logs its own line. Without this the light was the only
       // thing you could press without the log showing anything at all.
-      this.log(`light ${on ? 'on' : 'off'}: sent, RSSI ${result.rssi}`);
+      this.log(`Light turned ${on ? 'on' : 'off'}, RSSI ${result.rssi} dBm`);
       return true;
     } catch (error) {
       this._onCommandError(error);

@@ -19,6 +19,9 @@
     header { border-bottom: 3px solid #004B76; padding-bottom: 16px; margin-bottom: 24px; }
     h1 { font-size: 1.5em; margin: 0 0 4px; }
     .sub { opacity: 0.7; margin: 0; }
+    .lang { float: right; margin-top: 2px; font-size: 0.85em; padding: 2px 6px;
+            border-radius: 6px; border: 1px solid rgba(0,0,0,0.2); background: transparent;
+            color: inherit; }
     h2 { font-size: 1.05em; margin: 28px 0 8px; }
     ol { padding-left: 20px; }
     li { margin: 6px 0; }
@@ -57,50 +60,51 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>LINAK Bed proxy</h1>
-      <p class="sub">Flash the Bluetooth proxy for the Homey app, straight from your browser.</p>
+      <h1 data-i18n="title">LINAK Bed proxy</h1>
+      <select id="lang" class="lang" hidden></select>
+      <p class="sub" data-i18n="sub">Flash the Bluetooth proxy for the Homey app, straight from your browser.</p>
     </header>
 
-    <p>
+    <p data-i18n="intro">
       The Homey <strong>LINAK Bed</strong> app talks to your adjustable bed through a
       small ESP32 board placed near it. This page puts the firmware on that board
       for you. No ESPHome, no Python, no command line.
     </p>
 
-    <h2>You need</h2>
+    <h2 data-i18n="needTitle">You need</h2>
     <ol>
-      <li>An <strong>ESP32</strong> board — classic (WROOM), C3 or S3 all work.</li>
-      <li>A USB cable that carries <strong>data</strong>, not just power.</li>
-      <li><strong>Chrome</strong> or <strong>Edge</strong> on a computer (Safari and Firefox cannot flash over USB).</li>
-      <li>Your <strong>2.4 GHz</strong> WiFi name and password. The ESP32 cannot join a 5 GHz network.</li>
+      <li data-i18n="need1">An <strong>ESP32</strong> board — classic (WROOM), C3 or S3 all work.</li>
+      <li data-i18n="need2">A USB cable that carries <strong>data</strong>, not just power.</li>
+      <li data-i18n="need3"><strong>Chrome</strong> or <strong>Edge</strong> on a computer (Safari and Firefox cannot flash over USB).</li>
+      <li data-i18n="need4">Your <strong>2.4 GHz</strong> WiFi name and password. The ESP32 cannot join a 5 GHz network.</li>
     </ol>
 
     <div class="cta">
       <esp-web-install-button manifest="firmware/manifest.json">
-        <button slot="activate" class="install-btn">Install proxy firmware</button>
-        <span slot="unsupported" class="unsupported">Your browser can't flash over USB. Open this page in Chrome or Edge on a computer.</span>
-        <span slot="not-allowed" class="unsupported">This page must be opened over https. Use the install link from the app's README.</span>
+        <button slot="activate" class="install-btn" data-i18n="install">Install proxy firmware</button>
+        <span slot="unsupported" class="unsupported" data-i18n="unsupported">Your browser can't flash over USB. Open this page in Chrome or Edge on a computer.</span>
+        <span slot="not-allowed" class="unsupported" data-i18n="notAllowed">This page must be opened over https. Use the install link from the app's README.</span>
       </esp-web-install-button>
-      <p class="browser">Plug the board in, click Install, pick the serial port, then enter your WiFi when asked.</p>
+      <p class="browser" data-i18n="browserHint">Plug the board in, click Install, pick the serial port, then enter your WiFi when asked.</p>
     </div>
 
-    <h2>If the board is not listed, or flashing will not start</h2>
-    <p>
+    <h2 data-i18n="troubleTitle">If the board is not listed, or flashing will not start</h2>
+    <p data-i18n="troubleIntro">
       Some boards need to be put into <strong>download mode</strong> by hand the
       first time (classic ESP32-WROOM boards especially):
     </p>
     <ol>
-      <li>Hold the <strong>BOOT</strong> button (sometimes labelled <strong>IO0</strong> or <strong>IO9</strong>).</li>
-      <li>While holding it, tap <strong>RESET</strong> (or, if there is no RESET button, plug the USB cable in).</li>
-      <li>Release BOOT, then click <strong>Install</strong> and pick the port.</li>
+      <li data-i18n="trouble1">Hold the <strong>BOOT</strong> button (sometimes labelled <strong>IO0</strong> or <strong>IO9</strong>).</li>
+      <li data-i18n="trouble2">While holding it, tap <strong>RESET</strong> (or, if there is no RESET button, plug the USB cable in).</li>
+      <li data-i18n="trouble3">Release BOOT, then click <strong>Install</strong> and pick the port.</li>
     </ol>
-    <p>
+    <p data-i18n="troubleAfter">
       Boards with native USB are often detected straight away and skip this. Only
       reach for it if nothing shows up in the port list or the install stalls at
       the start.
     </p>
 
-    <div class="note">
+    <div class="note" data-i18n="afterFlash">
       After flashing, the installer asks for your WiFi over the same USB cable and
       the board joins your network. Then add a bed in the Homey app: pairing asks
       for the board's IP address, and the port is <strong>6053</strong>.
@@ -108,14 +112,14 @@
       <strong>Finding the IP</strong> — any of these works:
     </div>
     <ol>
-      <li>Right after entering WiFi, the installer offers <strong>Visit Device</strong>. That opens the board's status page, which shows its IP address.</li>
-      <li>Open <code>http://linak-bed-proxy.local</code> in a browser on the same network. Not every network resolves <code>.local</code> names; if it does not open, use one of the others.</li>
-      <li>Look for <code>linak-bed-proxy</code> in your router's client list.</li>
-      <li>Click <strong>Logs &amp; Console</strong> here; the board prints <code>IP Address: …</code> when it connects.</li>
+      <li data-i18n="findIp1">Right after entering WiFi, the installer offers <strong>Visit Device</strong>. That opens the board's status page, which shows its IP address.</li>
+      <li data-i18n="findIp2">Open <code>http://linak-bed-proxy.local</code> in a browser on the same network. Not every network resolves <code>.local</code> names; if it does not open, use one of the others.</li>
+      <li data-i18n="findIp3">Look for <code>linak-bed-proxy</code> in your router's client list.</li>
+      <li data-i18n="findIp4">Click <strong>Logs &amp; Console</strong> here; the board prints <code>IP Address: …</code> when it connects.</li>
     </ol>
 
-    <h2>The status page</h2>
-    <p>
+    <h2 data-i18n="statusTitle">The status page</h2>
+    <p data-i18n="statusBody">
       The board serves a small diagnostics page at its IP address. It shows the
       WiFi signal, the IP and network it is on, uptime and free memory, and has
       buttons to restart it or clear its Bluetooth cache. If the Homey app loses
@@ -124,7 +128,7 @@
       installer afterwards.
     </p>
 
-    <div class="note">
+    <div class="note" data-i18n="tip">
       <strong>Tip: give the board a fixed IP.</strong> In your router, find
       <code>linak-bed-proxy</code> and set a <strong>DHCP reservation</strong>
       (sometimes called a static lease) for it. Otherwise its address can change
@@ -132,30 +136,30 @@
       app's Repair screen on each bed lets you do that without re-pairing.
     </div>
 
-    <h2 id="firmware">Firmware</h2>
-    <p>
+    <h2 id="firmware" data-i18n="firmwareTitle">Firmware</h2>
+    <p data-i18n="firmwareBody">
       Every version this page still holds, newest first. The
       <code>.ota.bin</code> file is what the board's own <strong>OTA Update</strong>
       form takes: open <code>http://&lt;the board's address&gt;/</code>, choose the
       file for your chip, and press Update. Pick the chip the board actually is —
       the wrong one will not run, and recovering from that needs a USB cable.
     </p>
-    <p>
+    <p data-i18n="firmwareApp">
       The Homey app can do all of this for you, including going back to an
       earlier version, under <em>Board and firmware</em> in the app's settings.
       This page is for doing it by hand.
     </p>
-    <div id="fw-list"><p>Loading…</p></div>
+    <div id="fw-list"><p data-i18n="loading">Loading…</p></div>
 
-    <h2>Placement</h2>
-    <p>
+    <h2 data-i18n="placementTitle">Placement</h2>
+    <p data-i18n="placementBody">
       Put the board within a few metres of the bed, with as little concrete and
       metal in between as possible. The bed transmits weakly and its control box
       sits under the frame, so Bluetooth range is the most common source of
       trouble. One board can serve two beds.
     </p>
 
-    <footer>
+    <footer data-i18n="footer">
       The full guide, and the advanced configuration with WiFi and a fixed IP
       baked in, are in the
       <a href="https://github.com/thotorp/homey-linak-bed-control#1-flash-the-esp32">setup documentation</a>.
@@ -166,6 +170,64 @@
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 
   <script>
+    // English lives in the HTML, so the page reads correctly with no script and
+    // with no strings file. A translation only replaces the keys it has.
+    //
+    // The strings carry inline markup, so they are applied as HTML. They are
+    // this page's own text, from a file published beside it; nothing a visitor
+    // can influence reaches here.
+    (function () {
+      const LANGUAGES = { en: 'English', no: 'Norsk', ar: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', da: 'Dansk', de: 'Deutsch',
+        es: 'Espa\u00f1ol', fr: 'Fran\u00e7ais', it: 'Italiano', ko: '\ud55c\uad6d\uc5b4', nl: 'Nederlands',
+        pl: 'Polski', ru: '\u0420\u0443\u0441\u0441\u043a\u0438\u0439', sv: 'Svenska' };
+
+      const picker = document.getElementById('lang');
+      const english = {};
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        english[el.getAttribute('data-i18n')] = el.innerHTML;
+      });
+
+      const apply = (strings) => {
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const key = el.getAttribute('data-i18n');
+          const text = strings && strings[key];
+          el.innerHTML = text || english[key];
+        });
+      };
+
+      const wanted = () => {
+        const saved = (() => { try { return localStorage.getItem('lang'); } catch (e) { return null; } })();
+        if (saved && LANGUAGES[saved]) return saved;
+        const tag = String(navigator.language || 'en').toLowerCase().slice(0, 2);
+        const mapped = (tag === 'nb' || tag === 'nn') ? 'no' : tag;
+        return LANGUAGES[mapped] ? mapped : 'en';
+      };
+
+      fetch('strings.json', { cache: 'no-cache' })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+        .then((all) => {
+          if (!all) return;
+          for (const code of Object.keys(LANGUAGES)) {
+            if (code !== 'en' && !all[code]) continue;
+            const option = document.createElement('option');
+            option.value = code;
+            option.textContent = LANGUAGES[code];
+            picker.appendChild(option);
+          }
+          const chosen = wanted();
+          picker.value = chosen;
+          picker.hidden = false;
+          apply(all[chosen]);
+          picker.addEventListener('change', function () {
+            try { localStorage.setItem('lang', picker.value); } catch (e) { /* a session is enough */ }
+            apply(all[picker.value]);
+          });
+        });
+    })();
+  </script>
+
+  <script>
     // The list is built from the same files the Homey app reads, so the two can
     // never disagree: versions.json for what is kept, each version's own
     // manifest for the file names, and changelog.json for the text.
@@ -174,8 +236,11 @@
       const escape = (value) => String(value).replace(/[&<>"]/g,
         (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-      const tag = String(navigator.language || 'en').toLowerCase().slice(0, 2);
-      const language = (tag === 'nb' || tag === 'nn') ? 'no' : tag;
+      // English, not the reader's language. This page is written in English
+      // throughout, and a changelog in another language in the middle of it
+      // reads as a mistake. The Homey app is translated, and there the
+      // changelog follows the language of the Homey.
+      const language = 'en';
 
       const asJson = (url) => fetch(url, { cache: 'no-cache' })
         .then((r) => (r.ok ? r.json() : null)).catch(() => null);
