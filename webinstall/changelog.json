@@ -1,4 +1,19 @@
 {
+  "1.5": {
+    "en": "The board's own page now shows how strong the nearest bed is, and which bed it is.",
+    "no": "Kortets egen side viser nå hvor sterkt signalet fra nærmeste seng er, og hvilken seng det er.",
+    "nl": "De eigen pagina van het bord toont nu hoe sterk het dichtstbijzijnde bed is, en welk bed dat is.",
+    "de": "Die eigene Seite der Platine zeigt jetzt, wie stark das nächste Bett ist und welches Bett das ist.",
+    "fr": "La page de la carte indique désormais la force du lit le plus proche, et de quel lit il s'agit.",
+    "it": "La pagina della scheda ora mostra quanto è forte il letto più vicino, e quale letto è.",
+    "es": "La página de la placa ahora muestra la intensidad de la cama más cercana, y de qué cama se trata.",
+    "pl": "Własna strona płytki pokazuje teraz, jak silny jest sygnał najbliższego łóżka i które to łóżko.",
+    "da": "Printets egen side viser nu, hvor stærk den nærmeste seng er, og hvilken seng det er.",
+    "sv": "Kortets egen sida visar nu hur stark närmaste säng är, och vilken säng det är.",
+    "ru": "Собственная страница платы теперь показывает уровень сигнала ближайшей кровати и какая это кровать.",
+    "ko": "보드 자체 페이지에 가장 가까운 침대의 신호 세기와 그것이 어느 침대인지가 표시됩니다.",
+    "ar": "تعرض صفحة اللوحة الآن قوة إشارة أقرب سرير، وأي سرير هو."
+  },
   "1.4": {
     "en": "The WiFi network can now be changed from the board's own page while it is still on the old one. Type the network and password, press Switch WiFi Network, and the board goes back to the old network if the new one does not answer within thirty seconds.",
     "no": "WiFi-nettet kan nå byttes fra kortets egen side mens det fortsatt står på det gamle. Skriv nett og passord, trykk Switch WiFi Network, og kortet går tilbake til det gamle nettet hvis det nye ikke svarer innen tretti sekunder.",

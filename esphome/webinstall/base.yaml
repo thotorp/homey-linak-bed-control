@@ -28,7 +28,7 @@ esphome:
     # one the board reports, so a change that leaves it alone is a change nobody
     # is ever offered: the app keeps saying the board is up to date. The build
     # fails if changelog.json has no entry for this number.
-    version: "1.4"
+    version: "1.5"
 
 logger:
   level: INFO
@@ -84,6 +84,33 @@ esp32_ble_tracker:
     active: true
     interval: 320ms
     window: 200ms
+
+  # How strong the nearest bed is, on the board's own page. ble_rssi cannot do
+  # this: it matches on MAC, service UUID or iBeacon UUID, a published firmware
+  # knows nobody's MAC, and these beds advertise no service UUID at all, only a
+  # name (measured over this proxy on 2026-12-28). So the name is what we match,
+  # the same rule the app itself uses to recognise a bed: "Bed" and a number.
+  #
+  # This fires for every advertisement from every device in range, which is a
+  # steady stream, so the work before the name check is kept to a length test,
+  # and a publish happens at most every 30 s. The name is published with the
+  # number so the two always refer to the same bed: with two beds the value
+  # would otherwise alternate with nothing to say which one it came from.
+  on_ble_advertise:
+    - then:
+        - lambda: |-
+            const std::string &found = x.get_name();
+            if (found.size() < 5) return;
+            const char b = found[0], e = found[1], d = found[2];
+            if (!((b == 'B' || b == 'b') && (e == 'E' || e == 'e') &&
+                  (d == 'D' || d == 'd') && found[3] == ' ')) return;
+            if (found[4] < '0' || found[4] > '9') return;
+            static uint32_t told = 0;
+            const uint32_t now = millis();
+            if (told != 0 && now - told < 30000) return;
+            told = now;
+            id(nearest_bed_signal).publish_state(x.get_rssi());
+            id(nearest_bed_name).publish_state(found);
 
 bluetooth_proxy:
   active: true
@@ -142,6 +169,17 @@ button:
 debug:
 
 sensor:
+  # Deliberately WITHOUT device_class: signal_strength. The Homey app finds the
+  # WiFi sensor below by that class, and a second sensor carrying it could be
+  # picked instead, putting a bed's Bluetooth signal on the WiFi tile.
+  - platform: template
+    name: "Bed Proxy Bluetooth Signal"
+    id: nearest_bed_signal
+    unit_of_measurement: dBm
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: never
+
   # The Homey app reads this one for its WiFi signal tile, by device class
   # signal_strength. Keep the platform; the name may change.
   - platform: wifi_signal
@@ -186,6 +224,13 @@ text_sensor:
     name: "Bed Proxy Firmware Page"
     lambda: 'return {"https://thotorp.github.io/homey-linak-bed-control/"};'
     update_interval: 6h
+
+  # Which bed the signal above came from. Published together with it, never
+  # apart, so the pair is always about the same bed.
+  - platform: template
+    name: "Bed Proxy Nearest Bed"
+    id: nearest_bed_name
+    update_interval: never
 
   - platform: wifi_info
     ip_address:
