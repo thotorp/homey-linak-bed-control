@@ -1,0 +1,32 @@
+{
+  "1.1": {
+    "en": "The board reports its chip temperature, which the app shows under Board and firmware.",
+    "no": "Kortet melder brikketemperaturen sin, som appen viser under Kortet og firmwaren.",
+    "nl": "Het bord meldt zijn chiptemperatuur, die de app toont onder Bord en firmware.",
+    "de": "Die Platine meldet ihre Chiptemperatur, die die App unter Platine und Firmware anzeigt.",
+    "fr": "La carte indique la température de sa puce, que l'application affiche sous Carte et micrologiciel.",
+    "it": "La scheda comunica la temperatura del chip, che l'app mostra in Scheda e firmware.",
+    "es": "La placa informa de la temperatura de su chip, que la aplicación muestra en Placa y firmware.",
+    "pl": "Płytka podaje temperaturę układu, którą aplikacja pokazuje w sekcji Płytka i firmware.",
+    "da": "Printet melder sin chiptemperatur, som appen viser under Print og firmware.",
+    "sv": "Kortet rapporterar sin chiptemperatur, som appen visar under Kort och firmware.",
+    "ru": "Плата сообщает температуру чипа, которую приложение показывает в разделе «Плата и прошивка».",
+    "ko": "보드가 칩 온도를 보고하며, 앱의 보드 및 펌웨어 항목에 표시됩니다.",
+    "ar": "تُبلغ اللوحة عن حرارة شريحتها، ويعرضها التطبيق ضمن اللوحة والبرنامج الثابت."
+  },
+  "1.0": {
+    "en": "First published firmware: a Bluetooth proxy for LINAK beds, with a diagnostics page on the board itself.",
+    "no": "Første publiserte firmware: en Bluetooth-proxy for LINAK-senger, med en diagnoseside på selve kortet.",
+    "nl": "Eerste gepubliceerde firmware: een Bluetooth-proxy voor LINAK-bedden, met een diagnosepagina op het bord zelf.",
+    "de": "Erste veröffentlichte Firmware: ein Bluetooth-Proxy für LINAK-Betten, mit einer Diagnoseseite auf der Platine selbst.",
+    "fr": "Premier micrologiciel publié : un proxy Bluetooth pour les lits LINAK, avec une page de diagnostic sur la carte même.",
+    "it": "Primo firmware pubblicato: un proxy Bluetooth per i letti LINAK, con una pagina di diagnostica sulla scheda stessa.",
+    "es": "Primer firmware publicado: un proxy Bluetooth para camas LINAK, con una página de diagnóstico en la propia placa.",
+    "pl": "Pierwszy opublikowany firmware: proxy Bluetooth dla łóżek LINAK, ze stroną diagnostyczną na samej płytce.",
+    "da": "Første udgivne firmware: en Bluetooth-proxy til LINAK-senge, med en diagnoseside på selve printet.",
+    "sv": "Första publicerade firmware: en Bluetooth-proxy för LINAK-sängar, med en diagnossida på själva kortet.",
+    "ru": "Первая опубликованная прошивка: Bluetooth-прокси для кроватей LINAK со страницей диагностики на самой плате.",
+    "ko": "첫 배포 펌웨어: LINAK 침대용 블루투스 프록시이며, 보드 자체에 진단 페이지가 있습니다.",
+    "ar": "أول برنامج ثابت منشور: وكيل بلوتوث لأسرّة LINAK، مع صفحة تشخيص على اللوحة نفسها."
+  }
+}

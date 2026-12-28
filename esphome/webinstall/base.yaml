@@ -22,7 +22,12 @@ esphome:
   friendly_name: LINAK Bed Proxy
   project:
     name: torp93.linak_bed_proxy
-    version: "1.0"
+    # Bump this on every change to the firmware, and add an entry with the same
+    # number to webinstall/changelog.json. The app compares this version with the
+    # one the board reports, so a change that leaves it alone is a change nobody
+    # is ever offered: the app keeps saying the board is up to date. The build
+    # fails if changelog.json has no entry for this number.
+    version: "1.1"
 
 logger:
   level: INFO

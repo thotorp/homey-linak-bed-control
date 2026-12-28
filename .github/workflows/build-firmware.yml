@@ -41,6 +41,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # A firmware change that leaves project.version alone is a change nobody is
+      # ever offered: the app compares that number with the one the board reports,
+      # and says "up to date" forever. Fails here, before the 15 min compile.
+      - name: Check the version has a changelog entry
+        run: node webinstall/check-version.mjs
+
       # Bump the version segment to force a rebuild (e.g. to pick up a newer
       # ESPHome). A page/text change does not touch esphome/webinstall/, so the
       # key is unchanged and the compile is skipped.
@@ -82,6 +88,7 @@ jobs:
         run: |
           mkdir -p site/firmware
           cp webinstall/index.html site/index.html
+          cp webinstall/changelog.json site/changelog.json
           manifests=()
           for dir in linak-bed-proxy-*; do
             [ -d "$dir" ] || continue
@@ -92,6 +99,8 @@ jobs:
             echo "No firmware found — cache miss and no build ran"; exit 1
           fi
           node webinstall/merge-manifests.mjs "${manifests[@]}" > site/firmware/manifest.json
+          # The last three versions, so the app can go back to one.
+          node webinstall/keep-versions.mjs site/firmware https://thotorp.github.io/homey-linak-bed-control/firmware/ 3
           echo "Combined manifest:"
           cat site/firmware/manifest.json
           echo "Published firmware files:"
