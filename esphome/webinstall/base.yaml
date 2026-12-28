@@ -28,7 +28,7 @@ esphome:
     # one the board reports, so a change that leaves it alone is a change nobody
     # is ever offered: the app keeps saying the board is up to date. The build
     # fails if changelog.json has no entry for this number.
-    version: "1.5"
+    version: "1.6"
 
 logger:
   level: INFO
@@ -77,6 +77,11 @@ improv_serial:
 web_server:
   port: 80
   version: 3
+  # The addresses below arrive as plain text, because the web server has no
+  # link entity and takes no custom HTML. This turns them into anchors once
+  # the page has rendered. js_include is not tied to version 2: the generated
+  # index loads /0.js whatever the version, alongside the CDN bundle.
+  js_include: web_server.js
 
 esp32_ble_tracker:
   id: ble_tracker_id
@@ -217,12 +222,29 @@ text_sensor:
     lambda: 'return {ESPHOME_PROJECT_VERSION};'
     update_interval: 6h
 
-  # Where that firmware comes from, next to the OTA Update form: the page the
-  # .bin files are published on. The web server cannot take custom HTML, so this
-  # is a row rather than a link, but it is the address you need.
+  # The addresses worth having next to the OTA Update form. The web server
+  # cannot take custom HTML, so these are rows to copy rather than links.
+  #
+  # The first one is the only one that matters when the form is open: it is the
+  # page the .ota.bin files are published on, which is what the form takes.
   - platform: template
-    name: "Bed Proxy Firmware Page"
-    lambda: 'return {"https://thotorp.github.io/homey-linak-bed-control/"};'
+    name: "Bed Proxy Firmware Files"
+    lambda: 'return {"https://thotorp.github.io/homey-linak-bed-control/#firmware"};'
+    update_interval: 6h
+
+  - platform: template
+    name: "Bed Proxy Project Page"
+    lambda: 'return {"https://github.com/thotorp/homey-linak-bed-control"};'
+    update_interval: 6h
+
+  - platform: template
+    name: "Bed Proxy Homey App"
+    lambda: 'return {"https://homey.app/en-us/app/com.thomastorp.linak-bed/"};'
+    update_interval: 6h
+
+  - platform: template
+    name: "Bed Proxy Homey App Test"
+    lambda: 'return {"https://homey.app/en-us/app/com.thomastorp.linak-bed/test/"};'
     update_interval: 6h
 
   # Which bed the signal above came from. Published together with it, never

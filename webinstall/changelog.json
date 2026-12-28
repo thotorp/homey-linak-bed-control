@@ -1,4 +1,19 @@
 {
+  "1.6": {
+    "en": "The board's own page now lists where to get the firmware files, the project page, and the app on Homey, next to the OTA Update form. The install page has a Firmware section where every published version can be downloaded with its list of changes. The addresses are clickable.",
+    "no": "Kortets egen side viser nå hvor firmwarefilene hentes, prosjektsiden og appen på Homey, ved siden av OTA Update. Installasjonssiden har fått en firmwaredel der hver publiserte versjon kan lastes ned sammen med endringene sine. Adressene er klikkbare.",
+    "nl": "De eigen pagina van het bord toont nu waar de firmwarebestanden te vinden zijn, de projectpagina en de app op Homey, naast het OTA Update-formulier. De installatiepagina heeft een firmwaregedeelte waar elke gepubliceerde versie met haar wijzigingen kan worden gedownload. De adressen zijn klikbaar.",
+    "de": "Die eigene Seite der Platine zeigt jetzt neben dem OTA-Update-Formular, wo die Firmwaredateien liegen, die Projektseite und die App auf Homey. Die Installationsseite hat einen Firmwarebereich, in dem jede veröffentlichte Version samt ihren Änderungen heruntergeladen werden kann. Die Adressen sind anklickbar.",
+    "fr": "La page de la carte indique désormais où trouver les fichiers du micrologiciel, la page du projet et l'application sur Homey, à côté du formulaire OTA Update. La page d'installation a une section Micrologiciel où chaque version publiée se télécharge avec la liste de ses changements. Les adresses sont cliquables.",
+    "it": "La pagina della scheda ora indica dove trovare i file del firmware, la pagina del progetto e l'app su Homey, accanto al modulo OTA Update. La pagina di installazione ha una sezione Firmware dove ogni versione pubblicata si scarica con l'elenco delle modifiche. Gli indirizzi sono cliccabili.",
+    "es": "La página de la placa ahora indica dónde conseguir los archivos de firmware, la página del proyecto y la aplicación en Homey, junto al formulario OTA Update. La página de instalación tiene una sección de firmware donde cada versión publicada puede descargarse con su lista de cambios. Las direcciones son clicables.",
+    "pl": "Własna strona płytki pokazuje teraz, gdzie znaleźć pliki firmware, stronę projektu i aplikację w Homey, obok formularza OTA Update. Strona instalacyjna ma sekcję firmware, gdzie każdą opublikowaną wersję można pobrać wraz z listą zmian. Adresy są klikalne.",
+    "da": "Printets egen side viser nu, hvor firmwarefilerne hentes, projektsiden og appen på Homey, ved siden af OTA Update-formularen. Installationssiden har fået et firmwareafsnit, hvor hver udgivet version kan hentes sammen med sine ændringer. Adresserne kan klikkes.",
+    "sv": "Kortets egen sida visar nu var firmwarefilerna finns, projektsidan och appen på Homey, bredvid OTA Update-formuläret. Installationssidan har fått en firmwaredel där varje publicerad version kan laddas ner med sina ändringar. Adresserna går att klicka på.",
+    "ru": "Собственная страница платы теперь показывает рядом с формой OTA Update, где взять файлы прошивки, страницу проекта и приложение в Homey. На странице установки появился раздел прошивок, где каждую опубликованную версию можно скачать вместе со списком изменений. Адреса кликабельны.",
+    "ko": "보드 자체 페이지의 OTA Update 옆에 펌웨어 파일 위치, 프로젝트 페이지, Homey 앱 주소가 표시됩니다. 설치 페이지에는 배포된 모든 버전을 변경 내역과 함께 내려받을 수 있는 펌웨어 섹션이 생겼습니다. 주소는 클릭할 수 있습니다.",
+    "ar": "تعرض صفحة اللوحة الآن، بجانب نموذج OTA Update، مكان ملفات البرنامج الثابت وصفحة المشروع والتطبيق على Homey. وأصبح لصفحة التثبيت قسم للبرنامج الثابت يمكن فيه تنزيل كل إصدار منشور مع قائمة تغييراته. والعناوين قابلة للنقر."
+  },
   "1.5": {
     "en": "The board's own page now shows how strong the nearest bed is, and which bed it is.",
     "no": "Kortets egen side viser nå hvor sterkt signalet fra nærmeste seng er, og hvilken seng det er.",

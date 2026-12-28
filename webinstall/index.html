@@ -36,6 +36,16 @@
     .browser { font-size: 0.88em; opacity: 0.75; text-align: center; margin-top: 8px; }
     a { color: #0b6aa3; }
     code { font-size: 0.92em; }
+    .fw { background: #fff; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px;
+          padding: 14px 16px; margin: 14px 0; }
+    .fw h3 { margin: 0 0 2px; font-size: 1em; }
+    .fw .on-page { font-size: 0.8em; font-weight: 600; color: #004B76; }
+    .fw p { margin: 6px 0 10px; font-size: 0.92em; }
+    .fw .files a { display: inline-block; margin: 0 14px 0 0; font-size: 0.9em; }
+    @media (prefers-color-scheme: dark) {
+      .fw { background: #1f2126; border-color: rgba(255,255,255,0.12); }
+      .fw .on-page { color: #5fb0e0; }
+    }
     footer { margin-top: 40px; font-size: 0.85em; opacity: 0.7; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 16px; }
     @media (prefers-color-scheme: dark) {
       body { color: #e8e9ec; background: #17181c; }
@@ -122,6 +132,21 @@
       app's Repair screen on each bed lets you do that without re-pairing.
     </div>
 
+    <h2 id="firmware">Firmware</h2>
+    <p>
+      Every version this page still holds, newest first. The
+      <code>.ota.bin</code> file is what the board's own <strong>OTA Update</strong>
+      form takes: open <code>http://&lt;the board's address&gt;/</code>, choose the
+      file for your chip, and press Update. Pick the chip the board actually is —
+      the wrong one will not run, and recovering from that needs a USB cable.
+    </p>
+    <p>
+      The Homey app can do all of this for you, including going back to an
+      earlier version, under <em>Board and firmware</em> in the app's settings.
+      This page is for doing it by hand.
+    </p>
+    <div id="fw-list"><p>Loading…</p></div>
+
     <h2>Placement</h2>
     <p>
       Put the board within a few metres of the bed, with as little concrete and
@@ -139,5 +164,55 @@
   </div>
 
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+
+  <script>
+    // The list is built from the same files the Homey app reads, so the two can
+    // never disagree: versions.json for what is kept, each version's own
+    // manifest for the file names, and changelog.json for the text.
+    (function () {
+      const out = document.getElementById('fw-list');
+      const escape = (value) => String(value).replace(/[&<>"]/g,
+        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+      const tag = String(navigator.language || 'en').toLowerCase().slice(0, 2);
+      const language = (tag === 'nb' || tag === 'nn') ? 'no' : tag;
+
+      const asJson = (url) => fetch(url, { cache: 'no-cache' })
+        .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+
+      Promise.all([
+        asJson('firmware/versions.json'),
+        asJson('changelog.json'),
+        asJson('firmware/manifest.json'),
+      ]).then(([list, log, live]) => {
+        const versions = (list && list.versions) || [];
+        if (!versions.length) {
+          out.innerHTML = '<p>No firmware is published yet.</p>';
+          return;
+        }
+        return Promise.all(versions.map((v) => asJson('firmware/' + v + '/manifest.json')
+          .then((m) => ({ version: v, manifest: m }))))
+          .then((found) => render(found, log || {}, live));
+      });
+
+      function render(found, log, live) {
+        const newest = live && live.version;
+        out.innerHTML = found.map(({ version, manifest }) => {
+          const entry = log[version] || {};
+          const text = entry[language] || entry.en || '';
+          const builds = (manifest && manifest.builds) || [];
+          const files = builds.filter((b) => b.ota && b.ota.path).map((b) =>
+            '<a href="firmware/' + encodeURIComponent(version) + '/' + encodeURIComponent(b.ota.path) + '">'
+            + escape(b.chipFamily) + '</a>').join('');
+          return '<div class="fw"><h3>' + escape(version)
+            + (version === newest ? ' <span class="on-page">newest</span>' : '') + '</h3>'
+            + (text ? '<p>' + escape(text) + '</p>' : '')
+            + (files ? '<div class="files">' + files + '</div>'
+              : '<p>No download for this version.</p>')
+            + '</div>';
+        }).join('');
+      }
+    })();
+  </script>
 </body>
 </html>
