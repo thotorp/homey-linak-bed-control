@@ -178,18 +178,18 @@
     "sv": "Belysningen under sängen kan nu läggas till för alla sängar samtidigt. Inställningarna listar varje säng med den Bluetooth-signal den senast hade, och vad varje publicerad firmwareversion ändrade. En uppdatering frågar nu innan den installerar, varnar när den valda versionen är äldre än den på kortet, och kan lägga tillbaka samma version om en uppladdning avbröts. Parkoppling, reparation och inställningssidan visade engelska på en Homey inställd på ett annat språk; de följer nu Homeyns språk. Sängarnas signal kan mätas på nytt från inställningarna, och två nya Flow-kort körs när ny firmware till proxyn finns och när proxyn har uppdaterats. Felmeddelanden på knappar och i Flow, och texten i Flow-taggarna, följer nu också Homeyns språk. Stopp avslutar nu också ett Flow som håller på att köra sängen till en position eller lägga den plant."
   },
   "1.0.45": {
-    "en": "Adding a bed now starts with links you can press: the firmware installer, the project on GitHub and the app's page.",
-    "no": "Når du legger til en seng, er det nå lenker du kan trykke på til firmware-installeren, prosjektet på GitHub og appens side.",
-    "ar": "عند إضافة سرير تظهر الآن روابط يمكن الضغط عليها إلى مثبِّت البرنامج الثابت والمشروع على GitHub وصفحة التطبيق.",
-    "da": "Når du tilføjer en seng, er der nu links, du kan trykke på, til firmwareinstallationen, projektet på GitHub og appens side.",
-    "de": "Beim Hinzufügen eines Betts gibt es jetzt anklickbare Links zum Firmware-Installer, zum Projekt auf GitHub und zur Seite der App.",
-    "es": "Al añadir una cama ahora hay enlaces que puedes pulsar: el instalador de firmware, el proyecto en GitHub y la página de la app.",
-    "fr": "L'ajout d'un lit propose maintenant des liens cliquables vers l'installateur de firmware, le projet sur GitHub et la page de l'application.",
-    "it": "Quando aggiungi un letto ora trovi link da premere per l'installer del firmware, il progetto su GitHub e la pagina dell'app.",
-    "ko": "침대를 추가할 때 이제 펌웨어 설치 프로그램, GitHub 프로젝트, 앱 페이지로 가는 링크를 누를 수 있습니다.",
-    "nl": "Bij het toevoegen van een bed staan er nu links waarop je kunt drukken: de firmware-installer, het project op GitHub en de pagina van de app.",
-    "pl": "Podczas dodawania łóżka są teraz linki, które można nacisnąć: do instalatora firmware, projektu na GitHub i strony aplikacji.",
-    "ru": "При добавлении кровати теперь есть нажимаемые ссылки на установщик прошивки, проект на GitHub и страницу приложения.",
-    "sv": "När du lägger till en säng finns nu länkar att trycka på till firmwareinstallationen, projektet på GitHub och appens sida."
+    "en": "Adding a bed now starts with links you can press: the firmware installer, the project on GitHub and the app's page. The proxy address is now also in the settings of each bed, and firmware updates are under Repair on the bed.",
+    "no": "Når du legger til en seng, er det nå lenker du kan trykke på til firmware-installeren, prosjektet på GitHub og appens side. Proxy-adressen ligger nå også i innstillingene til hver seng, og firmware-oppdatering ligger under «Prøv å reparere» på sengen.",
+    "ar": "عند إضافة سرير تظهر الآن روابط يمكن الضغط عليها إلى مثبِّت البرنامج الثابت والمشروع على GitHub وصفحة التطبيق. أصبح عنوان الوكيل موجودًا أيضًا في إعدادات كل سرير، وتحديث البرنامج الثابت موجود ضمن إصلاح السرير.",
+    "da": "Når du tilføjer en seng, er der nu links, du kan trykke på, til firmwareinstallationen, projektet på GitHub og appens side. Proxyens adresse findes nu også i indstillingerne for hver seng, og firmwareopdatering ligger under reparation af sengen.",
+    "de": "Beim Hinzufügen eines Betts gibt es jetzt anklickbare Links zum Firmware-Installer, zum Projekt auf GitHub und zur Seite der App. Die Proxy-Adresse steht jetzt auch in den Einstellungen jedes Betts, und Firmware-Updates findest du beim Bett unter Reparieren.",
+    "es": "Al añadir una cama ahora hay enlaces que puedes pulsar: el instalador de firmware, el proyecto en GitHub y la página de la app. La dirección del proxy ahora también está en los ajustes de cada cama, y la actualización del firmware está en la reparación de la cama.",
+    "fr": "L'ajout d'un lit propose maintenant des liens cliquables vers l'installateur de firmware, le projet sur GitHub et la page de l'application. L'adresse du proxy figure maintenant aussi dans les réglages de chaque lit, et la mise à jour du firmware se trouve dans la réparation du lit.",
+    "it": "Quando aggiungi un letto ora trovi link da premere per l'installer del firmware, il progetto su GitHub e la pagina dell'app. L'indirizzo del proxy ora è anche nelle impostazioni di ogni letto, e l'aggiornamento del firmware è nella riparazione del letto.",
+    "ko": "침대를 추가할 때 이제 펌웨어 설치 프로그램, GitHub 프로젝트, 앱 페이지로 가는 링크를 누를 수 있습니다. 이제 프록시 주소가 각 침대의 설정에도 있으며, 펌웨어 업데이트는 침대의 복구 메뉴에 있습니다.",
+    "nl": "Bij het toevoegen van een bed staan er nu links waarop je kunt drukken: de firmware-installer, het project op GitHub en de pagina van de app. Het proxy-adres staat nu ook in de instellingen van elk bed, en firmware-updates staan onder repareren bij het bed.",
+    "pl": "Podczas dodawania łóżka są teraz linki, które można nacisnąć: do instalatora firmware, projektu na GitHub i strony aplikacji. Adres proxy jest teraz także w ustawieniach każdego łóżka, a aktualizacja firmware jest w naprawie łóżka.",
+    "ru": "При добавлении кровати теперь есть нажимаемые ссылки на установщик прошивки, проект на GitHub и страницу приложения. Адрес прокси теперь есть и в настройках каждой кровати, а обновление прошивки находится в разделе восстановления кровати.",
+    "sv": "När du lägger till en säng finns nu länkar att trycka på till firmwareinstallationen, projektet på GitHub och appens sida. Proxyns adress finns nu även i inställningarna för varje säng, och firmwareuppdatering finns under reparation av sängen."
   }
 }

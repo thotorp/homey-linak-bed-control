@@ -2327,11 +2327,115 @@
               "value": ""
             }
           ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Bluetooth proxy",
+            "no": "Bluetooth-proxy",
+            "ar": "وكيل بلوتوث",
+            "da": "Bluetooth-proxy",
+            "de": "Bluetooth-Proxy",
+            "es": "Proxy Bluetooth",
+            "fr": "Proxy Bluetooth",
+            "it": "Proxy Bluetooth",
+            "ko": "Bluetooth 프록시",
+            "nl": "Bluetooth-proxy",
+            "pl": "Proxy Bluetooth",
+            "ru": "Прокси Bluetooth",
+            "sv": "Bluetooth-proxy"
+          },
+          "children": [
+            {
+              "id": "proxyHost",
+              "type": "text",
+              "label": {
+                "en": "Proxy address",
+                "no": "Proxy-adresse",
+                "ar": "عنوان الوكيل",
+                "da": "Proxyens adresse",
+                "de": "Proxy-Adresse",
+                "es": "Dirección del proxy",
+                "fr": "Adresse du proxy",
+                "it": "Indirizzo del proxy",
+                "ko": "프록시 주소",
+                "nl": "Proxy-adres",
+                "pl": "Adres proxy",
+                "ru": "Адрес прокси",
+                "sv": "Proxyns adress"
+              },
+              "hint": {
+                "en": "The address of the ESP32 near the bed. All beds in the app use the same one, so a change here applies to all of them. Use a fixed IP so it does not move.",
+                "no": "Adressen til ESP32-en ved sengen. Alle sengene i appen bruker den samme, så en endring her gjelder for alle. Bruk fast IP så den ikke flytter seg.",
+                "ar": "عنوان وحدة ESP32 القريبة من السرير. تستخدم كل الأسرّة في التطبيق الوحدة نفسها، لذلك يسري أي تغيير هنا عليها جميعًا. استخدم عنوان IP ثابتًا كي لا يتغير.",
+                "da": "Adressen på ESP32'en ved sengen. Alle senge i appen bruger den samme, så en ændring her gælder for dem alle. Brug fast IP, så den ikke flytter sig.",
+                "de": "Die Adresse des ESP32 beim Bett. Alle Betten in der App nutzen denselben, eine Änderung hier gilt also für alle. Nimm eine feste IP, damit sie sich nicht ändert.",
+                "es": "La dirección del ESP32 que está cerca de la cama. Todas las camas de la app usan el mismo, así que un cambio aquí vale para todas. Usa una IP fija para que no cambie.",
+                "fr": "L'adresse de l'ESP32 placé près du lit. Tous les lits de l'application utilisent le même, un changement ici vaut donc pour tous. Utilisez une IP fixe pour qu'elle ne change pas.",
+                "it": "L'indirizzo dell'ESP32 vicino al letto. Tutti i letti nell'app usano lo stesso, quindi una modifica qui vale per tutti. Usa un IP fisso perché non cambi.",
+                "ko": "침대 근처에 있는 ESP32의 주소입니다. 앱의 모든 침대가 같은 ESP32를 사용하므로 여기서 바꾸면 모두에 적용됩니다. 주소가 바뀌지 않도록 고정 IP를 사용하세요.",
+                "nl": "Het adres van de ESP32 bij het bed. Alle bedden in de app gebruiken dezelfde, dus een wijziging hier geldt voor allemaal. Gebruik een vast IP-adres zodat het niet verandert.",
+                "pl": "Adres ESP32 przy łóżku. Wszystkie łóżka w aplikacji korzystają z tego samego, więc zmiana tutaj dotyczy wszystkich. Użyj stałego IP, aby się nie zmieniał.",
+                "ru": "Адрес ESP32 рядом с кроватью. Все кровати в приложении используют один и тот же, поэтому изменение здесь действует для всех. Используйте фиксированный IP, чтобы он не менялся.",
+                "sv": "Adressen till ESP32 vid sängen. Alla sängar i appen använder samma, så en ändring här gäller för alla. Använd fast IP så att den inte flyttar sig."
+              },
+              "value": ""
+            },
+            {
+              "id": "proxyPort",
+              "type": "number",
+              "label": {
+                "en": "Port (native API, normally 6053)",
+                "no": "Port (native API, normalt 6053)",
+                "ar": "المنفذ (واجهة API الأصلية، عادة 6053)",
+                "da": "Port (native API, normalt 6053)",
+                "de": "Port (Native API, normalerweise 6053)",
+                "es": "Puerto (API nativa, normalmente 6053)",
+                "fr": "Port (API native, normalement 6053)",
+                "it": "Porta (API nativa, di norma 6053)",
+                "ko": "포트 (네이티브 API, 보통 6053)",
+                "nl": "Poort (native API, normaal 6053)",
+                "pl": "Port (natywne API, zwykle 6053)",
+                "ru": "Порт (нативный API, обычно 6053)",
+                "sv": "Port (native API, normalt 6053)"
+              },
+              "value": 6053,
+              "min": 1,
+              "max": 65535,
+              "step": 1
+            },
+            {
+              "id": "proxyKey",
+              "type": "password",
+              "label": {
+                "en": "Encryption key (leave empty if the proxy does not use one)",
+                "no": "Krypteringsnøkkel (la stå tom hvis proxyen ikke bruker en)",
+                "ar": "مفتاح التشفير (اتركه فارغًا إذا كان الوكيل لا يستخدم مفتاحًا)",
+                "da": "Krypteringsnøgle (lad stå tom, hvis proxyen ikke bruger en)",
+                "de": "Verschlüsselungsschlüssel (leer lassen, wenn der Proxy keinen nutzt)",
+                "es": "Clave de cifrado (déjala vacía si el proxy no usa ninguna)",
+                "fr": "Clé de chiffrement (laissez vide si le proxy n'en utilise pas)",
+                "it": "Chiave di cifratura (lascia vuoto se il proxy non ne usa una)",
+                "ko": "암호화 키 (프록시가 쓰지 않으면 비워 두세요)",
+                "nl": "Encryptiesleutel (leeg laten als de proxy er geen gebruikt)",
+                "pl": "Klucz szyfrowania (zostaw puste, jeśli proxy go nie używa)",
+                "ru": "Ключ шифрования (оставьте пустым, если прокси его не использует)",
+                "sv": "Krypteringsnyckel (lämna tom om proxyn inte använder någon)"
+              },
+              "value": ""
+            }
+          ]
         }
       ],
       "repair": [
         {
           "id": "connection"
+        },
+        {
+          "id": "firmware",
+          "navigation": {
+            "prev": "connection"
+          }
         }
       ],
       "capabilitiesOptions": {

@@ -35,9 +35,9 @@ dependency on the LINAK app.
 - **Both beds.** One device drives every paired bed in parallel.
 - **Under-bed light.** Its own device, used like any other lamp.
 - **Easy installation.** Flash the ESP32 from your browser. No ESPHome or command line.
-- **Firmware updates from Homey.** The app settings show the board's version, WiFi signal and
-  temperature, and can install a new version, go back to an earlier one, or update by itself at
-  an hour you choose, in the time zone of your Homey.
+- **Firmware updates from Homey.** Repair on a bed, and the app settings, show the board's
+  version, WiFi signal and temperature, and can install a new version, go back to an earlier
+  one, or update by itself at an hour you choose, in the time zone of your Homey.
 - **Thirteen languages.** The app, its error messages and the install page follow your language.
 - **Shares an existing ESP32.** Encrypted ESPHome nodes are supported, so one that already
   serves Home Assistant can be used as it is.
@@ -83,8 +83,9 @@ reconnects freely afterwards.
 
 Pairing asks for the ESP32's address as its first step, with a **Test
 connection** button that verifies the node is reachable and has
-`bluetooth_proxy` enabled. The same address is in app settings afterwards, if
-the proxy ever moves.
+`bluetooth_proxy` enabled. If the proxy ever moves, change the address in the
+settings of a bed, under Repair, or in the app settings. It is one address for
+all beds, so it changes everywhere.
 
 **Encrypted API.** If the proxy has an `api: encryption: key:` line, paste that
 key into the field below the port. Leave it empty for a plaintext node, which

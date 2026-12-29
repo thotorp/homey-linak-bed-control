@@ -1,0 +1,1144 @@
+<!--
+  "Board and firmware" under Repair on a bed.
+
+  BUILT by tools/build-firmware-view.mjs from settings/index.html. Do not edit it here.
+
+  Homey injects homey.js itself, do not add it here.
+-->
+<style>
+  .lbf { padding: 0 24px 24px; line-height: 1.5; }
+  .lbf p.hint { margin: 0 0 14px; opacity: 0.75; font-size: 0.9em; }
+  .lbf label { display: block; margin: 22px 0 4px; font-weight: 600; font-size: 0.95em; }
+  .lbf .row { display: flex; gap: 10px; margin: 10px 0; align-items: center; }
+  .lbf button, .lbf select { flex: 1; min-width: 0; padding: 10px; font-size: 0.95em; border-radius: 6px;
+                             border: 1px solid rgba(128,128,128,0.4); background: transparent; color: inherit; }
+  .lbf button { cursor: pointer; }
+  .lbf button.primary { background: #004B76; border-color: #004B76; color: #fff; }
+  .lbf button[disabled] { opacity: 0.5; cursor: default; }
+  .lbf .ok { color: #1a8a3c; }
+  .lbf .bad { color: #c0392b; }
+  .lbf .diag { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0;
+               border-bottom: 1px solid rgba(128,128,128,0.2); font-size: 0.9em; }
+  .lbf .diag span { opacity: 0.7; }
+  .lbf .diag b { text-align: right; overflow-wrap: anywhere; }
+  .lbf .verdict { margin: 14px 0 0; }
+  .lbf .bar { height: 8px; border-radius: 4px; background: rgba(128,128,128,0.25); overflow: hidden; margin: 12px 0; }
+  .lbf .bar div { height: 100%; width: 0; background: #004B76; transition: width 0.3s; }
+  .lbf #fwResult .hint { margin: 8px 0 0; }
+  .lbf #fwResult { margin-bottom: 12px; }
+</style>
+
+<div class="lbf">
+  <p class="hint" data-i18n="fwHint">The Bluetooth proxy is an ESP32 running ESPHome.</p>
+  <div class="row">
+    <button id="check" data-i18n="fwCheck">Check board</button>
+    <button id="install" class="primary" style="display:none">Install</button>
+  </div>
+  <div id="fwResult"></div>
+  <div id="fwBar" class="bar" style="display:none"><div id="fwFill"></div></div>
+  <p id="fwClose" class="hint" style="display:none" data-i18n="fwMayClose">You can close this screen. The update goes on.</p>
+  <p id="fwBefore" class="hint" style="display:none" data-i18n="fwBefore">This takes a few minutes.</p>
+
+  <div id="fwAuto" style="display:none">
+    <label for="fwAutoOn" data-i18n="fwAutoTitle">Update by itself</label>
+    <div class="row">
+      <select id="fwAutoOn"></select>
+      <select id="fwAutoHour" style="display:none"></select>
+    </div>
+    <p class="hint" data-i18n="fwAutoHint">The app looks once an hour.</p>
+  </div>
+
+  <div id="fwEarlier" style="display:none">
+    <label data-i18n="fwEarlierTitle">Earlier versions</label>
+    <div id="fwVersions"></div>
+  </div>
+</div>
+
+<script type="application/javascript">
+(function (view) {
+  const STRINGS = {
+    "en": {
+      "fwConfirm": "Install version {version} on the board now?",
+      "fwConfirmBack": "Go back to version {version}? It is older than the one the board runs now.",
+      "fwReinstall": "Install the same version again",
+      "fwLatest": "Newest",
+      "fwMayClose": "You can close this screen. The update goes on.",
+      "fwBefore": "This takes a few minutes. Keep the power to the ESP32 on. The bed cannot be controlled meanwhile. WiFi and the other settings on the board are kept.",
+      "fwAutoTitle": "Update by itself",
+      "fwAutoNo": "Off",
+      "fwAutoYes": "On",
+      "fwAutoAny": "Any time of day",
+      "fwAutoHint": "The app looks once an hour and installs a new version on its own. It never installs while a bed is moving, and it leaves a version alone after three failed attempts. The hour follows the time zone of your Homey.",
+      "fwEarlierTitle": "Earlier versions",
+      "fwInstalledNow": "on the board now",
+      "fwInstallThis": "Install",
+      "fwAutoSaved": "Saved.",
+      "fwTitle": "Board and firmware",
+      "fwHint": "The Bluetooth proxy is an ESP32 running ESPHome. This reads its state and, if it was flashed from this app’s web installer, offers the published firmware. A board running its own build is left alone, so nothing you put in it is lost.",
+      "fwCheck": "Check board",
+      "fwChecking": "Contacting the board…",
+      "fwLooking": "Looking for an update…",
+      "fwBoard": "Board",
+      "fwFirmware": "Firmware",
+      "fwSignal": "WiFi",
+      "fwTemp": "Chip temperature",
+      "fwNoTemp": "not in this firmware",
+      "fwNewer": "Version {latest} is published. The board runs {installed}.",
+      "fwSame": "The board is up to date ({installed}).",
+      "fwAhead": "The board runs {installed}, which is newer than what is published.",
+      "fwOwnBuild": "This board runs its own build, not the published firmware, so it is left alone.",
+      "fwTestBuild": "This board runs a test build, so it is left alone.",
+      "fwChip": "No image is published for this board.",
+      "fwInstall": "Install {version}",
+      "fwWhatsNew": "What is new",
+      "fwDownload": "Downloading…",
+      "fwSend": "Sending to the board…",
+      "fwRestart": "Waiting for the board to come back…",
+      "fwDone": "Done. The board runs {version}.",
+      "fwFail": "The update failed",
+      "err_OFFLINE": "The board did not answer. Check the address and that it has power.",
+      "err_DOWNLOAD": "Could not reach the update page.",
+      "err_NOT_PUBLISHED": "Nothing is published for this board yet.",
+      "err_DAMAGED": "The file that came down was not the one the page names. Nothing was sent to the board.",
+      "err_OTA_LOCKED": "The board wants a password or an encrypted connection for updates, so it cannot be updated from here.",
+      "err_OTA_CONNECT": "Nothing answered on the update port. The board may run firmware built without OTA.",
+      "err_OTA_LOST": "Lost contact while sending. The board keeps the firmware it had.",
+      "err_OTA_REFUSED": "The board refused the image.",
+      "err_OTA_UNCERTAIN": "Lost contact right after the last byte. The board may have taken the image, so check it before trying again.",
+      "err_NOT_BACK": "The board did not come back. Give it a minute, then check it.",
+      "err_NOT_UPDATED": "The board came back on the version it already had.",
+      "err_BUSY": "A bed is moving. Try again when it stands still.",
+      "err_NOT_LOOKED": "Check the board first.",
+      "err_NOT_NEWER": "There is no newer version.",
+      "err_OTHER": "Something went wrong."
+    },
+    "no": {
+      "fwConfirm": "Installere versjon {version} på kortet nå?",
+      "fwConfirmBack": "Gå tilbake til versjon {version}? Den er eldre enn den kortet kjører nå.",
+      "fwReinstall": "Installer samme versjon på nytt",
+      "fwLatest": "Nyeste",
+      "fwMayClose": "Du kan lukke dette vinduet. Oppdateringen går videre.",
+      "fwBefore": "Dette tar noen minutter. La strømmen til ESP32-en stå på. Sengen kan ikke styres imens. WiFi og de andre innstillingene på kortet beholdes.",
+      "fwAutoTitle": "Oppdater av seg selv",
+      "fwAutoNo": "Av",
+      "fwAutoYes": "På",
+      "fwAutoAny": "Når som helst på døgnet",
+      "fwAutoHint": "Appen ser etter én gang i timen og installerer en ny versjon selv. Den installerer aldri mens en seng er i bevegelse, og lar en versjon ligge etter tre mislykkede forsøk. Klokkeslettet følger tidssonen til Homeyen din.",
+      "fwEarlierTitle": "Eldre versjoner",
+      "fwInstalledNow": "på kortet nå",
+      "fwInstallThis": "Installer",
+      "fwAutoSaved": "Lagret.",
+      "fwTitle": "Kortet og firmwaren",
+      "fwHint": "Bluetooth-proxyen er en ESP32 som kjører ESPHome. Her leses tilstanden dens, og er den flashet fra appens egen nettinstallasjon, tilbys den publiserte firmwaren. Et kort som kjører sitt eget bygg får stå i fred, så ingenting du har lagt inn i det går tapt.",
+      "fwCheck": "Sjekk kortet",
+      "fwChecking": "Kontakter kortet…",
+      "fwLooking": "Ser etter oppdatering…",
+      "fwBoard": "Kort",
+      "fwFirmware": "Firmware",
+      "fwSignal": "WiFi",
+      "fwTemp": "Chiptemperatur",
+      "fwNoTemp": "ikke i denne firmwaren",
+      "fwNewer": "Versjon {latest} er publisert. Kortet kjører {installed}.",
+      "fwSame": "Kortet er oppdatert ({installed}).",
+      "fwAhead": "Kortet kjører {installed}, som er nyere enn det som er publisert.",
+      "fwOwnBuild": "Dette kortet kjører sitt eget bygg og ikke den publiserte firmwaren, så det får stå i fred.",
+      "fwTestBuild": "Dette kortet kjører et testbygg, så det får stå i fred.",
+      "fwChip": "Det er ikke publisert noe bilde for dette kortet.",
+      "fwInstall": "Installer {version}",
+      "fwWhatsNew": "Hva som er nytt",
+      "fwDownload": "Laster ned…",
+      "fwSend": "Sender til kortet…",
+      "fwRestart": "Venter på at kortet kommer tilbake…",
+      "fwDone": "Ferdig. Kortet kjører {version}.",
+      "fwFail": "Oppdateringen feilet",
+      "err_OFFLINE": "Kortet svarte ikke. Sjekk adressen og at det har strøm.",
+      "err_DOWNLOAD": "Fikk ikke kontakt med oppdateringssiden.",
+      "err_NOT_PUBLISHED": "Det er ikke publisert noe for dette kortet ennå.",
+      "err_DAMAGED": "Filen som kom ned var ikke den siden navngir. Ingenting ble sendt til kortet.",
+      "err_OTA_LOCKED": "Kortet vil ha passord eller kryptert forbindelse for oppdatering, så det kan ikke oppdateres herfra.",
+      "err_OTA_CONNECT": "Ingenting svarte på oppdateringsporten. Kortet kan kjøre firmware bygget uten OTA.",
+      "err_OTA_LOST": "Mistet kontakten under sendingen. Kortet beholder firmwaren det hadde.",
+      "err_OTA_REFUSED": "Kortet avviste bildet.",
+      "err_OTA_UNCERTAIN": "Mistet kontakten rett etter siste byte. Kortet kan ha tatt imot bildet, så sjekk det før du prøver igjen.",
+      "err_NOT_BACK": "Kortet kom ikke tilbake. Gi det et minutt, og sjekk det så.",
+      "err_NOT_UPDATED": "Kortet kom tilbake på versjonen det allerede hadde.",
+      "err_BUSY": "En seng er i bevegelse. Prøv igjen når den står stille.",
+      "err_NOT_LOOKED": "Sjekk kortet først.",
+      "err_NOT_NEWER": "Det finnes ingen nyere versjon.",
+      "err_OTHER": "Noe gikk galt."
+    },
+    "ar": {
+      "fwConfirm": "تثبيت الإصدار {version} على اللوحة الآن؟",
+      "fwConfirmBack": "العودة إلى الإصدار {version}؟ إنه أقدم من الإصدار الذي تشغّله اللوحة الآن.",
+      "fwReinstall": "أعد تثبيت الإصدار نفسه",
+      "fwLatest": "الأحدث",
+      "fwMayClose": "يمكنك إغلاق هذه النافذة. سيستمر التحديث.",
+      "fwBefore": "يستغرق هذا بضع دقائق. أبقِ التيار واصلًا إلى ESP32. لا يمكن التحكم بالسرير في هذه الأثناء. يُحتفظ بشبكة الواي فاي وبقية إعدادات اللوحة.",
+      "fwAutoTitle": "التحديث تلقائيًا",
+      "fwAutoNo": "إيقاف",
+      "fwAutoYes": "تشغيل",
+      "fwAutoAny": "في أي وقت من اليوم",
+      "fwAutoHint": "يتحقق التطبيق مرة كل ساعة ويثبّت الإصدار الجديد من تلقاء نفسه. ولا يثبّت أبدًا أثناء حركة السرير، ويترك الإصدار بعد ثلاث محاولات فاشلة. تتبع الساعة المنطقة الزمنية لجهاز Homey لديك.",
+      "fwEarlierTitle": "الإصدارات السابقة",
+      "fwInstalledNow": "على اللوحة الآن",
+      "fwInstallThis": "تثبيت",
+      "fwAutoSaved": "تم الحفظ.",
+      "fwTitle": "اللوحة والبرنامج الثابت",
+      "fwHint": "وكيل البلوتوث هو ESP32 يشغّل ESPHome. تُقرأ حالته هنا، وإذا جرى تحميله من مثبّت الويب الخاص بهذا التطبيق فسيُعرض البرنامج الثابت المنشور. أما اللوحة التي تشغّل نسخة خاصة بك فتُترك كما هي، حتى لا يضيع شيء مما وضعته فيها.",
+      "fwCheck": "افحص اللوحة",
+      "fwChecking": "جارٍ الاتصال باللوحة…",
+      "fwLooking": "جارٍ البحث عن تحديث…",
+      "fwBoard": "اللوحة",
+      "fwFirmware": "البرنامج الثابت",
+      "fwSignal": "واي فاي",
+      "fwTemp": "حرارة الشريحة",
+      "fwNoTemp": "غير متوفرة في هذا البرنامج الثابت",
+      "fwNewer": "النسخة {latest} منشورة. اللوحة تشغّل {installed}.",
+      "fwSame": "اللوحة محدَّثة ({installed}).",
+      "fwAhead": "اللوحة تشغّل {installed}، وهي أحدث من المنشور.",
+      "fwOwnBuild": "هذه اللوحة تشغّل نسخة خاصة وليست البرنامج الثابت المنشور، لذلك تُترك كما هي.",
+      "fwTestBuild": "هذه اللوحة تشغّل نسخة اختبارية، لذلك تُترك كما هي.",
+      "fwChip": "لا توجد صورة منشورة لهذه اللوحة.",
+      "fwInstall": "ثبّت {version}",
+      "fwWhatsNew": "ما الجديد",
+      "fwDownload": "جارٍ التنزيل…",
+      "fwSend": "جارٍ الإرسال إلى اللوحة…",
+      "fwRestart": "في انتظار عودة اللوحة…",
+      "fwDone": "تم. اللوحة تشغّل {version}.",
+      "fwFail": "فشل التحديث",
+      "err_OFFLINE": "لم تردّ اللوحة. تحقّق من العنوان ومن وصول الطاقة إليها.",
+      "err_DOWNLOAD": "تعذّر الوصول إلى صفحة التحديث.",
+      "err_NOT_PUBLISHED": "لم يُنشر شيء لهذه اللوحة بعد.",
+      "err_DAMAGED": "الملف الذي وصل ليس الملف الذي تذكره الصفحة. لم يُرسل شيء إلى اللوحة.",
+      "err_OTA_LOCKED": "تطلب اللوحة كلمة مرور أو اتصالاً مشفّراً للتحديث، لذلك لا يمكن تحديثها من هنا.",
+      "err_OTA_CONNECT": "لم يردّ شيء على منفذ التحديث. قد تشغّل اللوحة برنامجاً ثابتاً بُني بدون OTA.",
+      "err_OTA_LOST": "انقطع الاتصال أثناء الإرسال. تحتفظ اللوحة بالبرنامج الثابت الذي كان لديها.",
+      "err_OTA_REFUSED": "رفضت اللوحة الصورة.",
+      "err_OTA_UNCERTAIN": "انقطع الاتصال بعد آخر بايت مباشرة. ربما قبلت اللوحة الصورة، فتحقّق منها قبل المحاولة مجدداً.",
+      "err_NOT_BACK": "لم تعد اللوحة. امنحها دقيقة ثم تحقّق منها.",
+      "err_NOT_UPDATED": "عادت اللوحة بالنسخة نفسها التي كانت لديها.",
+      "err_BUSY": "هناك سرير يتحرّك. أعد المحاولة عندما يتوقف.",
+      "err_NOT_LOOKED": "افحص اللوحة أولاً.",
+      "err_NOT_NEWER": "لا توجد نسخة أحدث.",
+      "err_OTHER": "حدث خطأ ما."
+    },
+    "da": {
+      "fwConfirm": "Installer version {version} på kortet nu?",
+      "fwConfirmBack": "Gå tilbage til version {version}? Den er ældre end den, kortet kører nu.",
+      "fwReinstall": "Installer samme version igen",
+      "fwLatest": "Nyeste",
+      "fwMayClose": "Du kan lukke dette vindue. Opdateringen fortsætter.",
+      "fwBefore": "Det tager et par minutter. Lad strømmen til ESP32'eren blive på. Sengen kan ikke styres imens. Wi-Fi og de øvrige indstillinger på kortet bevares.",
+      "fwAutoTitle": "Opdatér af sig selv",
+      "fwAutoNo": "Fra",
+      "fwAutoYes": "Til",
+      "fwAutoAny": "Når som helst på døgnet",
+      "fwAutoHint": "Appen ser efter én gang i timen og installerer en ny version selv. Den installerer aldrig, mens en seng er i bevægelse, og lader en version ligge efter tre mislykkede forsøg. Klokkeslættet følger tidszonen på din Homey.",
+      "fwEarlierTitle": "Tidligere versioner",
+      "fwInstalledNow": "på kortet nu",
+      "fwInstallThis": "Installér",
+      "fwAutoSaved": "Gemt.",
+      "fwTitle": "Kortet og firmwaren",
+      "fwHint": "Bluetooth-proxyen er en ESP32, der kører ESPHome. Her læses dens tilstand, og er den flashet fra appens egen webinstallation, tilbydes den udgivne firmware. Et kort med sit eget build får lov at være, så intet du har lagt i det går tabt.",
+      "fwCheck": "Tjek kortet",
+      "fwChecking": "Kontakter kortet…",
+      "fwLooking": "Leder efter opdatering…",
+      "fwBoard": "Kort",
+      "fwFirmware": "Firmware",
+      "fwSignal": "WiFi",
+      "fwTemp": "Chiptemperatur",
+      "fwNoTemp": "ikke i denne firmware",
+      "fwNewer": "Version {latest} er udgivet. Kortet kører {installed}.",
+      "fwSame": "Kortet er opdateret ({installed}).",
+      "fwAhead": "Kortet kører {installed}, som er nyere end det udgivne.",
+      "fwOwnBuild": "Dette kort kører sit eget build og ikke den udgivne firmware, så det får lov at være.",
+      "fwTestBuild": "Dette kort kører et testbuild, så det får lov at være.",
+      "fwChip": "Der er ikke udgivet et image til dette kort.",
+      "fwInstall": "Installer {version}",
+      "fwWhatsNew": "Hvad er nyt",
+      "fwDownload": "Henter…",
+      "fwSend": "Sender til kortet…",
+      "fwRestart": "Venter på, at kortet kommer tilbage…",
+      "fwDone": "Færdig. Kortet kører {version}.",
+      "fwFail": "Opdateringen mislykkedes",
+      "err_OFFLINE": "Kortet svarede ikke. Tjek adressen, og at det har strøm.",
+      "err_DOWNLOAD": "Kunne ikke nå opdateringssiden.",
+      "err_NOT_PUBLISHED": "Der er endnu ikke udgivet noget til dette kort.",
+      "err_DAMAGED": "Filen, der kom ned, var ikke den, siden nævner. Der blev ikke sendt noget til kortet.",
+      "err_OTA_LOCKED": "Kortet vil have adgangskode eller krypteret forbindelse til opdatering, så det kan ikke opdateres herfra.",
+      "err_OTA_CONNECT": "Intet svarede på opdateringsporten. Kortet kører måske firmware bygget uden OTA.",
+      "err_OTA_LOST": "Mistede kontakten under afsendelsen. Kortet beholder den firmware, det havde.",
+      "err_OTA_REFUSED": "Kortet afviste imaget.",
+      "err_OTA_UNCERTAIN": "Mistede kontakten lige efter sidste byte. Kortet kan have taget imaget, så tjek det, før du prøver igen.",
+      "err_NOT_BACK": "Kortet kom ikke tilbage. Giv det et minut, og tjek det så.",
+      "err_NOT_UPDATED": "Kortet kom tilbage på den version, det havde i forvejen.",
+      "err_BUSY": "En seng er i bevægelse. Prøv igen, når den står stille.",
+      "err_NOT_LOOKED": "Tjek kortet først.",
+      "err_NOT_NEWER": "Der findes ingen nyere version.",
+      "err_OTHER": "Noget gik galt."
+    },
+    "de": {
+      "fwConfirm": "Version {version} jetzt auf dem Board installieren?",
+      "fwConfirmBack": "Zurück zu Version {version}? Sie ist älter als die, die das Board jetzt ausführt.",
+      "fwReinstall": "Dieselbe Version erneut installieren",
+      "fwLatest": "Neueste",
+      "fwMayClose": "Du kannst dieses Fenster schließen. Die Aktualisierung läuft weiter.",
+      "fwBefore": "Das dauert einige Minuten. Lass den ESP32 am Strom. Das Bett lässt sich währenddessen nicht steuern. WLAN und die übrigen Einstellungen auf dem Board bleiben erhalten.",
+      "fwAutoTitle": "Von selbst aktualisieren",
+      "fwAutoNo": "Aus",
+      "fwAutoYes": "Ein",
+      "fwAutoAny": "Zu jeder Tageszeit",
+      "fwAutoHint": "Die App sieht einmal pro Stunde nach und installiert eine neue Version von selbst. Sie installiert nie, während ein Bett in Bewegung ist, und lässt eine Version nach drei Fehlversuchen liegen. Die Uhrzeit folgt der Zeitzone deines Homey.",
+      "fwEarlierTitle": "Frühere Versionen",
+      "fwInstalledNow": "jetzt auf dem Board",
+      "fwInstallThis": "Installieren",
+      "fwAutoSaved": "Gespeichert.",
+      "fwTitle": "Board und Firmware",
+      "fwHint": "Der Bluetooth-Proxy ist ein ESP32 mit ESPHome. Hier wird sein Zustand gelesen, und wurde er über den Web-Installer dieser App geflasht, wird die veröffentlichte Firmware angeboten. Ein Board mit eigenem Build bleibt unberührt, damit nichts verloren geht, was du hineingebaut hast.",
+      "fwCheck": "Board prüfen",
+      "fwChecking": "Board wird kontaktiert…",
+      "fwLooking": "Suche nach einer Aktualisierung…",
+      "fwBoard": "Board",
+      "fwFirmware": "Firmware",
+      "fwSignal": "WLAN",
+      "fwTemp": "Chip-Temperatur",
+      "fwNoTemp": "in dieser Firmware nicht enthalten",
+      "fwNewer": "Version {latest} ist veröffentlicht. Das Board läuft mit {installed}.",
+      "fwSame": "Das Board ist aktuell ({installed}).",
+      "fwAhead": "Das Board läuft mit {installed} und ist damit neuer als das Veröffentlichte.",
+      "fwOwnBuild": "Dieses Board läuft mit einem eigenen Build statt der veröffentlichten Firmware und bleibt deshalb unberührt.",
+      "fwTestBuild": "Dieses Board läuft mit einem Test-Build und bleibt deshalb unberührt.",
+      "fwChip": "Für dieses Board ist kein Image veröffentlicht.",
+      "fwInstall": "{version} installieren",
+      "fwWhatsNew": "Was ist neu",
+      "fwDownload": "Wird heruntergeladen…",
+      "fwSend": "Wird an das Board gesendet…",
+      "fwRestart": "Warte darauf, dass das Board zurückkommt…",
+      "fwDone": "Fertig. Das Board läuft mit {version}.",
+      "fwFail": "Die Aktualisierung ist fehlgeschlagen",
+      "err_OFFLINE": "Das Board hat nicht geantwortet. Prüfe die Adresse und ob es Strom hat.",
+      "err_DOWNLOAD": "Die Update-Seite war nicht erreichbar.",
+      "err_NOT_PUBLISHED": "Für dieses Board ist noch nichts veröffentlicht.",
+      "err_DAMAGED": "Die heruntergeladene Datei war nicht die, die die Seite nennt. An das Board wurde nichts gesendet.",
+      "err_OTA_LOCKED": "Das Board verlangt für Aktualisierungen ein Passwort oder eine verschlüsselte Verbindung und kann von hier aus nicht aktualisiert werden.",
+      "err_OTA_CONNECT": "Auf dem Update-Port hat nichts geantwortet. Das Board läuft womöglich mit einer Firmware ohne OTA.",
+      "err_OTA_LOST": "Die Verbindung ging beim Senden verloren. Das Board behält seine bisherige Firmware.",
+      "err_OTA_REFUSED": "Das Board hat das Image abgelehnt.",
+      "err_OTA_UNCERTAIN": "Die Verbindung ging direkt nach dem letzten Byte verloren. Das Board hat das Image möglicherweise übernommen, prüfe es vor einem neuen Versuch.",
+      "err_NOT_BACK": "Das Board ist nicht zurückgekommen. Gib ihm eine Minute und prüfe es dann.",
+      "err_NOT_UPDATED": "Das Board kam mit der Version zurück, die es schon hatte.",
+      "err_BUSY": "Ein Bett bewegt sich gerade. Versuche es erneut, wenn es stillsteht.",
+      "err_NOT_LOOKED": "Prüfe zuerst das Board.",
+      "err_NOT_NEWER": "Es gibt keine neuere Version.",
+      "err_OTHER": "Etwas ist schiefgelaufen."
+    },
+    "es": {
+      "fwConfirm": "¿Instalar la versión {version} en la placa ahora?",
+      "fwConfirmBack": "¿Volver a la versión {version}? Es más antigua que la que ejecuta la placa ahora.",
+      "fwReinstall": "Instalar de nuevo la misma versión",
+      "fwLatest": "La más reciente",
+      "fwMayClose": "Puedes cerrar esta ventana. La actualización sigue.",
+      "fwBefore": "Esto tarda unos minutos. Deja el ESP32 con corriente. Mientras tanto la cama no se puede controlar. El wifi y los demás ajustes de la placa se conservan.",
+      "fwAutoTitle": "Actualizar por sí sola",
+      "fwAutoNo": "Apagado",
+      "fwAutoYes": "Encendido",
+      "fwAutoAny": "A cualquier hora del día",
+      "fwAutoHint": "La aplicación mira una vez por hora e instala una versión nueva por su cuenta. Nunca instala mientras una cama está en movimiento, y deja en paz una versión tras tres intentos fallidos. La hora sigue la zona horaria de tu Homey.",
+      "fwEarlierTitle": "Versiones anteriores",
+      "fwInstalledNow": "ahora en la placa",
+      "fwInstallThis": "Instalar",
+      "fwAutoSaved": "Guardado.",
+      "fwTitle": "La placa y el firmware",
+      "fwHint": "El proxy Bluetooth es un ESP32 con ESPHome. Aquí se lee su estado y, si se grabó desde el instalador web de esta app, se ofrece el firmware publicado. Una placa con su propia compilación se deja en paz, para que no se pierda nada de lo que hayas puesto en ella.",
+      "fwCheck": "Comprobar la placa",
+      "fwChecking": "Contactando con la placa…",
+      "fwLooking": "Buscando una actualización…",
+      "fwBoard": "Placa",
+      "fwFirmware": "Firmware",
+      "fwSignal": "wifi",
+      "fwTemp": "Temperatura del chip",
+      "fwNoTemp": "no está en este firmware",
+      "fwNewer": "La versión {latest} está publicada. La placa ejecuta {installed}.",
+      "fwSame": "La placa está actualizada ({installed}).",
+      "fwAhead": "La placa ejecuta {installed}, más reciente que lo publicado.",
+      "fwOwnBuild": "Esta placa ejecuta su propia compilación y no el firmware publicado, así que se deja en paz.",
+      "fwTestBuild": "Esta placa ejecuta una compilación de prueba, así que se deja en paz.",
+      "fwChip": "No hay imagen publicada para esta placa.",
+      "fwInstall": "Instalar {version}",
+      "fwWhatsNew": "Novedades",
+      "fwDownload": "Descargando…",
+      "fwSend": "Enviando a la placa…",
+      "fwRestart": "Esperando a que la placa vuelva…",
+      "fwDone": "Listo. La placa ejecuta {version}.",
+      "fwFail": "La actualización ha fallado",
+      "err_OFFLINE": "La placa no respondió. Comprueba la dirección y que tenga corriente.",
+      "err_DOWNLOAD": "No se pudo acceder a la página de actualización.",
+      "err_NOT_PUBLISHED": "Todavía no hay nada publicado para esta placa.",
+      "err_DAMAGED": "El archivo descargado no era el que indica la página. No se envió nada a la placa.",
+      "err_OTA_LOCKED": "La placa pide contraseña o conexión cifrada para actualizar, así que no se puede actualizar desde aquí.",
+      "err_OTA_CONNECT": "Nada respondió en el puerto de actualización. Puede que la placa ejecute firmware compilado sin OTA.",
+      "err_OTA_LOST": "Se perdió el contacto durante el envío. La placa conserva el firmware que tenía.",
+      "err_OTA_REFUSED": "La placa rechazó la imagen.",
+      "err_OTA_UNCERTAIN": "Se perdió el contacto justo después del último byte. Puede que la placa haya aceptado la imagen: compruébala antes de volver a intentarlo.",
+      "err_NOT_BACK": "La placa no volvió. Dale un minuto y compruébala.",
+      "err_NOT_UPDATED": "La placa volvió con la versión que ya tenía.",
+      "err_BUSY": "Una cama está en movimiento. Inténtalo de nuevo cuando esté quieta.",
+      "err_NOT_LOOKED": "Comprueba primero la placa.",
+      "err_NOT_NEWER": "No hay una versión más reciente.",
+      "err_OTHER": "Algo ha salido mal."
+    },
+    "fr": {
+      "fwConfirm": "Installer la version {version} sur la carte maintenant ?",
+      "fwConfirmBack": "Revenir à la version {version} ? Elle est plus ancienne que celle que la carte exécute actuellement.",
+      "fwReinstall": "Réinstaller la même version",
+      "fwLatest": "La plus récente",
+      "fwMayClose": "Vous pouvez fermer cette fenêtre. La mise à jour continue.",
+      "fwBefore": "Cela prend quelques minutes. Laissez l'ESP32 sous tension. Le lit ne peut pas être commandé pendant ce temps. Le Wi-Fi et les autres réglages de la carte sont conservés.",
+      "fwAutoTitle": "Mettre à jour tout seul",
+      "fwAutoNo": "Désactivé",
+      "fwAutoYes": "Activé",
+      "fwAutoAny": "À n'importe quelle heure",
+      "fwAutoHint": "L'application regarde une fois par heure et installe une nouvelle version toute seule. Elle n'installe jamais pendant qu'un lit bouge, et laisse une version de côté après trois tentatives manquées. L'heure suit le fuseau horaire de votre Homey.",
+      "fwEarlierTitle": "Versions précédentes",
+      "fwInstalledNow": "sur la carte en ce moment",
+      "fwInstallThis": "Installer",
+      "fwAutoSaved": "Enregistré.",
+      "fwTitle": "La carte et le micrologiciel",
+      "fwHint": "Le proxy Bluetooth est un ESP32 qui exécute ESPHome. Son état est lu ici, et s’il a été flashé depuis l’installateur web de cette app, le micrologiciel publié est proposé. Une carte qui exécute sa propre version est laissée tranquille, pour que rien de ce que vous y avez mis ne soit perdu.",
+      "fwCheck": "Vérifier la carte",
+      "fwChecking": "Contact avec la carte…",
+      "fwLooking": "Recherche d’une mise à jour…",
+      "fwBoard": "Carte",
+      "fwFirmware": "Micrologiciel",
+      "fwSignal": "Wi-Fi",
+      "fwTemp": "Température de la puce",
+      "fwNoTemp": "absente de ce micrologiciel",
+      "fwNewer": "La version {latest} est publiée. La carte exécute {installed}.",
+      "fwSame": "La carte est à jour ({installed}).",
+      "fwAhead": "La carte exécute {installed}, plus récent que ce qui est publié.",
+      "fwOwnBuild": "Cette carte exécute sa propre version et non le micrologiciel publié ; elle est donc laissée tranquille.",
+      "fwTestBuild": "Cette carte exécute une version de test ; elle est donc laissée tranquille.",
+      "fwChip": "Aucune image n’est publiée pour cette carte.",
+      "fwInstall": "Installer {version}",
+      "fwWhatsNew": "Nouveautés",
+      "fwDownload": "Téléchargement…",
+      "fwSend": "Envoi vers la carte…",
+      "fwRestart": "Attente du retour de la carte…",
+      "fwDone": "Terminé. La carte exécute {version}.",
+      "fwFail": "La mise à jour a échoué",
+      "err_OFFLINE": "La carte n’a pas répondu. Vérifiez l’adresse et qu’elle est alimentée.",
+      "err_DOWNLOAD": "Impossible d’atteindre la page de mise à jour.",
+      "err_NOT_PUBLISHED": "Rien n’est encore publié pour cette carte.",
+      "err_DAMAGED": "Le fichier reçu n’était pas celui que la page indique. Rien n’a été envoyé à la carte.",
+      "err_OTA_LOCKED": "La carte exige un mot de passe ou une connexion chiffrée pour les mises à jour ; elle ne peut pas être mise à jour d’ici.",
+      "err_OTA_CONNECT": "Rien n’a répondu sur le port de mise à jour. La carte exécute peut-être un micrologiciel compilé sans OTA.",
+      "err_OTA_LOST": "Contact perdu pendant l’envoi. La carte conserve le micrologiciel qu’elle avait.",
+      "err_OTA_REFUSED": "La carte a refusé l’image.",
+      "err_OTA_UNCERTAIN": "Contact perdu juste après le dernier octet. La carte a peut-être accepté l’image : vérifiez-la avant de réessayer.",
+      "err_NOT_BACK": "La carte n’est pas revenue. Laissez-lui une minute, puis vérifiez-la.",
+      "err_NOT_UPDATED": "La carte est revenue avec la version qu’elle avait déjà.",
+      "err_BUSY": "Un lit est en mouvement. Réessayez quand il sera immobile.",
+      "err_NOT_LOOKED": "Vérifiez d’abord la carte.",
+      "err_NOT_NEWER": "Il n’existe pas de version plus récente.",
+      "err_OTHER": "Quelque chose s’est mal passé."
+    },
+    "it": {
+      "fwConfirm": "Installare la versione {version} sulla scheda adesso?",
+      "fwConfirmBack": "Tornare alla versione {version}? È più vecchia di quella che la scheda esegue ora.",
+      "fwReinstall": "Installa di nuovo la stessa versione",
+      "fwLatest": "La più recente",
+      "fwMayClose": "Puoi chiudere questa finestra. L'aggiornamento prosegue.",
+      "fwBefore": "Ci vogliono alcuni minuti. Lascia l'ESP32 alimentato. Nel frattempo il letto non si può comandare. Il Wi-Fi e le altre impostazioni sulla scheda vengono mantenuti.",
+      "fwAutoTitle": "Aggiorna da solo",
+      "fwAutoNo": "Spento",
+      "fwAutoYes": "Acceso",
+      "fwAutoAny": "A qualsiasi ora del giorno",
+      "fwAutoHint": "L'app controlla una volta all'ora e installa da sola una nuova versione. Non installa mai mentre un letto è in movimento, e lascia stare una versione dopo tre tentativi falliti. L'ora segue il fuso orario del tuo Homey.",
+      "fwEarlierTitle": "Versioni precedenti",
+      "fwInstalledNow": "ora sulla scheda",
+      "fwInstallThis": "Installa",
+      "fwAutoSaved": "Salvato.",
+      "fwTitle": "La scheda e il firmware",
+      "fwHint": "Il proxy Bluetooth è un ESP32 che esegue ESPHome. Qui se ne legge lo stato e, se è stata programmata dall’installer web di questa app, viene offerto il firmware pubblicato. Una scheda con una build propria viene lasciata stare, così non si perde nulla di quanto ci hai messo.",
+      "fwCheck": "Controlla la scheda",
+      "fwChecking": "Contatto con la scheda…",
+      "fwLooking": "Ricerca di un aggiornamento…",
+      "fwBoard": "Scheda",
+      "fwFirmware": "Firmware",
+      "fwSignal": "Wi-Fi",
+      "fwTemp": "Temperatura del chip",
+      "fwNoTemp": "non presente in questo firmware",
+      "fwNewer": "La versione {latest} è pubblicata. La scheda esegue {installed}.",
+      "fwSame": "La scheda è aggiornata ({installed}).",
+      "fwAhead": "La scheda esegue {installed}, più recente di quanto pubblicato.",
+      "fwOwnBuild": "Questa scheda esegue una build propria e non il firmware pubblicato, quindi viene lasciata stare.",
+      "fwTestBuild": "Questa scheda esegue una build di prova, quindi viene lasciata stare.",
+      "fwChip": "Non è pubblicata alcuna immagine per questa scheda.",
+      "fwInstall": "Installa {version}",
+      "fwWhatsNew": "Novità",
+      "fwDownload": "Download in corso…",
+      "fwSend": "Invio alla scheda…",
+      "fwRestart": "In attesa che la scheda torni…",
+      "fwDone": "Fatto. La scheda esegue {version}.",
+      "fwFail": "L’aggiornamento non è riuscito",
+      "err_OFFLINE": "La scheda non ha risposto. Controlla l’indirizzo e che sia alimentata.",
+      "err_DOWNLOAD": "Impossibile raggiungere la pagina degli aggiornamenti.",
+      "err_NOT_PUBLISHED": "Per questa scheda non è ancora pubblicato nulla.",
+      "err_DAMAGED": "Il file scaricato non era quello indicato dalla pagina. Alla scheda non è stato inviato nulla.",
+      "err_OTA_LOCKED": "La scheda richiede una password o una connessione cifrata per gli aggiornamenti, quindi non può essere aggiornata da qui.",
+      "err_OTA_CONNECT": "Nessuna risposta sulla porta di aggiornamento. La scheda potrebbe eseguire un firmware compilato senza OTA.",
+      "err_OTA_LOST": "Contatto perso durante l’invio. La scheda conserva il firmware che aveva.",
+      "err_OTA_REFUSED": "La scheda ha rifiutato l’immagine.",
+      "err_OTA_UNCERTAIN": "Contatto perso subito dopo l’ultimo byte. La scheda potrebbe aver accettato l’immagine: controllala prima di riprovare.",
+      "err_NOT_BACK": "La scheda non è tornata. Dalle un minuto, poi controllala.",
+      "err_NOT_UPDATED": "La scheda è tornata con la versione che aveva già.",
+      "err_BUSY": "Un letto è in movimento. Riprova quando è fermo.",
+      "err_NOT_LOOKED": "Controlla prima la scheda.",
+      "err_NOT_NEWER": "Non esiste una versione più recente.",
+      "err_OTHER": "Qualcosa è andato storto."
+    },
+    "ko": {
+      "fwConfirm": "버전 {version}을(를) 지금 보드에 설치할까요?",
+      "fwConfirmBack": "버전 {version}(으)로 되돌릴까요? 보드가 지금 실행 중인 것보다 오래된 버전입니다.",
+      "fwReinstall": "같은 버전 다시 설치",
+      "fwLatest": "최신",
+      "fwMayClose": "이 창을 닫아도 됩니다. 업데이트는 계속됩니다.",
+      "fwBefore": "몇 분 걸립니다. ESP32의 전원을 켠 채로 두세요. 그동안 침대는 조작할 수 없습니다. Wi-Fi와 보드의 다른 설정은 유지됩니다.",
+      "fwAutoTitle": "스스로 업데이트",
+      "fwAutoNo": "꺼짐",
+      "fwAutoYes": "켜짐",
+      "fwAutoAny": "하루 중 아무 때나",
+      "fwAutoHint": "앱이 한 시간에 한 번 확인하고 새 버전을 스스로 설치합니다. 침대가 움직이는 동안에는 절대 설치하지 않으며, 세 번 실패한 버전은 더 시도하지 않습니다. 시간은 Homey의 시간대를 따릅니다.",
+      "fwEarlierTitle": "이전 버전",
+      "fwInstalledNow": "현재 보드에 설치됨",
+      "fwInstallThis": "설치",
+      "fwAutoSaved": "저장되었습니다.",
+      "fwTitle": "보드와 펌웨어",
+      "fwHint": "블루투스 프록시는 ESPHome을 실행하는 ESP32입니다. 여기서 보드 상태를 읽고, 이 앱의 웹 설치 도구로 플래시한 보드라면 공개된 펌웨어를 제안합니다. 직접 빌드한 펌웨어가 들어 있는 보드는 건드리지 않으므로, 넣어 둔 것이 사라지지 않습니다.",
+      "fwCheck": "보드 확인",
+      "fwChecking": "보드에 연결하는 중…",
+      "fwLooking": "업데이트 확인 중…",
+      "fwBoard": "보드",
+      "fwFirmware": "펌웨어",
+      "fwSignal": "Wi-Fi",
+      "fwTemp": "칩 온도",
+      "fwNoTemp": "이 펌웨어에는 없음",
+      "fwNewer": "버전 {latest}이(가) 공개되었습니다. 보드는 {installed}을(를) 실행 중입니다.",
+      "fwSame": "보드가 최신입니다({installed}).",
+      "fwAhead": "보드는 {installed}을(를) 실행 중이며, 공개된 것보다 새롭습니다.",
+      "fwOwnBuild": "이 보드는 공개 펌웨어가 아니라 직접 빌드한 펌웨어를 실행 중이므로 그대로 둡니다.",
+      "fwTestBuild": "이 보드는 테스트 빌드를 실행 중이므로 그대로 둡니다.",
+      "fwChip": "이 보드용으로 공개된 이미지가 없습니다.",
+      "fwInstall": "{version} 설치",
+      "fwWhatsNew": "새로운 점",
+      "fwDownload": "내려받는 중…",
+      "fwSend": "보드로 보내는 중…",
+      "fwRestart": "보드가 돌아오기를 기다리는 중…",
+      "fwDone": "완료되었습니다. 보드는 {version}을(를) 실행합니다.",
+      "fwFail": "업데이트에 실패했습니다",
+      "err_OFFLINE": "보드가 응답하지 않았습니다. 주소와 전원을 확인하세요.",
+      "err_DOWNLOAD": "업데이트 페이지에 접속할 수 없습니다.",
+      "err_NOT_PUBLISHED": "이 보드용으로 공개된 것이 아직 없습니다.",
+      "err_DAMAGED": "내려받은 파일이 페이지가 명시한 파일이 아닙니다. 보드에는 아무것도 보내지 않았습니다.",
+      "err_OTA_LOCKED": "보드가 업데이트에 비밀번호나 암호화 연결을 요구하므로 여기서는 업데이트할 수 없습니다.",
+      "err_OTA_CONNECT": "업데이트 포트에서 응답이 없습니다. 보드가 OTA 없이 빌드된 펌웨어를 실행 중일 수 있습니다.",
+      "err_OTA_LOST": "전송 중에 연결이 끊겼습니다. 보드는 기존 펌웨어를 유지합니다.",
+      "err_OTA_REFUSED": "보드가 이미지를 거부했습니다.",
+      "err_OTA_UNCERTAIN": "마지막 바이트 직후에 연결이 끊겼습니다. 보드가 이미지를 받았을 수 있으니 다시 시도하기 전에 확인하세요.",
+      "err_NOT_BACK": "보드가 돌아오지 않았습니다. 1분쯤 기다린 뒤 확인하세요.",
+      "err_NOT_UPDATED": "보드가 이전 버전 그대로 돌아왔습니다.",
+      "err_BUSY": "침대가 움직이는 중입니다. 멈춘 뒤에 다시 시도하세요.",
+      "err_NOT_LOOKED": "먼저 보드를 확인하세요.",
+      "err_NOT_NEWER": "더 새로운 버전이 없습니다.",
+      "err_OTHER": "문제가 발생했습니다."
+    },
+    "nl": {
+      "fwConfirm": "Versie {version} nu op het board installeren?",
+      "fwConfirmBack": "Terug naar versie {version}? Die is ouder dan de versie die het board nu draait.",
+      "fwReinstall": "Dezelfde versie opnieuw installeren",
+      "fwLatest": "Nieuwste",
+      "fwMayClose": "Je kunt dit venster sluiten. De update gaat door.",
+      "fwBefore": "Dit duurt een paar minuten. Laat de ESP32 aan de stroom. Het bed kan ondertussen niet worden bediend. Wi-Fi en de overige instellingen op het board blijven behouden.",
+      "fwAutoTitle": "Zelf bijwerken",
+      "fwAutoNo": "Uit",
+      "fwAutoYes": "Aan",
+      "fwAutoAny": "Op elk moment van de dag",
+      "fwAutoHint": "De app kijkt één keer per uur en installeert zelf een nieuwe versie. Hij installeert nooit terwijl een bed beweegt, en laat een versie liggen na drie mislukte pogingen. Het tijdstip volgt de tijdzone van je Homey.",
+      "fwEarlierTitle": "Eerdere versies",
+      "fwInstalledNow": "nu op het board",
+      "fwInstallThis": "Installeren",
+      "fwAutoSaved": "Opgeslagen.",
+      "fwTitle": "Board en firmware",
+      "fwHint": "De Bluetooth-proxy is een ESP32 met ESPHome. Hier wordt zijn toestand gelezen, en is hij geflasht via de webinstaller van deze app, dan wordt de gepubliceerde firmware aangeboden. Een board met een eigen build wordt met rust gelaten, zodat niets verloren gaat wat je erin hebt gezet.",
+      "fwCheck": "Board controleren",
+      "fwChecking": "Contact maken met het board…",
+      "fwLooking": "Zoeken naar een update…",
+      "fwBoard": "Board",
+      "fwFirmware": "Firmware",
+      "fwSignal": "wifi",
+      "fwTemp": "Chiptemperatuur",
+      "fwNoTemp": "niet in deze firmware",
+      "fwNewer": "Versie {latest} is gepubliceerd. Het board draait {installed}.",
+      "fwSame": "Het board is up-to-date ({installed}).",
+      "fwAhead": "Het board draait {installed}, nieuwer dan wat er is gepubliceerd.",
+      "fwOwnBuild": "Dit board draait een eigen build en niet de gepubliceerde firmware, dus het wordt met rust gelaten.",
+      "fwTestBuild": "Dit board draait een testbuild, dus het wordt met rust gelaten.",
+      "fwChip": "Er is geen image gepubliceerd voor dit board.",
+      "fwInstall": "{version} installeren",
+      "fwWhatsNew": "Wat is er nieuw",
+      "fwDownload": "Downloaden…",
+      "fwSend": "Versturen naar het board…",
+      "fwRestart": "Wachten tot het board terugkomt…",
+      "fwDone": "Klaar. Het board draait {version}.",
+      "fwFail": "De update is mislukt",
+      "err_OFFLINE": "Het board gaf geen antwoord. Controleer het adres en of het stroom heeft.",
+      "err_DOWNLOAD": "De updatepagina was niet bereikbaar.",
+      "err_NOT_PUBLISHED": "Er is nog niets gepubliceerd voor dit board.",
+      "err_DAMAGED": "Het bestand dat binnenkwam was niet het bestand dat de pagina noemt. Er is niets naar het board gestuurd.",
+      "err_OTA_LOCKED": "Het board wil een wachtwoord of een versleutelde verbinding voor updates en kan hiervandaan niet worden bijgewerkt.",
+      "err_OTA_CONNECT": "Niets antwoordde op de updatepoort. Mogelijk draait het board firmware die zonder OTA is gebouwd.",
+      "err_OTA_LOST": "Contact verloren tijdens het versturen. Het board houdt de firmware die het had.",
+      "err_OTA_REFUSED": "Het board weigerde het image.",
+      "err_OTA_UNCERTAIN": "Contact verloren vlak na de laatste byte. Het board kan het image hebben aangenomen, controleer het voordat je het opnieuw probeert.",
+      "err_NOT_BACK": "Het board kwam niet terug. Geef het een minuut en controleer het daarna.",
+      "err_NOT_UPDATED": "Het board kwam terug op de versie die het al had.",
+      "err_BUSY": "Een bed beweegt. Probeer het opnieuw als het stilstaat.",
+      "err_NOT_LOOKED": "Controleer eerst het board.",
+      "err_NOT_NEWER": "Er is geen nieuwere versie.",
+      "err_OTHER": "Er ging iets mis."
+    },
+    "pl": {
+      "fwConfirm": "Zainstalować wersję {version} na płytce teraz?",
+      "fwConfirmBack": "Wrócić do wersji {version}? Jest starsza niż ta, którą płytka ma teraz.",
+      "fwReinstall": "Zainstaluj ponownie tę samą wersję",
+      "fwLatest": "Najnowsza",
+      "fwMayClose": "Możesz zamknąć to okno. Aktualizacja trwa dalej.",
+      "fwBefore": "To potrwa kilka minut. Zostaw ESP32 pod napięciem. W tym czasie nie można sterować łóżkiem. Wi-Fi i pozostałe ustawienia na płytce zostają zachowane.",
+      "fwAutoTitle": "Aktualizuj samoczynnie",
+      "fwAutoNo": "Wyłączone",
+      "fwAutoYes": "Włączone",
+      "fwAutoAny": "O dowolnej porze doby",
+      "fwAutoHint": "Aplikacja sprawdza raz na godzinę i sama instaluje nową wersję. Nigdy nie instaluje, gdy łóżko jest w ruchu, i zostawia wersję po trzech nieudanych próbach. Godzina jest zgodna ze strefą czasową Homey.",
+      "fwEarlierTitle": "Wcześniejsze wersje",
+      "fwInstalledNow": "teraz na płytce",
+      "fwInstallThis": "Zainstaluj",
+      "fwAutoSaved": "Zapisano.",
+      "fwTitle": "Płytka i oprogramowanie",
+      "fwHint": "Proxy Bluetooth to ESP32 z ESPHome. Tutaj odczytywany jest jego stan, a jeśli został wgrany z instalatora internetowego tej aplikacji, proponowane jest opublikowane oprogramowanie. Płytka z własną kompilacją zostaje nietknięta, aby nie przepadło nic, co w niej umieściłeś.",
+      "fwCheck": "Sprawdź płytkę",
+      "fwChecking": "Łączenie z płytką…",
+      "fwLooking": "Szukanie aktualizacji…",
+      "fwBoard": "Płytka",
+      "fwFirmware": "Oprogramowanie",
+      "fwSignal": "Wi-Fi",
+      "fwTemp": "Temperatura układu",
+      "fwNoTemp": "brak w tym oprogramowaniu",
+      "fwNewer": "Wersja {latest} jest opublikowana. Płytka ma {installed}.",
+      "fwSame": "Płytka jest aktualna ({installed}).",
+      "fwAhead": "Płytka ma {installed}, czyli nowszą niż opublikowana.",
+      "fwOwnBuild": "Ta płytka ma własną kompilację, a nie opublikowane oprogramowanie, więc zostaje nietknięta.",
+      "fwTestBuild": "Ta płytka ma kompilację testową, więc zostaje nietknięta.",
+      "fwChip": "Dla tej płytki nie opublikowano obrazu.",
+      "fwInstall": "Zainstaluj {version}",
+      "fwWhatsNew": "Co nowego",
+      "fwDownload": "Pobieranie…",
+      "fwSend": "Wysyłanie do płytki…",
+      "fwRestart": "Czekanie, aż płytka wróci…",
+      "fwDone": "Gotowe. Płytka ma {version}.",
+      "fwFail": "Aktualizacja nie powiodła się",
+      "err_OFFLINE": "Płytka nie odpowiedziała. Sprawdź adres i zasilanie.",
+      "err_DOWNLOAD": "Nie udało się połączyć ze stroną aktualizacji.",
+      "err_NOT_PUBLISHED": "Dla tej płytki nie opublikowano jeszcze niczego.",
+      "err_DAMAGED": "Pobrany plik nie był tym, który wskazuje strona. Nic nie wysłano do płytki.",
+      "err_OTA_LOCKED": "Płytka wymaga hasła lub szyfrowanego połączenia do aktualizacji, więc nie da się jej zaktualizować stąd.",
+      "err_OTA_CONNECT": "Nic nie odpowiedziało na porcie aktualizacji. Płytka może mieć oprogramowanie zbudowane bez OTA.",
+      "err_OTA_LOST": "Utracono łączność podczas wysyłania. Płytka zachowuje dotychczasowe oprogramowanie.",
+      "err_OTA_REFUSED": "Płytka odrzuciła obraz.",
+      "err_OTA_UNCERTAIN": "Utracono łączność tuż po ostatnim bajcie. Płytka mogła przyjąć obraz, więc sprawdź ją przed kolejną próbą.",
+      "err_NOT_BACK": "Płytka nie wróciła. Daj jej minutę i sprawdź.",
+      "err_NOT_UPDATED": "Płytka wróciła z wersją, którą już miała.",
+      "err_BUSY": "Łóżko jest w ruchu. Spróbuj ponownie, gdy się zatrzyma.",
+      "err_NOT_LOOKED": "Najpierw sprawdź płytkę.",
+      "err_NOT_NEWER": "Nie ma nowszej wersji.",
+      "err_OTHER": "Coś poszło nie tak."
+    },
+    "ru": {
+      "fwConfirm": "Установить версию {version} на плату сейчас?",
+      "fwConfirmBack": "Вернуться к версии {version}? Она старше той, что плата выполняет сейчас.",
+      "fwReinstall": "Установить ту же версию заново",
+      "fwLatest": "Новейшая",
+      "fwMayClose": "Это окно можно закрыть. Обновление продолжится.",
+      "fwBefore": "Это займёт несколько минут. Не отключайте питание ESP32. Кроватью пока управлять нельзя. Wi-Fi и остальные настройки на плате сохранятся.",
+      "fwAutoTitle": "Обновлять самостоятельно",
+      "fwAutoNo": "Выключено",
+      "fwAutoYes": "Включено",
+      "fwAutoAny": "В любое время суток",
+      "fwAutoHint": "Приложение проверяет раз в час и само устанавливает новую версию. Оно никогда не устанавливает, пока кровать движется, и оставляет версию в покое после трёх неудачных попыток. Время соответствует часовому поясу вашего Homey.",
+      "fwEarlierTitle": "Прежние версии",
+      "fwInstalledNow": "сейчас на плате",
+      "fwInstallThis": "Установить",
+      "fwAutoSaved": "Сохранено.",
+      "fwTitle": "Плата и прошивка",
+      "fwHint": "Bluetooth-прокси — это ESP32 с ESPHome. Здесь считывается её состояние, и если она была прошита через веб-установщик этого приложения, предлагается опубликованная прошивка. Плату с собственной сборкой приложение не трогает, чтобы не пропало ничего из того, что вы в неё добавили.",
+      "fwCheck": "Проверить плату",
+      "fwChecking": "Связь с платой…",
+      "fwLooking": "Поиск обновления…",
+      "fwBoard": "Плата",
+      "fwFirmware": "Прошивка",
+      "fwSignal": "Wi-Fi",
+      "fwTemp": "Температура чипа",
+      "fwNoTemp": "нет в этой прошивке",
+      "fwNewer": "Опубликована версия {latest}. На плате {installed}.",
+      "fwSame": "Плата обновлена ({installed}).",
+      "fwAhead": "На плате {installed}, новее опубликованной.",
+      "fwOwnBuild": "На этой плате собственная сборка, а не опубликованная прошивка, поэтому она остаётся нетронутой.",
+      "fwTestBuild": "На этой плате тестовая сборка, поэтому она остаётся нетронутой.",
+      "fwChip": "Для этой платы образ не опубликован.",
+      "fwInstall": "Установить {version}",
+      "fwWhatsNew": "Что нового",
+      "fwDownload": "Загрузка…",
+      "fwSend": "Отправка на плату…",
+      "fwRestart": "Ожидание возвращения платы…",
+      "fwDone": "Готово. На плате {version}.",
+      "fwFail": "Обновление не удалось",
+      "err_OFFLINE": "Плата не ответила. Проверьте адрес и питание.",
+      "err_DOWNLOAD": "Не удалось открыть страницу обновлений.",
+      "err_NOT_PUBLISHED": "Для этой платы пока ничего не опубликовано.",
+      "err_DAMAGED": "Загруженный файл оказался не тем, который указан на странице. На плату ничего не отправлено.",
+      "err_OTA_LOCKED": "Плата требует пароль или зашифрованное соединение для обновления, поэтому обновить её отсюда нельзя.",
+      "err_OTA_CONNECT": "На порту обновления никто не ответил. Возможно, на плате прошивка, собранная без OTA.",
+      "err_OTA_LOST": "Связь потеряна во время передачи. Плата сохраняет прежнюю прошивку.",
+      "err_OTA_REFUSED": "Плата отклонила образ.",
+      "err_OTA_UNCERTAIN": "Связь потеряна сразу после последнего байта. Плата могла принять образ, поэтому проверьте её перед повторной попыткой.",
+      "err_NOT_BACK": "Плата не вернулась. Подождите минуту и проверьте её.",
+      "err_NOT_UPDATED": "Плата вернулась с той же версией, что была.",
+      "err_BUSY": "Кровать движется. Повторите, когда она остановится.",
+      "err_NOT_LOOKED": "Сначала проверьте плату.",
+      "err_NOT_NEWER": "Более новой версии нет.",
+      "err_OTHER": "Что-то пошло не так."
+    },
+    "sv": {
+      "fwConfirm": "Installera version {version} på kortet nu?",
+      "fwConfirmBack": "Gå tillbaka till version {version}? Den är äldre än den kortet kör nu.",
+      "fwReinstall": "Installera samma version igen",
+      "fwLatest": "Nyaste",
+      "fwMayClose": "Du kan stänga det här fönstret. Uppdateringen fortsätter.",
+      "fwBefore": "Det här tar några minuter. Låt strömmen till ESP32:an vara på. Sängen kan inte styras under tiden. Wi-Fi och de andra inställningarna på kortet behålls.",
+      "fwAutoTitle": "Uppdatera av sig själv",
+      "fwAutoNo": "Av",
+      "fwAutoYes": "På",
+      "fwAutoAny": "När som helst på dygnet",
+      "fwAutoHint": "Appen ser efter en gång i timmen och installerar en ny version själv. Den installerar aldrig medan en säng är i rörelse, och låter en version vara efter tre misslyckade försök. Klockslaget följer tidszonen på din Homey.",
+      "fwEarlierTitle": "Tidigare versioner",
+      "fwInstalledNow": "på kortet nu",
+      "fwInstallThis": "Installera",
+      "fwAutoSaved": "Sparat.",
+      "fwTitle": "Kortet och firmwaren",
+      "fwHint": "Bluetooth-proxyn är en ESP32 som kör ESPHome. Här läses dess tillstånd, och är den flashad från appens egen webbinstallation erbjuds den publicerade firmwaren. Ett kort som kör ett eget bygge lämnas i fred, så att inget du lagt in i det går förlorat.",
+      "fwCheck": "Kontrollera kortet",
+      "fwChecking": "Kontaktar kortet…",
+      "fwLooking": "Letar efter uppdatering…",
+      "fwBoard": "Kort",
+      "fwFirmware": "Firmware",
+      "fwSignal": "WiFi",
+      "fwTemp": "Chiptemperatur",
+      "fwNoTemp": "finns inte i den här firmwaren",
+      "fwNewer": "Version {latest} är publicerad. Kortet kör {installed}.",
+      "fwSame": "Kortet är uppdaterat ({installed}).",
+      "fwAhead": "Kortet kör {installed}, nyare än det som är publicerat.",
+      "fwOwnBuild": "Det här kortet kör ett eget bygge och inte den publicerade firmwaren, så det lämnas i fred.",
+      "fwTestBuild": "Det här kortet kör ett testbygge, så det lämnas i fred.",
+      "fwChip": "Ingen avbild är publicerad för det här kortet.",
+      "fwInstall": "Installera {version}",
+      "fwWhatsNew": "Vad som är nytt",
+      "fwDownload": "Hämtar…",
+      "fwSend": "Skickar till kortet…",
+      "fwRestart": "Väntar på att kortet ska komma tillbaka…",
+      "fwDone": "Klart. Kortet kör {version}.",
+      "fwFail": "Uppdateringen misslyckades",
+      "err_OFFLINE": "Kortet svarade inte. Kontrollera adressen och att det har ström.",
+      "err_DOWNLOAD": "Kunde inte nå uppdateringssidan.",
+      "err_NOT_PUBLISHED": "Inget är publicerat för det här kortet ännu.",
+      "err_DAMAGED": "Filen som kom ned var inte den sidan anger. Inget skickades till kortet.",
+      "err_OTA_LOCKED": "Kortet vill ha lösenord eller krypterad anslutning för uppdatering och kan inte uppdateras härifrån.",
+      "err_OTA_CONNECT": "Inget svarade på uppdateringsporten. Kortet kan köra firmware byggd utan OTA.",
+      "err_OTA_LOST": "Tappade kontakten under sändningen. Kortet behåller den firmware det hade.",
+      "err_OTA_REFUSED": "Kortet avvisade avbilden.",
+      "err_OTA_UNCERTAIN": "Tappade kontakten direkt efter sista byten. Kortet kan ha tagit emot avbilden, så kontrollera det innan du försöker igen.",
+      "err_NOT_BACK": "Kortet kom inte tillbaka. Ge det en minut och kontrollera det sedan.",
+      "err_NOT_UPDATED": "Kortet kom tillbaka på den version det redan hade.",
+      "err_BUSY": "En säng är i rörelse. Försök igen när den står still.",
+      "err_NOT_LOOKED": "Kontrollera kortet först.",
+      "err_NOT_NEWER": "Det finns ingen nyare version.",
+      "err_OTHER": "Något gick fel."
+    }
+  };
+
+  let T = STRINGS.en;
+  let languageTag = 'en';
+  let lastFound = null;
+
+  // English at the bottom: a key missing in a language falls back to English.
+  function useLanguage(tag) {
+    const chosen = STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag];
+    if (!chosen) return;
+    languageTag = tag;
+    T = Object.assign({}, STRINGS.en, chosen);
+    document.querySelectorAll('.lbf [data-i18n]').forEach(function (el) {
+      const key = el.getAttribute('data-i18n');
+      if (T[key]) el.textContent = T[key];
+    });
+  }
+
+  // The page's calls, answered by the handlers in drivers/bed/driver.js. They have the
+  // names of the calls, and run the same functions in api.js.
+  const Homey = {
+    api: function (method, path, body, done) { view.emit(path.slice(1), body, done); },
+    confirm: function (text, icon, done) { return view.confirm(text, 'warning', done); },
+  };
+
+  function firmwarePage() {
+    const fwResultEl = document.getElementById('fwResult');
+    const checkEl = document.getElementById('check');
+    const installEl = document.getElementById('install');
+    let poller = null;
+    let head = '';
+
+    function esc(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/[&<>"]/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+        });
+    }
+
+    function fill(template, values) {
+      return String(template || '').replace(/\{(\w+)\}/g, function (match, name) {
+        return values[name] === null || values[name] === undefined ? '' : values[name];
+      });
+    }
+
+    // The error codes come from the app, the text lives here. A code without
+    // text falls back to the generic one, never to a raw code word.
+    function errorText(res) {
+      if (!res) return T.err_OTHER;
+      return (res.code !== 'OTHER' && T['err_' + res.code]) || res.text || T.err_OTHER;
+    }
+
+    function fwShow(html, cls) {
+      fwResultEl.innerHTML = html;
+      fwResultEl.className = cls || '';
+    }
+
+    // `found` is what the last search found, and is null before anyone has
+    // looked.
+    function renderDiag(d, found) {
+      const rows = [
+        [T.fwBoard, [d.name, d.model].filter(Boolean).join(' · ')],
+        [T.fwFirmware, d.firmwareVersion || '—'],
+      ];
+      if (found && found.latest) rows.push([T.fwLatest, found.latest]);
+      if (d.signal !== null && d.signal !== undefined) rows.push([T.fwSignal, d.signal + ' dBm']);
+      rows.push([T.fwTemp, (d.temperature === null || d.temperature === undefined)
+        ? T.fwNoTemp : (new Intl.NumberFormat(languageTag).format(d.temperature) + ' °C')]);
+      return rows.map(function (row) {
+        return '<div class="diag"><span>' + esc(row[0]) + '</span><b>' + esc(row[1]) + '</b></div>';
+      }).join('');
+    }
+
+    function renderFound(found) {
+      if (!found) return '';
+      if (found.state === 'newer') {
+        installEl.textContent = fill(T.fwInstall, { version: found.latest });
+        installEl.dataset.version = '';
+        installEl.style.display = '';
+        let html = '<p class="verdict">'
+          + esc(fill(T.fwNewer, { latest: found.latest, installed: found.installed || '?' })) + '</p>';
+        if (found.notes && found.notes.length) {
+          html += '<p class="hint"><b>' + esc(T.fwWhatsNew) + '</b></p>';
+          html += found.notes.map(function (note) {
+            return '<p class="hint"><b>' + esc(note.version) + '</b> ' + esc(note.text) + '</p>';
+          }).join('');
+        }
+        return html;
+      }
+      // The board is up to date, but the image may still be damaged: an
+      // interrupted upload looks like the right version from outside. So the
+      // same version is offered again here, instead of leaving the user with
+      // no way out.
+      if (found.state === 'same' && found.installed) {
+        installEl.textContent = T.fwReinstall;
+        installEl.dataset.version = found.installed;
+        installEl.style.display = '';
+      }
+      const keys = {
+        same: 'fwSame', ahead: 'fwAhead', own_build: 'fwOwnBuild', test_build: 'fwTestBuild', chip: 'fwChip',
+      };
+      const message = fill(T[keys[found.state]] || T.err_OTHER, { installed: found.installed || '?' });
+      return '<p class="verdict">' + esc(message) + '</p>';
+    }
+
+    checkEl.addEventListener('click', function () { lookUp(''); });
+
+    // `outcome` is what an update that just finished has to say. It stays on
+    // screen, above a table and a version list that are read from the board again.
+    function lookUp(outcome) {
+      checkEl.disabled = true;
+      installEl.style.display = 'none';
+      head = '';
+      showBar(null);
+      beforeEl.style.display = 'none';
+      fwShow(outcome + esc(T.fwChecking), '');
+      Homey.api('GET', '/proxyDiagnostics', null, function (err, diag) {
+        if (err || !diag || !diag.ok) {
+          checkEl.disabled = false;
+          fwShow(outcome + '<p class="bad">' + esc(err ? (err.message || err) : errorText(diag)) + '</p>', '');
+          return;
+        }
+        head = renderDiag(diag);
+        fwShow(outcome + head + '<p class="hint">' + esc(T.fwLooking) + '</p>', '');
+        Homey.api('GET', '/firmwareLook', null, function (err2, res) {
+          checkEl.disabled = false;
+          if (err2 || !res || !res.ok) {
+            renderAuto(null);
+            renderVersions(null);
+            fwShow(outcome + head + '<p class="bad">' + esc(err2 ? (err2.message || err2) : errorText(res)) + '</p>', '');
+            return;
+          }
+          lastFound = res.found || null;
+          head = renderDiag(diag, res.found);
+          fwShow(outcome + head + renderFound(res.found), '');
+          renderAuto(res.auto);
+          renderVersions(res.found);
+          beforeEl.style.display = (res.found && res.found.state === 'newer') ? '' : 'none';
+        });
+      });
+    }
+
+    const autoEl = document.getElementById('fwAuto');
+    const autoOnEl = document.getElementById('fwAutoOn');
+    const autoHourEl = document.getElementById('fwAutoHour');
+    const earlierEl = document.getElementById('fwEarlier');
+    const versionsEl = document.getElementById('fwVersions');
+
+    // Both the button and a chosen version go here. Without a version, what the
+    // search found is installed, and only if it is newer; with a version,
+    // exactly that one.
+    const barEl = document.getElementById('fwBar');
+    const fillEl = document.getElementById('fwFill');
+    const closeEl = document.getElementById('fwClose');
+    const beforeEl = document.getElementById('fwBefore');
+
+    function showBar(fraction) {
+      barEl.style.display = fraction === null ? 'none' : '';
+      closeEl.style.display = fraction === null ? 'none' : '';
+      fillEl.style.width = Math.round((fraction || 0) * 100) + '%';
+    }
+
+    // Numeric comparison, not text: "1.10" is newer than "1.9", but sorts
+    // before it as a string. Only used to choose the confirmation wording.
+    function olderThanBoard(version) {
+      const a = String(version || '').split('.').map(Number);
+      const b = String((lastFound && lastFound.installed) || '').split('.').map(Number);
+      if (!a.length || !b.length || a.some(isNaN) || b.some(isNaN)) return false;
+      for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+        const d = (a[i] || 0) - (b[i] || 0);
+        if (d) return d < 0;
+      }
+      return false;
+    }
+
+    // Homey.confirm has had both a callback and a promise signature. Both are
+    // handled, and `answered` makes sure a double answer does not start two
+    // installations.
+    function confirmThen(text, done) {
+      let answered = false;
+      const settle = function (yes) { if (answered) return; answered = true; if (yes) done(); };
+      try {
+        const reply = Homey.confirm(text, null, function (err, yes) { settle(!err && yes); });
+        if (reply && typeof reply.then === 'function') {
+          reply.then(function (yes) { settle(Boolean(yes)); }, function () { settle(false); });
+        }
+      } catch (error) {
+        settle(window.confirm(text));
+      }
+    }
+
+    // An OTA cannot be undone halfway, and the board is unavailable while it
+    // runs. So it asks first, with its own wording when the choice is a
+    // downgrade.
+    function askThenInstall(version) {
+      const shown = version || (lastFound && lastFound.latest) || '';
+      const back = version && olderThanBoard(version);
+      confirmThen(fill(back ? T.fwConfirmBack : T.fwConfirm, { version: shown }),
+        function () { startInstall(version); });
+    }
+
+    function startInstall(version) {
+      installEl.disabled = true;
+      checkEl.disabled = true;
+      beforeEl.style.display = 'none';
+      showBar(0);
+      Homey.api('POST', '/firmwareInstall', version ? { version: version } : null, function (err, res) {
+        if (err || !res || !res.ok) {
+          installEl.disabled = false;
+          checkEl.disabled = false;
+          showBar(null);
+          fwShow(head + '<p class="bad">' + esc(err ? (err.message || err) : errorText(res)) + '</p>', '');
+          return;
+        }
+        followJob();
+      });
+    }
+
+    installEl.addEventListener('click', function () { askThenInstall(installEl.dataset.version || null); });
+
+    // 04:00 or 4:00 AM, whatever the language writes. The date is only there to
+    // carry the hour, so it is formatted in the zone it was made in.
+    function hourText(hour) {
+      return new Intl.DateTimeFormat(languageTag, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })
+        .format(new Date(Date.UTC(2026, 0, 1, hour)));
+    }
+
+    // Automation only exists for a board that is on the published track.
+    function renderAuto(auto) {
+      if (!auto) {
+        autoEl.style.display = 'none';
+        return;
+      }
+      if (!autoOnEl.options.length) {
+        autoOnEl.innerHTML = '<option value="off">' + esc(T.fwAutoNo) + '</option>'
+          + '<option value="on">' + esc(T.fwAutoYes) + '</option>';
+        let hours = '<option value="">' + esc(T.fwAutoAny) + '</option>';
+        for (let t = 0; t < 24; t += 1) {
+          hours += '<option value="' + t + '">' + esc(hourText(t)) + '</option>';
+        }
+        autoHourEl.innerHTML = hours;
+      }
+      autoOnEl.value = auto.on ? 'on' : 'off';
+      autoHourEl.value = (auto.hour === null || auto.hour === undefined) ? '' : String(auto.hour);
+      autoHourEl.style.display = auto.on ? '' : 'none';
+      autoEl.style.display = '';
+    }
+
+    function sendAuto() {
+      const on = autoOnEl.value === 'on';
+      const hour = autoHourEl.value === '' ? null : Number(autoHourEl.value);
+      autoHourEl.style.display = on ? '' : 'none';
+      Homey.api('POST', '/firmwareAuto', { on: on, hour: hour }, function (err, res) {
+        if (err || !res || !res.ok) {
+          fwShow(head + '<p class="bad">' + esc(err ? (err.message || err) : errorText(res)) + '</p>', '');
+          return;
+        }
+        renderAuto(res.auto);
+        fwShow(head + '<p class="hint">' + esc(T.fwAutoSaved) + '</p>', '');
+      });
+    }
+    autoOnEl.addEventListener('change', sendAuto);
+    autoHourEl.addEventListener('change', sendAuto);
+
+    // The page keeps the latest versions. The one on the board now gets no
+    // button: sending a board the version it already runs is wasted.
+    function renderVersions(found) {
+      const list = (found && found.versions) || [];
+      if (!list.length) {
+        earlierEl.style.display = 'none';
+        return;
+      }
+      // Each version carries its own changelog line. "What is new" above only
+      // covers what the board would gain, so it says nothing at all once the
+      // board is up to date, which is when this list is most worth reading.
+      const texts = (found && found.texts) || {};
+      versionsEl.innerHTML = list.map(function (v) {
+        const text = texts[v] ? '<p class="hint">' + esc(texts[v]) + '</p>' : '';
+        if (v === found.installed) {
+          return '<p class="hint"><b>' + esc(v) + '</b> ' + esc(T.fwInstalledNow) + '</p>' + text;
+        }
+        return '<div class="row"><b>' + esc(v) + '</b>'
+          + '<button class="pick" data-version="' + esc(v) + '">' + esc(T.fwInstallThis) + '</button></div>'
+          + text;
+      }).join('');
+      Array.prototype.forEach.call(versionsEl.querySelectorAll('button.pick'), function (btn) {
+        btn.addEventListener('click', function () { askThenInstall(btn.getAttribute('data-version')); });
+      });
+      earlierEl.style.display = '';
+    }
+
+    // The job lives in the app, not in this page: if the user closes the
+    // settings halfway, the update carries on.
+    function followJob() {
+      if (poller) clearInterval(poller);
+      const finished = function () {
+        showBar(null);
+        clearInterval(poller);
+        poller = null;
+        installEl.disabled = false;
+        checkEl.disabled = false;
+      };
+      let missing = 0;
+      poller = setInterval(function () {
+        // The views under Repair share one document: this one may be gone.
+        if (!document.body.contains(fwResultEl)) { clearInterval(poller); poller = null; return; }
+        Homey.api('GET', '/firmwareStatus', null, function (err, res) {
+          if (!poller) return;
+          if (err || !res || !res.ok || !res.job) {
+            // The app was restarted and the job is gone, or it no longer answers.
+            // Half a minute of that, and the page stops waiting.
+            missing += 1;
+            if (missing < 15) return;
+            finished();
+            fwShow(head + '<p class="bad">' + esc(T.err_NOT_BACK) + '</p>', '');
+            return;
+          }
+          missing = 0;
+          const job = res.job;
+          const phase = { download: 'fwDownload', send: 'fwSend', restart: 'fwRestart' }[job.phase];
+          if (phase) {
+            showBar(job.percent || 0);
+            fwShow(head + '<p class="verdict">' + esc(T[phase]) + ' '
+              + Math.round((job.percent || 0) * 100) + ' %</p>', '');
+            return;
+          }
+          finished();
+          if (job.phase === 'done') {
+            lookUp('<p class="verdict ok">' + esc(fill(T.fwDone, { version: job.version })) + '</p>');
+          } else {
+            fwShow(head + '<p class="bad">' + esc(T.fwFail) + ': ' + esc(errorText(job)) + '</p>', '');
+          }
+        });
+      }, 2000);
+    }
+
+    // An update that was started earlier goes on in the app, so it shows here at
+    // once. `lookNow` checks the board when there is no such update.
+    function openFirmware(lookNow) {
+      Homey.api('GET', '/firmwareStatus', null, function (err, res) {
+        const job = !err && res && res.ok ? res.job : null;
+        if (job && job.phase !== 'done' && job.phase !== 'failed') {
+          installEl.disabled = true;
+          checkEl.disabled = true;
+          showBar(job.percent || 0);
+          followJob();
+        } else if (lookNow) {
+          lookUp('');
+        }
+      });
+    }
+    openFirmware(true);
+  }
+
+  useLanguage(String(navigator.language || 'en').toLowerCase().slice(0, 2));
+  // The driver knows the language Homey is set to. Without an answer the guess stays.
+  let started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    try { view.setTitle(T.fwTitle); } catch (error) { /* Homey's own header */ }
+    firmwarePage();
+  }
+  setTimeout(start, 2000);
+  view.emit('getLanguage', null, function (error, tag) {
+    if (!error && tag && !started) useLanguage(tag);
+    start();
+  });
+})(Homey);
+</script>

@@ -28,7 +28,9 @@ class LinakBedApp extends Homey.App {
     // If the user changes the proxy address, the old client is torn down so that the
     // next call builds a new one against the right host.
     this.homey.settings.on('set', (key) => {
-      if ([SETTING_HOST, SETTING_PORT, SETTING_KEY].includes(key)) this.resetProxy();
+      if (![SETTING_HOST, SETTING_PORT, SETTING_KEY].includes(key)) return;
+      this.resetProxy();
+      this._shareProxySettings();
     });
 
     const { host, port, source } = resolveProxyConfig(this.homey.settings);
@@ -103,6 +105,41 @@ class LinakBedApp extends Homey.App {
     } finally {
       await client.close().catch(() => {});
     }
+  }
+
+  // Pairing, Repair and the settings of a bed all save here. The address is app-wide:
+  // the beds share one board.
+  async saveProxy({ host, port, key } = {}) {
+    const address = String(host || '').trim();
+    const number = Number(port);
+    const secret = cleanKey(key);
+    if (!isValidHost(address)) throw this.userError(problem('badAddress'));
+    if (!isValidPort(number)) throw this.userError(problem('badPort'));
+    if (!isValidKey(secret)) throw this.userError(problem('badKey'));
+    // Writing these throws away the cached client, so the next call goes to the
+    // address that was just set.
+    await this.homey.settings.set(SETTING_HOST, address);
+    await this.homey.settings.set(SETTING_PORT, number);
+    await this.homey.settings.set(SETTING_KEY, secret);
+    this.log('Proxy address saved', { host: address, port: number });
+    return true;
+  }
+
+  // Every bed shows the address in its own settings. Three settings are written in a
+  // row, and Homey refuses setSettings on a bed whose onSettings is still running, so
+  // this waits a moment and then runs once.
+  _shareProxySettings() {
+    if (this._shareTimer) this.homey.clearTimeout(this._shareTimer);
+    this._shareTimer = this.homey.setTimeout(() => {
+      this._shareTimer = null;
+      let beds = [];
+      try {
+        beds = this.homey.drivers.getDriver('bed').getDevices();
+      } catch (error) {
+        return;
+      }
+      for (const bed of beds) bed.showProxySettings();
+    }, 1000);
   }
 
   /** The error in the language of the Homey. Log the original first: the log is English. */

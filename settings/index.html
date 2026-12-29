@@ -54,6 +54,7 @@
   </div>
 
   <div id="result"></div>
+  <!-- firmware:begin -->
   <h2 class="section" data-i18n="fwTitle">Board and firmware</h2>
   <p class="hint" data-i18n="fwHint">The Bluetooth proxy is an ESP32 running ESPHome.</p>
   <div class="row">
@@ -78,6 +79,7 @@
     <label data-i18n="fwEarlierTitle">Earlier versions</label>
     <div id="fwVersions"></div>
   </div>
+  <!-- firmware:end -->
 
   <h2 class="section" data-i18n="bedsTitle">Beds</h2>
   <p class="hint" data-i18n="bedsHint">The Bluetooth signal each bed had the last time the app heard it. A new measurement takes about twelve seconds per bed.</p>
@@ -1255,6 +1257,9 @@
       });
 
       // ---- Board status and firmware ------------------------------------
+      // The same page is under Repair on a bed. It is built from what stands between
+      // these marks: run node tools/build-firmware-view.mjs after a change.
+      // firmware:begin
       const fwResultEl = document.getElementById('fwResult');
       const checkEl = document.getElementById('check');
       const installEl = document.getElementById('install');
@@ -1533,6 +1538,8 @@
         };
         let missing = 0;
         poller = setInterval(function () {
+          // The views under Repair share one document: this one may be gone.
+          if (!document.body.contains(fwResultEl)) { clearInterval(poller); poller = null; return; }
           Homey.api('GET', '/firmwareStatus', null, function (err, res) {
             if (!poller) return;
             if (err || !res || !res.ok || !res.job) {
@@ -1562,6 +1569,24 @@
           });
         }, 2000);
       }
+
+      // An update that was started earlier goes on in the app, so it shows here at
+      // once. `lookNow` checks the board when there is no such update.
+      function openFirmware(lookNow) {
+        Homey.api('GET', '/firmwareStatus', null, function (err, res) {
+          const job = !err && res && res.ok ? res.job : null;
+          if (job && job.phase !== 'done' && job.phase !== 'failed') {
+            installEl.disabled = true;
+            checkEl.disabled = true;
+            showBar(job.percent || 0);
+            followJob();
+          } else if (lookNow) {
+            lookUp('');
+          }
+        });
+      }
+      // firmware:end
+      openFirmware(false);
 
       Homey.ready();
     }

@@ -55,6 +55,10 @@
 
   <hr>
 
+  <h3 id="fwTitle"></h3>
+  <p class="hint" id="fwHint"></p>
+  <button id="toFirmware" class="wide"></button>
+
   <h3 id="resetTitle"></h3>
   <p class="hint" id="resetHint"></p>
   <button id="reset" class="wide"></button>
@@ -75,6 +79,9 @@
   const STRINGS = {
       en: {
         title: "Repair the connection",
+        fwTitle: "Board and firmware",
+        fwHint: "Looks for new firmware for the ESP32 on GitHub. Nothing is installed until you choose to.",
+        toFirmware: "Firmware update",
         lead: "The bed itself is not touched here. This screen fixes the link to it: where the Bluetooth proxy is, and a session that has got stuck.",
         hostLabel: "Proxy address",
         portLabel: "Port (native API, normally 6053)",
@@ -103,6 +110,9 @@
       },
       no: {
         title: "Reparer tilkoblingen",
+        fwTitle: "Kortet og firmwaren",
+        fwHint: "Ser etter ny firmware til ESP32-en på GitHub. Ingenting installeres før du velger det.",
+        toFirmware: "Oppdater firmware",
         lead: "Sengen selv røres ikke her. Denne skjermen fikser veien til den: hvor Bluetooth-proxyen er, og en økt som har satt seg fast.",
         hostLabel: "Proxy-adresse",
         portLabel: "Port (native API, normalt 6053)",
@@ -131,6 +141,9 @@
       },
       ar: {
         title: "إصلاح الاتصال",
+        fwTitle: "اللوحة والبرنامج الثابت",
+        fwHint: "يبحث عن برنامج ثابت جديد لجهاز ESP32 على GitHub. لا يُثبَّت أي شيء حتى تختار ذلك.",
+        toFirmware: "تحديث البرنامج الثابت",
         lead: "لا يُمسّ السرير نفسه هنا. تصلح هذه الشاشة الطريق إليه: موضع وكيل البلوتوث، وجلسة تعلّقت.",
         hostLabel: "عنوان الوكيل",
         portLabel: "المنفذ (واجهة API الأصلية، عادة 6053)",
@@ -159,6 +172,9 @@
       },
       da: {
         title: "Reparér forbindelsen",
+        fwTitle: "Kortet og firmwaren",
+        fwHint: "Søger efter ny firmware til ESP32 på GitHub. Intet installeres, før du vælger det.",
+        toFirmware: "Opdater firmware",
         lead: "Selve sengen røres ikke her. Denne skærm reparerer vejen til den: hvor Bluetooth-proxyen er, og en session, der har sat sig fast.",
         hostLabel: "Proxyens adresse",
         portLabel: "Port (native API, normalt 6053)",
@@ -187,6 +203,9 @@
       },
       de: {
         title: "Verbindung reparieren",
+        fwTitle: "Board und Firmware",
+        fwHint: "Sucht auf GitHub nach neuer Firmware für den ESP32. Es wird nichts installiert, bevor du es auswählst.",
+        toFirmware: "Firmware aktualisieren",
         lead: "Das Bett selbst wird hier nicht angerührt. Dieser Bildschirm repariert den Weg dorthin: wo der Bluetooth-Proxy ist und eine Sitzung, die sich festgefahren hat.",
         hostLabel: "Proxy-Adresse",
         portLabel: "Port (Native API, normalerweise 6053)",
@@ -215,6 +234,9 @@
       },
       es: {
         title: "Reparar la conexión",
+        fwTitle: "La placa y el firmware",
+        fwHint: "Busca firmware nuevo para el ESP32 en GitHub. No se instala nada hasta que tú lo elijas.",
+        toFirmware: "Actualizar firmware",
         lead: "Aquí no se toca la cama en sí. Esta pantalla arregla el camino hasta ella: dónde está el proxy Bluetooth y una sesión que se ha quedado colgada.",
         hostLabel: "Dirección del proxy",
         portLabel: "Puerto (API nativa, normalmente 6053)",
@@ -243,6 +265,9 @@
       },
       fr: {
         title: "Réparer la connexion",
+        fwTitle: "La carte et le micrologiciel",
+        fwHint: "Recherche un nouveau firmware pour l'ESP32 sur GitHub. Rien n'est installé tant que vous ne le décidez pas.",
+        toFirmware: "Mise à jour du firmware",
         lead: "Le lit lui-même n'est pas touché ici. Cet écran répare le chemin vers lui : où se trouve le proxy Bluetooth, et une session qui s'est bloquée.",
         hostLabel: "Adresse du proxy",
         portLabel: "Port (API native, normalement 6053)",
@@ -271,6 +296,9 @@
       },
       it: {
         title: "Ripara la connessione",
+        fwTitle: "La scheda e il firmware",
+        fwHint: "Cerca un nuovo firmware per l'ESP32 su GitHub. Non viene installato nulla finché non lo scegli tu.",
+        toFirmware: "Aggiornamento firmware",
         lead: "Qui il letto non viene toccato. Questa schermata ripara la strada verso di lui: dove si trova il proxy Bluetooth e una sessione che si è bloccata.",
         hostLabel: "Indirizzo del proxy",
         portLabel: "Porta (API nativa, di norma 6053)",
@@ -299,6 +327,9 @@
       },
       ko: {
         title: "연결 복구",
+        fwTitle: "보드와 펌웨어",
+        fwHint: "GitHub에서 ESP32용 새 펌웨어를 찾습니다. 직접 선택하기 전에는 아무것도 설치되지 않습니다.",
+        toFirmware: "펌웨어 업데이트",
         lead: "여기서 침대 자체는 건드리지 않습니다. 이 화면은 침대로 가는 길을 고칩니다. 블루투스 프록시의 위치와, 멈춰 버린 세션을 다룹니다.",
         hostLabel: "프록시 주소",
         portLabel: "포트 (네이티브 API, 보통 6053)",
@@ -327,6 +358,9 @@
       },
       nl: {
         title: "Verbinding repareren",
+        fwTitle: "Board en firmware",
+        fwHint: "Zoekt op GitHub naar nieuwe firmware voor de ESP32. Er wordt niets geïnstalleerd totdat je daarvoor kiest.",
+        toFirmware: "Firmware bijwerken",
         lead: "Het bed zelf wordt hier niet aangeraakt. Dit scherm repareert de weg ernaartoe: waar de Bluetooth-proxy is, en een sessie die is vastgelopen.",
         hostLabel: "Proxy-adres",
         portLabel: "Poort (native API, normaal 6053)",
@@ -355,6 +389,9 @@
       },
       pl: {
         title: "Napraw połączenie",
+        fwTitle: "Płytka i oprogramowanie",
+        fwHint: "Szuka nowego firmware'u dla ESP32 w serwisie GitHub. Nic nie zostanie zainstalowane, dopóki tego nie wybierzesz.",
+        toFirmware: "Aktualizacja firmware'u",
         lead: "Samego łóżka nic tu nie dotyka. Ten ekran naprawia drogę do niego: gdzie jest proxy Bluetooth i sesję, która się zacięła.",
         hostLabel: "Adres proxy",
         portLabel: "Port (natywne API, zwykle 6053)",
@@ -383,6 +420,9 @@
       },
       ru: {
         title: "Починить соединение",
+        fwTitle: "Плата и прошивка",
+        fwHint: "Ищет новую прошивку для ESP32 на GitHub. Ничего не устанавливается, пока вы сами этого не выберете.",
+        toFirmware: "Обновление прошивки",
         lead: "Саму кровать здесь никто не трогает. Этот экран чинит путь к ней: где находится Bluetooth-прокси и сессию, которая зависла.",
         hostLabel: "Адрес прокси",
         portLabel: "Порт (нативный API, обычно 6053)",
@@ -411,6 +451,9 @@
       },
       sv: {
         title: "Reparera anslutningen",
+        fwTitle: "Kortet och firmwaren",
+        fwHint: "Söker efter ny firmware till ESP32 på GitHub. Inget installeras förrän du väljer det.",
+        toFirmware: "Uppdatera firmware",
         lead: "Sängen själv rörs inte här. Den här skärmen lagar vägen dit: var Bluetooth-proxyn finns, och en session som har hängt sig.",
         hostLabel: "Proxyns adress",
         portLabel: "Port (native API, normalt 6053)",
@@ -480,9 +523,11 @@
   const resetBtn = document.getElementById('reset');
   const handlesBtn = document.getElementById('handles');
   const bondBtn = document.getElementById('bond');
+  const firmwareBtn = document.getElementById('toFirmware');
 
   function paintTexts() {
-    for (const key of ['lead', 'hostLabel', 'portLabel', 'keyLabel', 'resetTitle', 'resetHint',
+    for (const key of ['lead', 'hostLabel', 'portLabel', 'keyLabel', 'fwTitle', 'fwHint',
+      'resetTitle', 'resetHint',
       'handlesTitle', 'handlesHint', 'bondTitle', 'bondHint']) {
       document.getElementById(key).textContent = T[key];
     }
@@ -491,6 +536,7 @@
     resetBtn.textContent = T.reset;
     handlesBtn.textContent = T.handles;
     bondBtn.textContent = T.bond;
+    firmwareBtn.textContent = T.toFirmware;
     try { Homey.setTitle(T.title); } catch (error) { /* Homey's own header */ }
   }
 
@@ -523,6 +569,8 @@
     if (key && !/^[A-Za-z0-9+/]{43}=$/.test(key)) { show(T.invalidKey, 'bad'); return null; }
     return { host: host, port: port, key: key };
   }
+
+  firmwareBtn.addEventListener('click', () => Homey.showView('firmware'));
 
   testBtn.addEventListener('click', () => {
     askedBy = testBtn.parentNode;

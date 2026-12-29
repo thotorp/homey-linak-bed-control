@@ -3,6 +3,7 @@
 const Homey = require('homey');
 const { migrateCapabilities } = require('../../lib/capability-migration');
 const { problem, say } = require('../../lib/messages');
+const { resolveProxyConfig } = require('../../lib/proxy-config');
 
 // Homey has no "press and hold" event: a button gives a single press, with no
 // signal that the user let go. So the buttons run until stop is pressed,
@@ -51,6 +52,9 @@ const DEFAULT_SIGNAL_INTERVAL_MINUTES = 6 * 60;
 // advertise within 8 seconds.
 const SIGNAL_SCAN_MS = 12000;
 const SIGNAL_FIRST_DELAY_MS = 90 * 1000;
+
+// The settings of the bed that are really the app's; see onSettings.
+const PROXY_SETTINGS = Object.freeze(['proxyHost', 'proxyPort', 'proxyKey']);
 
 // The order here is the order the device should end up with in the app.
 const REQUIRED_CAPABILITIES = Object.freeze([
@@ -101,6 +105,7 @@ class BedDevice extends Homey.Device {
 
     await this._setConnection('idle');
     this._startSignalRefresh();
+    this.showProxySettings();
     this.log(`LINAK bed ready: ${this._mac}`);
   }
 
@@ -254,7 +259,17 @@ class BedDevice extends Homey.Device {
   }
 
   // When the user turns the automation on or off, it must work without a restart.
-  async onSettings({ changedKeys }) {
+  async onSettings({ newSettings, changedKeys }) {
+    // The address belongs to the app, since the beds share one board: the app checks
+    // it, saves it and shows it on the other beds. An error here ends up on the screen.
+    if (changedKeys.some((key) => PROXY_SETTINGS.includes(key))) {
+      await this.homey.app.saveProxy({
+        host: newSettings.proxyHost,
+        port: newSettings.proxyPort,
+        key: newSettings.proxyKey,
+      });
+    }
+
     const signalKeys = [
       'signalAutoRefresh', 'wifiAutoRefresh', 'readyAutoRefresh', 'signalIntervalMinutes',
     ];
@@ -263,6 +278,15 @@ class BedDevice extends Homey.Device {
       // up on the next tick.
       this.homey.setTimeout(() => this._startSignalRefresh(), 100);
     }
+  }
+
+  // Copies the app's address into the settings of this bed, wherever it was changed.
+  async showProxySettings() {
+    const { host, port, key } = resolveProxyConfig(this.homey.settings);
+    const current = { proxyHost: host || '', proxyPort: port, proxyKey: key || '' };
+    if (PROXY_SETTINGS.every((name) => this.getSetting(name) === current[name])) return;
+    await this.setSettings(current)
+      .catch((error) => this.error('Could not show the proxy address', error.message));
   }
 
   // onDeleted is the event Homey emits when the USER deletes the device. Without

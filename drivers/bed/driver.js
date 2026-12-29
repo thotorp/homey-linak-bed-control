@@ -2,11 +2,8 @@
 
 const Homey = require('homey');
 const { isLinakBed } = require('../../lib/linak-bed-protocol');
-const { problem } = require('../../lib/messages');
-const {
-  SETTING_HOST, SETTING_PORT, SETTING_KEY,
-  cleanKey, isValidHost, isValidKey, isValidPort, resolveProxyConfig,
-} = require('../../lib/proxy-config');
+const { resolveProxyConfig } = require('../../lib/proxy-config');
+const api = require('../../api');
 
 class BedDriver extends Homey.Driver {
   // The proxy address is collected during pairing instead of being hidden in
@@ -26,21 +23,7 @@ class BedDriver extends Homey.Driver {
     session.setHandler('testProxy', ({ host, port, key }) =>
       this.homey.app.testProxyConnection(host, port, key));
 
-    session.setHandler('saveProxy', async ({ host, port, key }) => {
-      const address = String(host || '').trim();
-      const number = Number(port);
-      const secret = cleanKey(key);
-      if (!isValidHost(address)) throw this.homey.app.userError(problem('badAddress'));
-      if (!isValidPort(number)) throw this.homey.app.userError(problem('badPort'));
-      if (!isValidKey(secret)) throw this.homey.app.userError(problem('badKey'));
-      // Writing these two settings makes app.js throw away the cached client,
-      // so the scan that follows goes to the address that was just set.
-      await this.homey.settings.set(SETTING_HOST, address);
-      await this.homey.settings.set(SETTING_PORT, number);
-      await this.homey.settings.set(SETTING_KEY, secret);
-      this.log('Proxy address set during pairing', { host: address, port: number });
-      return true;
-    });
+    session.setHandler('saveProxy', (input) => this.homey.app.saveProxy(input));
 
     // MUST be registered explicitly. The templates do not call
     // onPairListDevices themselves when you reach them from a custom view: they
@@ -115,23 +98,19 @@ class BedDriver extends Homey.Driver {
     session.setHandler('testProxy', ({ host, port, key }) =>
       this.homey.app.testProxyConnection(host, port, key));
 
-    session.setHandler('saveProxy', async ({ host, port, key }) => {
-      const address = String(host || '').trim();
-      const number = Number(port);
-      const secret = cleanKey(key);
-      if (!isValidHost(address)) throw this.homey.app.userError(problem('badAddress'));
-      if (!isValidPort(number)) throw this.homey.app.userError(problem('badPort'));
-      if (!isValidKey(secret)) throw this.homey.app.userError(problem('badKey'));
-      await this.homey.settings.set(SETTING_HOST, address);
-      await this.homey.settings.set(SETTING_PORT, number);
-      await this.homey.settings.set(SETTING_KEY, secret);
-      this.log('Proxy address set from repair', { host: address, port: number });
-      return true;
-    });
+    session.setHandler('saveProxy', (input) => this.homey.app.saveProxy(input));
 
     session.setHandler('resetConnection', () => device.resetConnection());
     session.setHandler('forgetHandles', () => device.forgetStoredHandles());
     session.setHandler('forgetBond', () => device.forgetBond());
+
+    // The firmware view: the calls of the settings page, by the same names.
+    const { homey } = this;
+    session.setHandler('proxyDiagnostics', () => api.proxyDiagnostics({ homey }));
+    session.setHandler('firmwareLook', () => api.firmwareLook({ homey }));
+    session.setHandler('firmwareStatus', () => api.firmwareStatus({ homey }));
+    session.setHandler('firmwareInstall', (body) => api.firmwareInstall({ homey, body }));
+    session.setHandler('firmwareAuto', (body) => api.firmwareAuto({ homey, body }));
   }
 
   async onPairListDevices({ includeUnknown = false } = {}) {
