@@ -19,7 +19,9 @@
     header { border-bottom: 3px solid #004B76; padding-bottom: 16px; margin-bottom: 24px; }
     h1 { font-size: 1.5em; margin: 0 0 4px; }
     .sub { opacity: 0.7; margin: 0; }
-    .lang { float: right; margin-top: 2px; font-size: 0.85em; padding: 2px 6px;
+    /* Lifted above .sub: its opacity makes it a layer of its own, painted over
+       a plain float, and it then takes every click meant for the picker. */
+    .lang { position: relative; z-index: 1; float: inline-end; margin-top: 2px; font-size: 0.85em; padding: 2px 6px;
             border-radius: 6px; border: 1px solid rgba(0,0,0,0.2); background: transparent;
             color: inherit; }
     h2 { font-size: 1.05em; margin: 28px 0 8px; }
@@ -187,7 +189,12 @@
         english[el.getAttribute('data-i18n')] = el.innerHTML;
       });
 
-      const apply = (strings) => {
+      const apply = (code, strings) => {
+        document.documentElement.lang = code;
+        document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+        // The version list below is drawn by its own script and listens here.
+        window.pageLanguage = { code: code, strings: strings || {} };
+        document.dispatchEvent(new Event('pagelanguage'));
         document.querySelectorAll('[data-i18n]').forEach(function (el) {
           const key = el.getAttribute('data-i18n');
           const text = strings && strings[key];
@@ -218,10 +225,10 @@
           const chosen = wanted();
           picker.value = chosen;
           picker.hidden = false;
-          apply(all[chosen]);
+          apply(chosen, all[chosen]);
           picker.addEventListener('change', function () {
             try { localStorage.setItem('lang', picker.value); } catch (e) { /* a session is enough */ }
-            apply(all[picker.value]);
+            apply(picker.value, all[picker.value]);
           });
         });
     })();
@@ -236,11 +243,14 @@
       const escape = (value) => String(value).replace(/[&<>"]/g,
         (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-      // English, not the reader's language. This page is written in English
-      // throughout, and a changelog in another language in the middle of it
-      // reads as a mistake. The Homey app is translated, and there the
-      // changelog follows the language of the Homey.
-      const language = 'en';
+      // The same language as the rest of the page, never the browser's on its
+      // own: a changelog in one language on a page in another reads as a
+      // mistake. Until the page has picked one, that is English.
+      const ENGLISH = { newest: 'newest', noFirmware: 'No firmware is published yet.',
+        noDownload: 'No download for this version.' };
+      const say = (key) => ((window.pageLanguage || {}).strings || {})[key] || ENGLISH[key];
+      let redraw = () => {};
+      document.addEventListener('pagelanguage', () => redraw());
 
       const asJson = (url) => fetch(url, { cache: 'no-cache' })
         .then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -252,16 +262,21 @@
       ]).then(([list, log, live]) => {
         const versions = (list && list.versions) || [];
         if (!versions.length) {
-          out.innerHTML = '<p>No firmware is published yet.</p>';
+          redraw = () => { out.innerHTML = '<p>' + escape(say('noFirmware')) + '</p>'; };
+          redraw();
           return;
         }
         return Promise.all(versions.map((v) => asJson('firmware/' + v + '/manifest.json')
           .then((m) => ({ version: v, manifest: m }))))
-          .then((found) => render(found, log || {}, live));
+          .then((found) => {
+            redraw = () => render(found, log || {}, live);
+            redraw();
+          });
       });
 
       function render(found, log, live) {
         const newest = live && live.version;
+        const language = (window.pageLanguage || {}).code || 'en';
         out.innerHTML = found.map(({ version, manifest }) => {
           const entry = log[version] || {};
           const text = entry[language] || entry.en || '';
@@ -270,10 +285,10 @@
             '<a href="firmware/' + encodeURIComponent(version) + '/' + encodeURIComponent(b.ota.path) + '">'
             + escape(b.chipFamily) + '</a>').join('');
           return '<div class="fw"><h3>' + escape(version)
-            + (version === newest ? ' <span class="on-page">newest</span>' : '') + '</h3>'
+            + (version === newest ? ' <span class="on-page">' + escape(say('newest')) + '</span>' : '') + '</h3>'
             + (text ? '<p>' + escape(text) + '</p>' : '')
             + (files ? '<div class="files">' + files + '</div>'
-              : '<p>No download for this version.</p>')
+              : '<p>' + escape(say('noDownload')) + '</p>')
             + '</div>';
         }).join('');
       }
