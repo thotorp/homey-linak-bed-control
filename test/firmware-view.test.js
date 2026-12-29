@@ -31,3 +31,24 @@ test('Repair leads to the firmware view', () => {
   assert.deepEqual(bed.repair.map((view) => view.id), ['connection', 'firmware']);
   assert.match(read('drivers/bed/repair/connection.html'), /Homey\.showView\('firmware'\)/);
 });
+
+test('"Earlier versions" holds neither the version on the board nor the update', () => {
+  const page = read('settings/index.html').replace(/\r\n/g, '\n');
+  const from = page.indexOf('      function renderVersions(found) {');
+  const code = page.slice(from, page.indexOf('\n      }\n', from) + 8);
+  const shown = (found) => {
+    const earlierEl = { style: {} };
+    const versionsEl = { innerHTML: '', querySelectorAll: () => [] };
+    // eslint-disable-next-line no-new-func
+    new Function('earlierEl', 'versionsEl', 'esc', 'T', 'askThenInstall', 'found', `${code}; renderVersions(found);`)(
+      earlierEl, versionsEl, String, { fwInstallThis: 'Install' }, () => {}, found,
+    );
+    return earlierEl.style.display === 'none' ? [] : [...versionsEl.innerHTML.matchAll(/data-version="([^"]+)"/g)].map((v) => v[1]);
+  };
+  const versions = ['1.3', '1.2', '1.1', '1.0'];
+  assert.deepEqual(shown({ state: 'newer', installed: '1.0', latest: '1.1', versions: ['1.1', '1.0'] }), []);
+  assert.deepEqual(shown({ state: 'same', installed: '1.1', latest: '1.1', versions: ['1.1', '1.0'] }), ['1.0']);
+  assert.deepEqual(shown({ state: 'newer', installed: '1.1', latest: '1.3', versions }), ['1.2', '1.0']);
+  assert.deepEqual(shown({ state: 'ahead', installed: '1.6', latest: '1.3', versions }), versions);
+  assert.deepEqual(shown(null), []);
+});
