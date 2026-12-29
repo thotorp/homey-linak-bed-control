@@ -181,3 +181,17 @@ test('the settings page shows the reason the app gives, not the generic sentence
   assert.equal(errorText({ code: 'OTHER', text: null }), 'Generic');
   assert.equal(errorText(null), 'Generic');
 });
+
+test('the first pairing step links to the installer, the project and the app in every language', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../drivers/bed/pair/intro.html'), 'utf8');
+  for (const address of ['https://thotorp.github.io/homey-linak-bed-control/',
+    'https://github.com/thotorp/homey-linak-bed-control', 'https://homey.app/a/com.thomastorp.linak-bed/']) {
+    assert.ok(html.includes(`href="${address}"`), address);
+  }
+  // The address in the first step is made a link by looking for this text.
+  for (const [key, text] of [['s1', 'thotorp\\.github\\.io/homey-linak-bed-control'], ['installer', '.+'],
+    ['project', 'thotorp/homey-linak-bed-control'], ['store', 'Homey App Store']]) {
+    const found = html.match(new RegExp(`^\\s+${key}: ".*${text}.*",\\r?$`, 'gm')) || [];
+    assert.equal(found.length, 13, key);
+  }
+});

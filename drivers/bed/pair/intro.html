@@ -18,6 +18,8 @@
   .lb-intro { padding: 0 24px; line-height: 1.5; }
   .lb-intro ol { padding-left: 20px; }
   .lb-intro li { margin-bottom: 10px; }
+  .lb-intro a { color: var(--homey-color-blue, #2a7de1); cursor: pointer; overflow-wrap: anywhere; }
+  .lb-intro ul { list-style: none; padding-left: 0; margin-top: 18px; }
   .lb-note { opacity: 0.7; font-size: 0.9em; margin-top: 18px; }
 </style>
 
@@ -30,6 +32,11 @@
     <li id="s4"></li>
     <li id="s5"></li>
   </ol>
+  <ul>
+    <li><a id="installer" href="https://thotorp.github.io/homey-linak-bed-control/"></a></li>
+    <li><a id="project" href="https://github.com/thotorp/homey-linak-bed-control"></a></li>
+    <li><a id="store" href="https://homey.app/a/com.thomastorp.linak-bed/"></a></li>
+  </ul>
   <p class="lb-note" id="note"></p>
 </div>
 
@@ -45,6 +52,9 @@
         s4: "The next screen asks for the address of the ESP32. The install page shows it when the board connects, and it is also on the board’s own status page. Use a fixed IP or a DHCP reservation so it does not move.",
         s5: "The bed accepts only one controller at a time. While Homey holds the connection open, the remote will not respond.",
         note: "Once that is done you can continue, and Homey will look for the bed.",
+        installer: "Open the firmware installer",
+        project: "About the Homey app: the project thotorp/homey-linak-bed-control on GitHub",
+        store: "The Homey app: its page in the Homey App Store",
       },
       no: {
         title: "Før du starter",
@@ -55,6 +65,9 @@
         s4: "Neste skjerm spør etter adressen til ESP32-en. Installasjonssiden viser den når kortet kobler seg til, og den står også på kortets egen statusside. Bruk fast IP eller DHCP-reservasjon så den ikke flytter seg.",
         s5: "Sengen godtar bare én styreenhet om gangen. Mens Homey har tilkoblingen åpen, svarer ikke fjernkontrollen.",
         note: "Når det er gjort, kan du gå videre, så leter Homey etter sengen.",
+        installer: "Åpne firmware-installeren",
+        project: "Om Homey-appen: prosjektet thotorp/homey-linak-bed-control på GitHub",
+        store: "Homey-appen: siden i Homey App Store",
       },
       ar: {
         title: "قبل أن تبدأ",
@@ -65,6 +78,9 @@
         s4: "تطلب الشاشة التالية عنوان وحدة ESP32. تعرضه صفحة التثبيت عند اتصال اللوحة، وهو موجود أيضًا في صفحة حالة اللوحة نفسها. استخدم عنوان IP ثابتًا أو حجزًا في DHCP كي لا يتغير.",
         s5: "يقبل السرير وحدة تحكم واحدة في كل مرة. وما دام Homey يبقي الاتصال مفتوحًا فلن يستجيب جهاز التحكم.",
         note: "عند الانتهاء من ذلك يمكنك المتابعة، وسيبحث Homey عن السرير.",
+        installer: "افتح مثبِّت البرنامج الثابت",
+        project: "حول تطبيق Homey: المشروع thotorp/homey-linak-bed-control على GitHub",
+        store: "تطبيق Homey: صفحته في Homey App Store",
       },
       da: {
         title: "Før du går i gang",
@@ -75,6 +91,9 @@
         s4: "Næste skærm spørger om ESP32'ens adresse. Installationssiden viser den, når kortet forbinder, og den står også på kortets egen statusside. Brug fast IP eller en DHCP-reservation, så den ikke flytter sig.",
         s5: "Sengen accepterer kun én styreenhed ad gangen. Så længe Homey holder forbindelsen åben, svarer fjernbetjeningen ikke.",
         note: "Når det er gjort, kan du fortsætte, og Homey leder efter sengen.",
+        installer: "Åbn firmwareinstallationsprogrammet",
+        project: "Om Homey-appen: projektet thotorp/homey-linak-bed-control på GitHub",
+        store: "Homey-appen: siden i Homey App Store",
       },
       de: {
         title: "Bevor du anfängst",
@@ -85,6 +104,9 @@
         s4: "Der nächste Bildschirm fragt nach der Adresse des ESP32. Die Installationsseite zeigt sie an, sobald das Board verbindet, und sie steht auch auf der eigenen Statusseite des Boards. Nimm eine feste IP oder eine DHCP-Reservierung, damit sie sich nicht verschiebt.",
         s5: "Das Bett akzeptiert immer nur eine Steuerung. Solange Homey die Verbindung offen hält, reagiert die Fernbedienung nicht.",
         note: "Ist das erledigt, kannst du weitergehen, und Homey sucht nach dem Bett.",
+        installer: "Firmware-Installer öffnen",
+        project: "Über die Homey-App: das Projekt thotorp/homey-linak-bed-control auf GitHub",
+        store: "Die Homey-App: ihre Seite im Homey App Store",
       },
       es: {
         title: "Antes de empezar",
@@ -95,6 +117,9 @@
         s4: "La siguiente pantalla pide la dirección del ESP32. La página de instalación la muestra cuando la placa se conecta, y también aparece en la página de estado de la propia placa. Usa una IP fija o una reserva DHCP para que no cambie.",
         s5: "La cama acepta solo un mando a la vez. Mientras Homey mantiene la conexión abierta, el mando no responde.",
         note: "Cuando esté hecho puedes continuar y Homey buscará la cama.",
+        installer: "Abrir el instalador de firmware",
+        project: "Sobre la app de Homey: el proyecto thotorp/homey-linak-bed-control en GitHub",
+        store: "La app de Homey: su página en la Homey App Store",
       },
       fr: {
         title: "Avant de commencer",
@@ -105,6 +130,9 @@
         s4: "L'écran suivant demande l'adresse de l'ESP32. La page d'installation l'affiche dès que la carte se connecte, et elle figure aussi sur la page d'état de la carte. Utilisez une IP fixe ou une réservation DHCP pour qu'elle ne change pas.",
         s5: "Le lit n'accepte qu'un contrôleur à la fois. Tant que Homey garde la connexion ouverte, la télécommande ne répond pas.",
         note: "Une fois cela fait, vous pouvez continuer et Homey cherchera le lit.",
+        installer: "Ouvrir l'installateur de firmware",
+        project: "À propos de l'application Homey : le projet thotorp/homey-linak-bed-control sur GitHub",
+        store: "L'application Homey : sa page dans le Homey App Store",
       },
       it: {
         title: "Prima di iniziare",
@@ -115,6 +143,9 @@
         s4: "La schermata successiva chiede l'indirizzo dell'ESP32. La pagina di installazione lo mostra quando la scheda si collega, e si trova anche nella pagina di stato della scheda. Usa un IP fisso o una prenotazione DHCP perché non cambi.",
         s5: "Il letto accetta un solo telecomando alla volta. Finché Homey tiene aperta la connessione, il telecomando non risponde.",
         note: "Fatto questo puoi proseguire, e Homey cercherà il letto.",
+        installer: "Apri l'installer del firmware",
+        project: "Informazioni sull'app Homey: il progetto thotorp/homey-linak-bed-control su GitHub",
+        store: "L'app Homey: la sua pagina nell'Homey App Store",
       },
       ko: {
         title: "시작하기 전에",
@@ -125,6 +156,9 @@
         s4: "다음 화면에서 ESP32의 주소를 묻습니다. 보드가 연결되면 설치 페이지에 표시되고, 보드 자체의 상태 페이지에도 나옵니다. 주소가 바뀌지 않도록 고정 IP나 DHCP 예약을 사용하세요.",
         s5: "침대는 한 번에 하나의 제어기만 받아들입니다. Homey가 연결을 열어 두는 동안에는 리모컨이 반응하지 않습니다.",
         note: "그것이 끝나면 계속 진행할 수 있고, Homey가 침대를 찾습니다.",
+        installer: "펌웨어 설치 프로그램 열기",
+        project: "Homey 앱 정보: GitHub의 thotorp/homey-linak-bed-control 프로젝트",
+        store: "Homey 앱: Homey App Store 페이지",
       },
       nl: {
         title: "Voordat je begint",
@@ -135,6 +169,9 @@
         s4: "Het volgende scherm vraagt om het adres van de ESP32. De installatiepagina toont het zodra het bord verbindt, en het staat ook op de eigen statuspagina van het bord. Gebruik een vast IP of een DHCP-reservering zodat het niet verschuift.",
         s5: "Het bed accepteert maar één bediening tegelijk. Zolang Homey de verbinding openhoudt, reageert de afstandsbediening niet.",
         note: "Zodra dat klaar is kun je verder, en Homey gaat op zoek naar het bed.",
+        installer: "Open de firmware-installer",
+        project: "Over de Homey-app: het project thotorp/homey-linak-bed-control op GitHub",
+        store: "De Homey-app: de pagina in de Homey App Store",
       },
       pl: {
         title: "Zanim zaczniesz",
@@ -145,6 +182,9 @@
         s4: "Następny ekran pyta o adres ESP32. Strona instalacji pokazuje go, gdy płytka się połączy, jest też na jej własnej stronie stanu. Użyj stałego IP lub rezerwacji DHCP, żeby się nie zmieniał.",
         s5: "Łóżko przyjmuje tylko jedno sterowanie naraz. Dopóki Homey trzyma otwarte połączenie, pilot nie odpowiada.",
         note: "Gdy to zrobisz, możesz przejść dalej, a Homey poszuka łóżka.",
+        installer: "Otwórz instalator firmware",
+        project: "O aplikacji Homey: projekt thotorp/homey-linak-bed-control na GitHub",
+        store: "Aplikacja Homey: jej strona w Homey App Store",
       },
       ru: {
         title: "Прежде чем начать",
@@ -155,6 +195,9 @@
         s4: "На следующем экране спросят адрес ESP32. Страница установки показывает его, как только плата подключится, и он же есть на её собственной странице состояния. Задайте статический IP или резервирование DHCP, чтобы он не менялся.",
         s5: "Кровать принимает только один пульт одновременно. Пока Homey держит соединение открытым, пульт не отвечает.",
         note: "Когда это сделано, можно продолжать, и Homey начнёт искать кровать.",
+        installer: "Открыть установщик прошивки",
+        project: "О приложении Homey: проект thotorp/homey-linak-bed-control на GitHub",
+        store: "Приложение Homey: страница в Homey App Store",
       },
       sv: {
         title: "Innan du börjar",
@@ -165,6 +208,9 @@
         s4: "Nästa skärm frågar efter adressen till ESP32. Installationssidan visar den när kortet ansluter, och den står också på kortets egen statussida. Använd fast IP eller DHCP-reservation så att den inte flyttar sig.",
         s5: "Sängen accepterar bara en styrenhet i taget. Så länge Homey håller anslutningen öppen svarar inte fjärrkontrollen.",
         note: "När det är gjort kan du fortsätta, så letar Homey efter sängen.",
+        installer: "Öppna installationsprogrammet för firmware",
+        project: "Om Homey-appen: projektet thotorp/homey-linak-bed-control på GitHub",
+        store: "Homey-appen: sidan i Homey App Store",
       },
     };
 
@@ -202,10 +248,37 @@
 
     let T = pickLanguage();
 
+    // The address inside the first step is a link too: the list of links is below
+    // the fold on a phone, and an address nobody can press has to be typed.
+    function linkAddress(step) {
+      const found = /thotorp\.github\.io\/homey-linak-bed-control/.exec(step.textContent);
+      if (!found) return;
+      const rest = step.firstChild.splitText(found.index);
+      rest.splitText(found[0].length);
+      const link = document.createElement('a');
+      link.href = `https://${found[0]}/`;
+      link.textContent = found[0];
+      rest.replaceWith(link);
+    }
+
+    // The pairing front-end has no openURL, so links open through Homey.popup.
+    // The views of one pairing session share one document, and a listener on it
+    // outlives its view, so it is registered once: twice would open a link twice.
+    if (!window.linakLinkHandler) {
+      window.linakLinkHandler = true;
+      document.addEventListener('click', (event) => {
+        const link = event.target.closest && event.target.closest('a[href^="https://"]');
+        if (!link) return;
+        event.preventDefault();
+        try { Homey.popup(link.href); } catch (error) { /* the address is still readable */ }
+      });
+    }
+
     function paintTexts() {
-      for (const key of ['lead', 's1', 's2', 's3', 's4', 's5', 'note']) {
+      for (const key of ['lead', 's1', 's2', 's3', 's4', 's5', 'note', 'installer', 'project', 'store']) {
         document.getElementById(key).textContent = T[key];
       }
+      linkAddress(document.getElementById('s1'));
       try {
         Homey.setTitle(T.title);
       } catch (error) {
