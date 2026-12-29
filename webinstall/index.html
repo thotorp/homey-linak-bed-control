@@ -36,6 +36,14 @@
     }
     .install-btn:hover { background: #003a5c; }
     .unsupported { display: inline-block; max-width: 440px; color: #c0392b; font-size: 0.9em; }
+    .erase { margin-top: 34px; border-top: 1px solid rgba(128,128,128,0.25); padding-top: 6px; }
+    .erase-btn { background: transparent; color: #c0392b; border: 1px solid #c0392b;
+                 border-radius: 24px; padding: 11px 22px; font-size: 0.95em; cursor: pointer; }
+    .erase-btn:hover { background: #c0392b; color: #fff; }
+    .erase-btn[disabled] { opacity: 0.5; cursor: default; }
+    .erase-status { margin-top: 12px; font-size: 0.9em; }
+    .erase-status.error { color: #c0392b; }
+    .erase-status.done { color: #1a8a3c; }
     .note { font-size: 0.9em; background: #fff; border: 1px solid rgba(0,0,0,0.1);
             border-radius: 8px; padding: 12px 16px; margin: 18px 0; }
     .browser { font-size: 0.88em; opacity: 0.75; text-align: center; margin-top: 8px; }
@@ -55,6 +63,9 @@
     @media (prefers-color-scheme: dark) {
       body { color: #e8e9ec; background: #17181c; }
       .note { background: #1f2126; border-color: rgba(255,255,255,0.12); }
+      .erase-btn { color: #ec7063; border-color: #ec7063; }
+      .erase-status.error { color: #ec7063; }
+      .erase-status.done { color: #58d68d; }
       a { color: #5fb0e0; }
     }
   </style>
@@ -75,7 +86,7 @@
 
     <h2 data-i18n="needTitle">You need</h2>
     <ol>
-      <li data-i18n="need1">An <strong>ESP32</strong> board — classic (WROOM), C3 or S3 all work.</li>
+      <li data-i18n="need1">An <strong>ESP32</strong> board. Classic (WROOM), C3 and S3 all work.</li>
       <li data-i18n="need2">A USB cable that carries <strong>data</strong>, not just power.</li>
       <li data-i18n="need3"><strong>Chrome</strong> or <strong>Edge</strong> on a computer (Safari and Firefox cannot flash over USB).</li>
       <li data-i18n="need4">Your <strong>2.4 GHz</strong> WiFi name and password. The ESP32 cannot join a 5 GHz network.</li>
@@ -111,7 +122,7 @@
       the board joins your network. Then add a bed in the Homey app: pairing asks
       for the board's IP address, and the port is <strong>6053</strong>.
       <br><br>
-      <strong>Finding the IP</strong> — any of these works:
+      <strong>Finding the IP</strong>, any of these works:
     </div>
     <ol>
       <li data-i18n="findIp1">Right after entering WiFi, the installer offers <strong>Visit Device</strong>. That opens the board's status page, which shows its IP address.</li>
@@ -133,8 +144,17 @@
       <strong>Tip: give the board a fixed IP.</strong> In your router, find
       <code>linak-bed-proxy</code> and set a <strong>DHCP reservation</strong>
       (sometimes called a static lease) for it. Otherwise its address can change
-      and the Homey app loses the proxy until you update the address — the
+      and the Homey app loses the proxy until you update the address. The
       app's Repair screen on each bed lets you do that without re-pairing.
+    </div>
+
+    <div class="note" data-i18n="openBoard">
+      <strong>The board is open on your network.</strong> The firmware has no
+      password, so anyone on the same network can move the beds through the
+      board, restart it or put other firmware on it. Keep it on a network you
+      trust, not one you share with guests. If the board loses its WiFi, it opens
+      a hotspot without a password, <strong>LINAK Bed Proxy Setup</strong>, until
+      it is back on the network.
     </div>
 
     <h2 id="firmware" data-i18n="firmwareTitle">Firmware</h2>
@@ -142,7 +162,7 @@
       Every version this page still holds, newest first. The
       <code>.ota.bin</code> file is what the board's own <strong>OTA Update</strong>
       form takes: open <code>http://&lt;the board's address&gt;/</code>, choose the
-      file for your chip, and press Update. Pick the chip the board actually is —
+      file for your chip, and press Update. Pick the chip the board actually is:
       the wrong one will not run, and recovering from that needs a USB cable.
     </p>
     <p data-i18n="firmwareApp">
@@ -160,6 +180,18 @@
       trouble. One board can serve two beds.
     </p>
 
+    <div class="erase">
+      <h2 data-i18n="eraseTitle">Erase the board</h2>
+      <p data-i18n="eraseBody">
+        Completely wipes the board (firmware, WiFi and every setting), to retire
+        it or start over. It will be blank afterwards, and the Homey app cannot
+        reach the beds until you install the firmware again. Needs Chrome or
+        Edge, with the board plugged in.
+      </p>
+      <button id="erase-btn" class="erase-btn" type="button" data-i18n="eraseButton">Completely erase the board</button>
+      <p id="erase-status" class="erase-status" role="status" hidden></p>
+    </div>
+
     <footer data-i18n="footer">
       The full guide, and the advanced configuration with WiFi and a fixed IP
       baked in, are in the
@@ -168,7 +200,7 @@
     </footer>
   </div>
 
-  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
 
   <script>
     // English lives in the HTML, so the page reads correctly with no script and
@@ -291,6 +323,105 @@
             + '</div>';
         }).join('');
       }
+    })();
+  </script>
+  <script>
+    // Full chip erase over Web Serial, with the same engine esp-web-tools uses.
+    (function () {
+      const btn = document.getElementById('erase-btn');
+      const out = document.getElementById('erase-status');
+      const ENGLISH = {
+        eraseNoSerial: 'This browser cannot reach USB. Use Chrome or Edge on a computer.',
+        eraseConfirm: 'This erases the ENTIRE board: firmware, WiFi and all settings. It will be blank, and the firmware must be installed again before it can be used. Continue?',
+        erasePick: 'Pick the serial port of the board.',
+        eraseCancelled: 'No port was picked. Nothing has been erased.',
+        eraseConnecting: 'Connecting to the board.',
+        eraseRunning: 'Erasing. This can take up to a minute. Do not unplug the board.',
+        eraseDone: 'Done. The board is completely erased.',
+        eraseFailed: 'The board could not be erased:',
+        eraseHold: 'The board did not answer. Hold BOOT, tap RESET, release BOOT, and try again.',
+        eraseBusy: 'The port is in use. Close other programs and tabs that use the board, and try again.',
+        eraseLost: 'The connection to the board was lost, so it may not be completely erased. Plug it in again and retry.',
+        eraseOffline: 'The erase tool could not be downloaded. Check the internet connection and try again.',
+      };
+      const text = (key) => ((window.pageLanguage || {}).strings || {})[key] || ENGLISH[key];
+
+      // Kept as a key, so a language picked later also reaches this line.
+      let shown = null;
+      const draw = () => {
+        if (!shown) return;
+        out.hidden = false;
+        out.className = 'erase-status' + (shown.kind ? ' ' + shown.kind : '');
+        out.textContent = text(shown.key) + (shown.detail ? ' ' + shown.detail : '');
+      };
+      const say = (key, kind, detail) => { shown = { key, kind, detail }; draw(); };
+      const hush = () => { shown = null; out.hidden = true; };
+      document.addEventListener('pagelanguage', draw);
+
+      btn.addEventListener('click', async () => {
+        if (!('serial' in navigator)) { say('eraseNoSerial', 'error'); return; }
+
+        btn.disabled = true;
+        let transport = null;
+        let gone = null;
+        let step = 'pick';
+        try {
+          // First, straight from the click: the browser refuses to show the port
+          // list if a question has been open for a few seconds in between.
+          // Nothing is opened, let alone erased, before the question below.
+          say('erasePick');
+          let port;
+          try {
+            port = await navigator.serial.requestPort();
+          } catch (error) {
+            if (error && error.name === 'NotFoundError') { say('eraseCancelled'); return; }
+            throw error;
+          }
+          hush();
+          if (!confirm(text('eraseConfirm'))) return;
+
+          say('eraseConnecting');
+          step = 'download';
+          const { ESPLoader, Transport } = await import('https://cdn.jsdelivr.net/npm/esptool-js@0.6.1/bundle.js');
+
+          // A board that is unplugged halfway is otherwise only noticed when the
+          // tool gives up, two minutes later.
+          const lost = new Promise((resolve, reject) => {
+            gone = () => reject(new Error('unplugged'));
+            port.addEventListener('disconnect', gone);
+          });
+          lost.catch(() => {});
+
+          step = 'connect';
+          transport = new Transport(port, false);
+          const loader = new ESPLoader({
+            transport,
+            baudrate: 115200,
+            terminal: { clean() {}, writeLine() {}, write() {} },
+          });
+          await Promise.race([loader.main(), lost]);
+          step = 'erase';
+          say('eraseRunning');
+          await Promise.race([loader.eraseFlash(), lost]);
+          say('eraseDone', 'done');
+        } catch (error) {
+          const name = (error && error.name) || '';
+          if (step === 'download') say('eraseOffline', 'error');
+          else if (step === 'erase') say('eraseLost', 'error');
+          else if (step === 'connect' && (name === 'NetworkError' || name === 'InvalidStateError')) say('eraseBusy', 'error');
+          else if (step === 'connect') say('eraseHold', 'error');
+          else say('eraseFailed', 'error', (error && error.message) || String(error));
+        } finally {
+          // Never let a port that will not close keep the button locked.
+          if (transport) {
+            await Promise.race([
+              transport.disconnect().catch(() => {}),
+              new Promise((resolve) => setTimeout(resolve, 3000)),
+            ]);
+          }
+          btn.disabled = false;
+        }
+      });
     })();
   </script>
 </body>

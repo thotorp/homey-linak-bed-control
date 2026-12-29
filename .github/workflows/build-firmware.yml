@@ -39,6 +39,11 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# The ESPHome version that was tested on a board. Raise it only together with a new
+# firmware version and a new test; leaving it alone breaks nothing.
+env:
+  ESPHOME_VERSION: 2026.12.2
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -51,8 +56,8 @@ jobs:
       - name: Check the version has a changelog entry
         run: node webinstall/check-version.mjs
 
-      # Bump the version segment to force a rebuild (e.g. to pick up a newer
-      # ESPHome). A page/text change does not touch esphome/webinstall/, so the
+      # Bump the version segment to force a rebuild. The ESPHome
+      # version is ESPHOME_VERSION at the top. A page/text change does not touch esphome/webinstall/, so the
       # key is unchanged and the compile is skipped.
       - name: Restore cached firmware
         id: fwcache
@@ -66,7 +71,7 @@ jobs:
         uses: esphome/build-action@v7.0.0
         with:
           yaml-file: esphome/webinstall/esp32.yaml
-          version: latest
+          version: ${{ env.ESPHOME_VERSION }}
           complete-manifest: true
 
       - name: Build ESP32-C3
@@ -74,7 +79,7 @@ jobs:
         uses: esphome/build-action@v7.0.0
         with:
           yaml-file: esphome/webinstall/esp32c3.yaml
-          version: latest
+          version: ${{ env.ESPHOME_VERSION }}
           complete-manifest: true
 
       - name: Build ESP32-S3
@@ -82,7 +87,7 @@ jobs:
         uses: esphome/build-action@v7.0.0
         with:
           yaml-file: esphome/webinstall/esp32s3.yaml
-          version: latest
+          version: ${{ env.ESPHOME_VERSION }}
           complete-manifest: true
 
       # Runs every time, cached firmware or fresh: this is what applies page and
