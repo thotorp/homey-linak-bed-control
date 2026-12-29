@@ -9,7 +9,7 @@ const { BedProxy } = require('../lib/bed-proxy');
 // The queue, ticket and linger logic is where every production bug in the app's
 // history has lived. The fake client lets us test it without a bed or a proxy.
 
-const MAC = 'D7:CC:F2:D7:8A:4E';
+const MAC = 'C0:00:5E:00:53:01';
 const HANDLES = { commandHandle: 16, statusHandle: 18, statusCccdHandle: 19, dpgHandle: 22 };
 
 class FakeClient extends EventEmitter {
@@ -227,7 +227,7 @@ test('ATT 5 bonds again and rewrites: that write was rejected, not executed', as
 });
 
 test('two beds are isolated: commands do not cross, and one does not interrupt the other', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy, client } = makeProxy();
 
   const a = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 0.4 });
@@ -247,7 +247,7 @@ test('two beds are isolated: commands do not cross, and one does not interrupt t
 });
 
 test('stop on one bed does not touch the other', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy } = makeProxy();
 
   const a = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 });
@@ -260,7 +260,7 @@ test('stop on one bed does not touch the other', async () => {
 });
 
 test('two simultaneous commands give ONE TCP connection, not two', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy, client, createdCount } = makeProxy();
 
   // Both hit _ensureClient before the first has finished: this is the race that
@@ -308,7 +308,7 @@ test('ATT 1 discards the stored handles and does not replay the command', async 
 });
 
 test('handles from one bed are never used on another', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy, client } = makeProxy();
 
   // Bed A has stored handles at 16. Bed B discovers its own, which are
@@ -415,7 +415,7 @@ test('a press that arrives AFTER deletion does not restart the movement', async 
 });
 
 test('deleting bed A does not touch bed B', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy, client } = makeProxy();
 
   const a = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 });
@@ -434,7 +434,7 @@ test('deleting bed A does not touch bed B', async () => {
 });
 
 test('deleting a bed that is standing still does not touch the other', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy } = makeProxy();
   const b = proxy.sendCommand(OTHER, 'legUp', { ...OPTS, durationSeconds: 0.4 });
   proxy.forget(MAC);                       // A has never done anything
@@ -517,7 +517,7 @@ test('forgetBond closes the session first, then removes the bond', async () => {
 });
 
 test('forgetBond does not touch the other bed', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy, client } = makeProxy();
   await proxy.sendCommand(OTHER, 'lightOn', { ...OPTS, lingerMs: 5000 });
 

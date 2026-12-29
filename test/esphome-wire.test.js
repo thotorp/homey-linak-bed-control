@@ -73,7 +73,7 @@ test('framing: a large payload split in two chunks is interpreted correctly', ()
 // errors that look like hardware problems. So they are tested explicitly.
 
 test('varint round-trips over the whole value range we use', () => {
-  const values = [0n, 1n, 127n, 128n, 300n, 65535n, 2n ** 31n, 0xD7CCF2D78A4En];
+  const values = [0n, 1n, 127n, 128n, 300n, 65535n, 2n ** 31n, 0xC0005E005301n];
   for (const value of values) {
     const encoded = encodeVarint(value);
     const decoded = decodeVarint(encoded, 0);
@@ -84,7 +84,7 @@ test('varint round-trips over the whole value range we use', () => {
 
 test('varint: a 48-bit BLE address survives without loss of precision', () => {
   // The address of Bed 5406. Number would have lost precision above 2^53.
-  const address = 0xD7CCF2D78A4En;
+  const address = 0xC0005E005301n;
   assert.equal(decodeVarint(encodeVarint(address), 0).value, address);
 });
 
@@ -179,8 +179,8 @@ test('parseAdvertisementData tolerates garbage without throwing', () => {
 // for read, 78/79/84 for notify) and the field numbers are taken from ESPHome's own
 // api_pb2, and a silent mix-up here would give a subscription that pretends to be
 // in place while nothing comes through.
-const ADDRESS = 0xD7CCF2D78A4En;
-const MAC = 'D7:CC:F2:D7:8A:4E';
+const ADDRESS = 0xC0005E005301n;
+const MAC = 'C0:00:5E:00:53:01';
 
 // Picks the payload out of a frame the client has written to the socket.
 function unframe(buf) {

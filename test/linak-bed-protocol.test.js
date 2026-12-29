@@ -71,14 +71,14 @@ test('the advertised address type wins over guessing', () => {
 
 test('without an advertised type we fall back to guessing', () => {
   for (const missing of [null, undefined, 7, 'random']) {
-    assert.equal(resolveAddressType('D7:CC:F2:D7:8A:4E', missing), ADDRESS_TYPE.RANDOM);
+    assert.equal(resolveAddressType('C0:00:5E:00:53:01', missing), ADDRESS_TYPE.RANDOM);
   }
 });
 
 test('the guess is right for the beds, which are random static', () => {
   // 0xD7 and 0xF9 both have the two top bits set: random static.
-  assert.equal(guessAddressType('D7:CC:F2:D7:8A:4E'), ADDRESS_TYPE.RANDOM);
-  assert.equal(guessAddressType('F9:A0:BE:5F:BF:A6'), ADDRESS_TYPE.RANDOM);
+  assert.equal(guessAddressType('C0:00:5E:00:53:01'), ADDRESS_TYPE.RANDOM);
+  assert.equal(guessAddressType('C0:00:5E:00:53:02'), ADDRESS_TYPE.RANDOM);
 });
 
 test('the guess is deliberately conservative for everything else', () => {
