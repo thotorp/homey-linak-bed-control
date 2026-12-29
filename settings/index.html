@@ -1215,10 +1215,10 @@
         this.disabled = true;
         const button = this;
         Homey.api(
-          'GET',
-          '/testProxy?host=' + encodeURIComponent(input.host) + '&port=' + input.port
-            + '&key=' + encodeURIComponent(input.key),
-          null,
+          'POST',
+          '/testProxy',
+          // In the body, never in the address: addresses end up in logs.
+          { host: input.host, port: input.port, key: input.key },
           function (err, result) {
             button.disabled = false;
             if (err) { show(T.failed + ': ' + (err.message || err), 'bad'); return; }

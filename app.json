@@ -116,7 +116,7 @@
       "path": "/bedSignals"
     },
     "testProxy": {
-      "method": "GET",
+      "method": "POST",
       "path": "/testProxy"
     },
     "proxyDiagnostics": {

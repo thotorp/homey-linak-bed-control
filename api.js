@@ -31,11 +31,15 @@ module.exports = {
 
   // Used by the settings page to confirm the address before it is saved. The test
   // itself is in app.js, since pairing uses the same one.
-  async testProxy({ homey, query }) {
+  //
+  // A POST, although it changes nothing: the encryption key must travel in the
+  // body, since an address is written to logs.
+  async testProxy({ homey, body }) {
+    const input = body || {};
     return homey.app.testProxyConnection(
-      String(query.host || '').trim(),
-      Number(query.port || 6053),
-      String(query.key || ''),
+      String(input.host || '').trim(),
+      Number(input.port || 6053),
+      String(input.key || ''),
     );
   },
 

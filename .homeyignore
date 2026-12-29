@@ -17,11 +17,13 @@ tools/
 docs/
 README.md
 
-# The ESPHome configuration is deliberately kept: it is part of the setup the app
-# describes, and the pairing view refers to it by name.
+# The whole ESPHome folder, and not only parts of it. The CLI does not read
+# .gitignore, so a local secrets file would be packed even though git ignores it.
+# Nothing in the app reads this folder: the setup guide on GitHub covers it.
+# test/package-contents.test.js keeps it out.
+esphome/
 
 # The browser installer is built and published to Pages by GitHub Actions. None of
 # it can be reached from a Homey, so it has no business in the package.
-esphome/webinstall/
 webinstall/
 .github/
