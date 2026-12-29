@@ -104,8 +104,11 @@ class BedDriver extends Homey.Driver {
     session.setHandler('forgetHandles', () => device.forgetStoredHandles());
     session.setHandler('forgetBond', () => device.forgetBond());
 
-    // The firmware view: the calls of the settings page, by the same names.
+    // The signal of the beds and the firmware view: the calls of the settings page, by
+    // the same names.
     const { homey } = this;
+    session.setHandler('bedSignals', () => api.bedSignals({ homey }));
+    session.setHandler('measureBeds', () => api.measureBeds({ homey }));
     session.setHandler('proxyDiagnostics', () => api.proxyDiagnostics({ homey }));
     session.setHandler('firmwareLook', () => api.firmwareLook({ homey }));
     session.setHandler('firmwareStatus', () => api.firmwareStatus({ homey }));

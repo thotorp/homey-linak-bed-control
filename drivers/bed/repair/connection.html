@@ -31,6 +31,10 @@
   .lb hr { border: 0; border-top: 1px solid rgba(128,128,128,0.25); margin: 22px 0 4px; }
   .lb h3 { font-size: 0.95em; margin: 16px 0 6px; }
   .lb .hint { font-size: 0.82em; opacity: 0.7; margin: 0; }
+  .lb .diag { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0 0; font-size: 0.95em; }
+  .lb .bad { color: #c0392b; }
+  .lb #bedsMeasured { margin: 8px 0 0; font-size: 0.88em; }
+  .lb #beds { margin: 8px 0 12px; }
   .lb #result { margin-top: 16px; white-space: pre-wrap; font-size: 0.88em; line-height: 1.45; }
   .lb #result.ok { color: #1a8a3c; }
   .lb #result.bad { color: #c0392b; }
@@ -72,6 +76,19 @@
   <button id="bond" class="wide"></button>
 
   <div id="result"></div>
+
+  <hr>
+
+  <!-- beds:begin -->
+  <!-- Built by tools/build-repair-views.mjs from settings/index.html. Do not edit it here. -->
+  <h3 data-i18n="bedsTitle">Beds</h3>
+  <p class="hint" data-i18n="bedsHint">The Bluetooth signal each bed had the last time the app heard it. A new measurement takes about twelve seconds per bed.</p>
+  <div id="beds"></div>
+  <div class="buttons">
+    <button id="bedsMeasure" data-i18n="bedsMeasure">Measure now</button>
+  </div>
+  <p id="bedsMeasured" class="bad"></p>
+  <!-- beds:end -->
 </div>
 
 <script type="application/javascript">
@@ -633,4 +650,263 @@
     });
   });
 })();
+// beds:begin
+// Built by tools/build-repair-views.mjs from settings/index.html. Do not edit it here.
+(function (view) {
+  const STRINGS = {
+    "en": {
+      "bedsMeasure": "Measure now",
+      "bedsMeasuring": "Measuring…",
+      "bedsTitle": "Beds",
+      "bedsHint": "The Bluetooth signal each bed had the last time the app heard it. A new measurement takes about twelve seconds per bed.",
+      "bedsNone": "No beds have been added yet.",
+      "bedsNever": "not measured yet",
+      "err_OTHER": "Something went wrong."
+    },
+    "no": {
+      "bedsMeasure": "Mål nå",
+      "bedsMeasuring": "Måler…",
+      "bedsTitle": "Senger",
+      "bedsHint": "Bluetooth-signalet hver seng hadde sist appen hørte den. En ny måling tar omtrent tolv sekunder per seng.",
+      "bedsNone": "Ingen senger er lagt til ennå.",
+      "bedsNever": "ikke målt ennå",
+      "err_OTHER": "Noe gikk galt."
+    },
+    "ar": {
+      "bedsMeasure": "قس الآن",
+      "bedsMeasuring": "جارٍ القياس…",
+      "bedsTitle": "الأسرّة",
+      "bedsHint": "إشارة البلوتوث لكل سرير آخر مرة سمعه التطبيق. يستغرق القياس الجديد نحو اثنتي عشرة ثانية لكل سرير.",
+      "bedsNone": "لم تُضَف أي أسرّة بعد.",
+      "bedsNever": "لم يُقس بعد",
+      "err_OTHER": "حدث خطأ ما."
+    },
+    "da": {
+      "bedsMeasure": "Mål nu",
+      "bedsMeasuring": "Måler…",
+      "bedsTitle": "Senge",
+      "bedsHint": "Bluetooth-signalet hver seng havde, sidst appen hørte den. En ny måling tager cirka tolv sekunder pr. seng.",
+      "bedsNone": "Der er ikke tilføjet nogen senge endnu.",
+      "bedsNever": "ikke målt endnu",
+      "err_OTHER": "Noget gik galt."
+    },
+    "de": {
+      "bedsMeasure": "Jetzt messen",
+      "bedsMeasuring": "Wird gemessen…",
+      "bedsTitle": "Betten",
+      "bedsHint": "Das Bluetooth-Signal, das jedes Bett hatte, als die App es zuletzt gehört hat. Eine neue Messung dauert etwa zwölf Sekunden pro Bett.",
+      "bedsNone": "Es wurden noch keine Betten hinzugefügt.",
+      "bedsNever": "noch nicht gemessen",
+      "err_OTHER": "Etwas ist schiefgelaufen."
+    },
+    "es": {
+      "bedsMeasure": "Medir ahora",
+      "bedsMeasuring": "Midiendo…",
+      "bedsTitle": "Camas",
+      "bedsHint": "La señal Bluetooth que tenía cada cama la última vez que la aplicación la oyó. Una medición nueva tarda unos doce segundos por cama.",
+      "bedsNone": "Aún no se ha añadido ninguna cama.",
+      "bedsNever": "aún sin medir",
+      "err_OTHER": "Algo ha salido mal."
+    },
+    "fr": {
+      "bedsMeasure": "Mesurer maintenant",
+      "bedsMeasuring": "Mesure en cours…",
+      "bedsTitle": "Lits",
+      "bedsHint": "Le signal Bluetooth de chaque lit lors de la dernière fois que l’application l’a entendu. Une nouvelle mesure prend environ douze secondes par lit.",
+      "bedsNone": "Aucun lit n’a encore été ajouté.",
+      "bedsNever": "pas encore mesuré",
+      "err_OTHER": "Quelque chose s’est mal passé."
+    },
+    "it": {
+      "bedsMeasure": "Misura ora",
+      "bedsMeasuring": "Misurazione…",
+      "bedsTitle": "Letti",
+      "bedsHint": "Il segnale Bluetooth di ogni letto l’ultima volta che l’app lo ha sentito. Una nuova misura richiede circa dodici secondi per letto.",
+      "bedsNone": "Non è stato ancora aggiunto nessun letto.",
+      "bedsNever": "non ancora misurato",
+      "err_OTHER": "Qualcosa è andato storto."
+    },
+    "ko": {
+      "bedsMeasure": "지금 측정",
+      "bedsMeasuring": "측정 중…",
+      "bedsTitle": "침대",
+      "bedsHint": "앱이 마지막으로 감지했을 때 각 침대의 블루투스 신호입니다. 새로 측정하면 침대당 약 12초가 걸립니다.",
+      "bedsNone": "아직 추가된 침대가 없습니다.",
+      "bedsNever": "아직 측정되지 않음",
+      "err_OTHER": "문제가 발생했습니다."
+    },
+    "nl": {
+      "bedsMeasure": "Nu meten",
+      "bedsMeasuring": "Bezig met meten…",
+      "bedsTitle": "Bedden",
+      "bedsHint": "Het bluetooth-signaal dat elk bed had toen de app het voor het laatst hoorde. Een nieuwe meting duurt ongeveer twaalf seconden per bed.",
+      "bedsNone": "Er zijn nog geen bedden toegevoegd.",
+      "bedsNever": "nog niet gemeten",
+      "err_OTHER": "Er ging iets mis."
+    },
+    "pl": {
+      "bedsMeasure": "Zmierz teraz",
+      "bedsMeasuring": "Mierzenie…",
+      "bedsTitle": "Łóżka",
+      "bedsHint": "Sygnał Bluetooth każdego łóżka z chwili, gdy aplikacja słyszała je ostatnio. Nowy pomiar trwa około dwunastu sekund na łóżko.",
+      "bedsNone": "Nie dodano jeszcze żadnego łóżka.",
+      "bedsNever": "jeszcze niezmierzone",
+      "err_OTHER": "Coś poszło nie tak."
+    },
+    "ru": {
+      "bedsMeasure": "Измерить сейчас",
+      "bedsMeasuring": "Измерение…",
+      "bedsTitle": "Кровати",
+      "bedsHint": "Сигнал Bluetooth каждой кровати на момент, когда приложение слышало её в последний раз. Новое измерение занимает около двенадцати секунд на кровать.",
+      "bedsNone": "Кровати ещё не добавлены.",
+      "bedsNever": "ещё не измерено",
+      "err_OTHER": "Что-то пошло не так."
+    },
+    "sv": {
+      "bedsMeasure": "Mät nu",
+      "bedsMeasuring": "Mäter…",
+      "bedsTitle": "Sängar",
+      "bedsHint": "Bluetooth-signalen varje säng hade senast appen hörde den. En ny mätning tar ungefär tolv sekunder per säng.",
+      "bedsNone": "Inga sängar har lagts till än.",
+      "bedsNever": "inte mätt än",
+      "err_OTHER": "Något gick fel."
+    }
+  };
+
+  let T = STRINGS.en;
+  let languageTag = 'en';
+
+  function useLanguage(tag) {
+    const chosen = STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag];
+    if (!chosen) return;
+    languageTag = tag;
+    T = Object.assign({}, STRINGS.en, chosen);
+    document.querySelectorAll('.lb [data-i18n]').forEach(function (el) {
+      const key = el.getAttribute('data-i18n');
+      if (T[key]) el.textContent = T[key];
+    });
+  }
+
+  const Homey = {
+    api: function (method, path, body, done) { view.emit(path.slice(1), body, done); },
+  };
+
+  function bedSignals() {
+    function esc(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/[&<>"]/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+        });
+    }
+
+    function errorText(res) {
+      if (!res) return T.err_OTHER;
+      return (res.code !== 'OTHER' && T['err_' + res.code]) || res.text || T.err_OTHER;
+    }
+
+    // The beds' signal. Purely stored values in the app, so this costs no radio
+    // time and can be fetched as soon as the page opens. The age is written by
+    // Intl.RelativeTimeFormat, so "5 minutes ago" needs no translation.
+    const bedsEl = document.getElementById('beds');
+
+    function ageText(at) {
+      if (!at) return T.bedsNever;
+      const seconds = Math.round((Date.now() - at) / 1000);
+      const steps = [['second', 60], ['minute', 60], ['hour', 24], ['day', 365]];
+      let value = seconds;
+      let unit = 'second';
+      for (const [name, size] of steps) {
+        unit = name;
+        if (Math.abs(value) < size) break;
+        value = Math.round(value / size);
+      }
+      try {
+        return new Intl.RelativeTimeFormat(languageTag, { numeric: 'auto' }).format(-value, unit);
+      } catch (error) {
+        return new Date(at).toLocaleString(languageTag);
+      }
+    }
+
+    function renderBeds(done) {
+      Homey.api('GET', '/bedSignals', null, function (err, res) {
+        if (done) done(err || !res || !res.ok ? [] : (res.beds || []));
+        if (err || !res || !res.ok) { bedsEl.innerHTML = ''; return; }
+        const beds = res.beds || [];
+        if (!beds.length) {
+          bedsEl.innerHTML = '<p class="hint">' + esc(T.bedsNone) + '</p>';
+          return;
+        }
+        bedsEl.innerHTML = beds.map(function (bed) {
+          const signal = bed.rssi === null ? '–' : bed.rssi + ' dBm';
+          return '<div class="diag"><span>' + esc(bed.name) + '</span>'
+            + '<b>' + esc(signal) + '</b></div>'
+            + '<p class="hint">' + esc(bed.mac) + ' · ' + esc(ageText(bed.at)) + '</p>';
+        }).join('');
+      });
+    }
+
+    // A measurement takes twelve seconds per bed and the beds take turns, so
+    // the app answers immediately and the page watches the timestamps instead
+    // of holding a request open past Homey's own limit.
+    const measureEl = document.getElementById('bedsMeasure');
+    const measuredEl = document.getElementById('bedsMeasured');
+
+    measureEl.addEventListener('click', function () {
+      measureEl.disabled = true;
+      measureEl.textContent = T.bedsMeasuring;
+
+      renderBeds(function (before) {
+        const was = {};
+        before.forEach(function (bed) { was[bed.mac] = bed.at || 0; });
+
+        const done = function (problem) {
+          measureEl.disabled = false;
+          measureEl.textContent = T.bedsMeasure;
+          measuredEl.textContent = problem || '';
+        };
+        measuredEl.textContent = '';
+
+        Homey.api('POST', '/measureBeds', null, function (err, res) {
+          if (err || !res || !res.ok) { done(err ? (err.message || String(err)) : errorText(res)); return; }
+          if (!res.beds) { done(); return; }
+
+          // Twenty seconds per bed (twelve for the scan, up to eight for the
+          // WiFi reading in the same queue) and ten to spare. Stops as soon as
+          // every bed has answered; a bed that never does runs out the clock.
+          let left = Math.ceil((res.beds * 20 + 10) / 2);
+          const timer = setInterval(function () {
+            // Under Repair the user may have gone on to another view.
+            if (!document.body.contains(bedsEl)) { clearInterval(timer); return; }
+            renderBeds(function (now) {
+              const silent = now.filter(function (bed) {
+                return (bed.at || 0) <= (was[bed.mac] || 0);
+              });
+              left -= 1;
+              if (!measureEl.disabled || ((silent.length || !now.length) && left > 0)) return;
+              clearInterval(timer);
+              if (!now.length || silent.length === now.length) done(res.nothing);
+              else done(silent.map(function (bed) { return bed.name + ': ' + res.silent; }).join(' '));
+            });
+          }, 2000);
+        });
+      });
+    });
+
+    renderBeds();
+  }
+
+  useLanguage(String(navigator.language || 'en').toLowerCase().slice(0, 2));
+  let started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    bedSignals();
+  }
+  setTimeout(start, 2000);
+  view.emit('getLanguage', null, function (error, tag) {
+    if (!error && tag && !started) useLanguage(tag);
+    start();
+  });
+})(Homey);
+// beds:end
 </script>

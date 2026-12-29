@@ -81,6 +81,7 @@
   </div>
   <!-- firmware:end -->
 
+  <!-- beds:begin -->
   <h2 class="section" data-i18n="bedsTitle">Beds</h2>
   <p class="hint" data-i18n="bedsHint">The Bluetooth signal each bed had the last time the app heard it. A new measurement takes about twelve seconds per bed.</p>
   <div id="beds"></div>
@@ -88,6 +89,7 @@
     <button id="bedsMeasure" data-i18n="bedsMeasure">Measure now</button>
   </div>
   <p id="bedsMeasured" class="bad"></p>
+  <!-- beds:end -->
 
 
   <script type="text/javascript">
@@ -1092,6 +1094,9 @@
         renderBeds();
       });
 
+      // Also shown under Repair on a bed: run node tools/build-repair-views.mjs after a
+      // change between these marks.
+      // beds:begin
       // The beds' signal. Purely stored values in the app, so this costs no radio
       // time and can be fetched as soon as the page opens. The age is written by
       // Intl.RelativeTimeFormat, so "5 minutes ago" needs no translation.
@@ -1163,6 +1168,8 @@
             // every bed has answered; a bed that never does runs out the clock.
             let left = Math.ceil((res.beds * 20 + 10) / 2);
             const timer = setInterval(function () {
+              // Under Repair the user may have gone on to another view.
+              if (!document.body.contains(bedsEl)) { clearInterval(timer); return; }
               renderBeds(function (now) {
                 const silent = now.filter(function (bed) {
                   return (bed.at || 0) <= (was[bed.mac] || 0);
@@ -1177,6 +1184,8 @@
           });
         });
       });
+
+      // beds:end
 
       const hostEl = document.getElementById('host');
       const portEl = document.getElementById('port');
@@ -1245,7 +1254,7 @@
 
       // ---- Board status and firmware ------------------------------------
       // The same page is under Repair on a bed. It is built from what stands between
-      // these marks: run node tools/build-firmware-view.mjs after a change.
+      // these marks: run node tools/build-repair-views.mjs after a change.
       // firmware:begin
       const fwResultEl = document.getElementById('fwResult');
       const checkEl = document.getElementById('check');
