@@ -1,0 +1,3 @@
+Il tuo letto regolabile sa già sollevare la testa e alzare le gambe. Con questa app può farlo anche Homey, così il letto segue il resto della casa invece di aspettare che qualcuno trovi il telecomando. Leggere a letto, alzarsi al mattino, spegnere la luce sotto il letto quando la casa va a dormire: tutto può avvenire da solo.
+
+Tutto funziona sulla tua rete, via Bluetooth, tramite un ESP32 da mettere vicino al letto. Nulla viene inviato a un produttore, non serve alcun account e il telecomando del letto continua a funzionare come prima. Sviluppata per le centraline LINAK TD4 e TD5, provata su letti Svane Zefir.

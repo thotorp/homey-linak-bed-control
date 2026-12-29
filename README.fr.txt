@@ -1,0 +1,3 @@
+Votre lit réglable sait déjà relever la tête et soulever les jambes. Cette application permet à Homey de le faire aussi : le lit suit le reste de la maison au lieu d'attendre que quelqu'un retrouve la télécommande. Lire au lit, se lever le matin, éteindre la lumière sous le lit quand la maison s'endort : tout cela peut se faire tout seul.
+
+Tout fonctionne sur votre propre réseau, en Bluetooth, grâce à un ESP32 placé près du lit. Rien n'est envoyé à un fabricant, aucun compte n'est nécessaire, et la télécommande du lit continue de fonctionner comme avant. Développée pour les boîtiers de commande LINAK TD4 et TD5, testée sur des lits Svane Zefir.

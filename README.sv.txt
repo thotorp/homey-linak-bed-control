@@ -1,0 +1,3 @@
+Din ställbara säng vet redan hur den höjer huvudändan och lyfter benen. Den här appen låter Homey göra samma sak, så att sängen kan följa resten av hemmet i stället för att vänta på att någon hittar fjärrkontrollen. Läsläge på kvällen, upp på morgonen, belysningen under sängen som släcks när huset går till vila: allt kan ske av sig självt.
+
+Allt körs i ditt eget nätverk, över Bluetooth via en ESP32 som du placerar nära sängen. Inget skickas till en tillverkare, inget konto behövs, och sängens egen fjärrkontroll fungerar som förut. Utvecklad för styrboxarna LINAK TD4 och TD5, testad på Svane Zefir-sängar.

@@ -1,6 +1,7 @@
 'use strict';
 
 const Homey = require('homey');
+const { problem } = require('../../lib/messages');
 const { migrateCapabilities } = require('../../lib/capability-migration');
 
 // Mirrors the buttons of a single bed, but sends to all paired beds.
@@ -79,9 +80,7 @@ class AllBedsDevice extends Homey.Device {
   // instead of letting the first rejection tear down the whole call.
   async runOnAll(action) {
     const beds = this._beds();
-    // English: the error is shown to the user in Flow cards and on the button,
-    // and English is the app's base language.
-    if (!beds.length) throw new Error('No beds have been added yet');
+    if (!beds.length) throw this.homey.app.userError(problem('noBeds'));
 
     // The group shows no state itself: the beds do, each on its own.
     const results = await Promise.allSettled(beds.map((bed) => action(bed)));

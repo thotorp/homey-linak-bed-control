@@ -10,6 +10,9 @@ const {
   resolveProxyConfig, isValidHost, isValidKey, isValidPort, cleanKey,
   SETTING_HOST, SETTING_PORT, SETTING_KEY, DEFAULT_PORT,
 } = require('./lib/proxy-config');
+const {
+  describe, localize, problem, say,
+} = require('./lib/messages');
 
 // Automatic firmware update: { on, hour, failed }. A key of its own, not part of
 // the proxy setup, so changing the address leaves the user's choice alone.
@@ -40,7 +43,7 @@ class LinakBedApp extends Homey.App {
       // Fresh install with no saved address. Without this message the user would get
       // "EsphomeApiClient requires a host" out of a Flow card.
       if (!host) {
-        throw new Error('No Bluetooth proxy address is set. Open the app settings and enter the address of the ESP32 running ESPHome.');
+        throw problem('noProxy');
       }
       this._proxy = new BedProxy({
         host,
@@ -58,12 +61,19 @@ class LinakBedApp extends Homey.App {
   // Connects, fetches device info and disconnects again, no BLE involved. It lives
   // here and not in api.js because both the settings page and pairing use it; a
   // bed being paired must not be able to accept a proxy the settings reject.
-  async testProxyConnection(host, port = DEFAULT_PORT, encryptionKey = '') {
-    if (!isValidHost(host)) throw new Error('Invalid address');
-    if (!isValidPort(port)) throw new Error('Invalid port');
-    if (!isValidKey(encryptionKey)) {
-      throw new Error('That does not look like an ESPHome encryption key. It is 32 bytes of base64, as in the api: encryption: key: line.');
+  async testProxyConnection(host, port, encryptionKey) {
+    try {
+      return await this._testProxyConnection(host, port, encryptionKey);
+    } catch (error) {
+      this.error('Proxy test failed', error.message);
+      throw this.userError(error);
     }
+  }
+
+  async _testProxyConnection(host, port = DEFAULT_PORT, encryptionKey = '') {
+    if (!isValidHost(host)) throw problem('badAddress');
+    if (!isValidPort(port)) throw problem('badPort');
+    if (!isValidKey(encryptionKey)) throw problem('badKey');
 
     const client = new EsphomeApiClient({
       host: host.trim(),
@@ -93,6 +103,21 @@ class LinakBedApp extends Homey.App {
     } finally {
       await client.close().catch(() => {});
     }
+  }
+
+  /** The error in the language of the Homey. Log the original first: the log is English. */
+  userError(error) {
+    return localize(error, this.homey.i18n.getLanguage());
+  }
+
+  /** What went wrong in the language of the Homey, or null when it is not a known error. */
+  describe(error) {
+    return describe(error, this.homey.i18n.getLanguage());
+  }
+
+  /** A text from lib/messages.js in the language of the Homey. */
+  say(key) {
+    return say(key, this.homey.i18n.getLanguage());
   }
 
   // Called when a bed is deleted. Uses the EXISTING client: if there is none,
@@ -132,7 +157,7 @@ class LinakBedApp extends Homey.App {
   // open costs memory on an ESP32 that has little of it.
   async _withClient(fn, { timeoutMs = 8000 } = {}) {
     const { host, port, key } = resolveProxyConfig(this.homey.settings);
-    if (!host) throw new Error('No Bluetooth proxy address is set. Open the app settings and enter the address of the ESP32 running ESPHome.');
+    if (!host) throw problem('noProxy');
 
     const client = new EsphomeApiClient({
       host,
@@ -239,26 +264,26 @@ class LinakBedApp extends Homey.App {
           language: () => this.homey.i18n.getLanguage(),
           auto: {
             read: () => this.homey.settings.get(SETTING_AUTO) || null,
-            write: (verdi) => this.homey.settings.set(SETTING_AUTO, verdi),
+            write: (value) => this.homey.settings.set(SETTING_AUTO, value),
             // Homey's own time zone, not the container's. A user who picks 04 means four
             // o'clock at home.
             hour: () => this._hourHere(),
           },
           // An update that happens at night must not happen silently: without this the
           // board would change version under the user's feet.
-          notify: async (slag, version) => {
+          notify: async (kind, version) => {
             // The timeline, and a Flow card for the same moment. The card is
             // what lets the user send the message themselves, as a critical
             // notification or anywhere else, instead of taking what we write.
-            const kort = slag === 'installed'
+            const cardId = kind === 'installed'
               ? 'linak_bed_firmware_updated'
               : 'linak_bed_firmware_available';
-            this.homey.flow.getTriggerCard(kort)
+            this.homey.flow.getTriggerCard(cardId)
               .trigger({ version: String(version || '') })
-              .catch((error) => this.error(`${kort} failed`, error.message));
+              .catch((error) => this.error(`${cardId} failed`, error.message));
 
-            const tekst = noticeFor(slag, version, this.homey.i18n.getLanguage());
-            if (tekst) await this.homey.notifications.createNotification({ excerpt: tekst });
+            const message = noticeFor(kind, version, this.homey.i18n.getLanguage());
+            if (message) await this.homey.notifications.createNotification({ excerpt: message });
           },
         },
         log: (...args) => this.log('[firmware]', ...args),
@@ -270,12 +295,13 @@ class LinakBedApp extends Homey.App {
   /** The current hour in Homey's time zone, 0-23. */
   _hourHere() {
     try {
-      const sone = this.homey.clock.getTimezone();
-      return Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: sone }).format(new Date()));
+      const timeZone = this.homey.clock.getTimezone();
+      return Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: timeZone }).format(new Date()));
     } catch (error) {
-      // An invalid zone must not stop an update, only make the hour imprecise.
-      this.error('Could not read the time zone, using local time', error);
-      return new Date().getHours();
+      // The process itself runs in UTC, so its own clock would start an update in
+      // the middle of someone's evening. No hour matches null: the update waits.
+      this.error('Could not read the time zone, the scheduled update waits', error);
+      return null;
     }
   }
 
@@ -309,19 +335,19 @@ class LinakBedApp extends Homey.App {
   // Waits for the board to answer again after the restart. Asks rarely: each
   // attempt is a TCP connection to a board that is still starting up.
   async _waitForProxy(timeoutMs) {
-    const frist = Date.now() + timeoutMs;
-    let sist = null;
+    const deadline = Date.now() + timeoutMs;
+    let lastError = null;
     // The board is down anyway for the first seconds after taking the image.
     await new Promise((resolve) => this.homey.setTimeout(resolve, 10000));
-    while (Date.now() < frist) {
+    while (Date.now() < deadline) {
       try {
         return await this._withClient((client) => client.deviceInfo(), { timeoutMs: 6000 });
       } catch (error) {
-        sist = error;
+        lastError = error;
         await new Promise((resolve) => this.homey.setTimeout(resolve, 5000));
       }
     }
-    throw Object.assign(new Error(`the board did not come back: ${(sist && sist.message) || 'unknown'}`), { code: 'NOT_BACK' });
+    throw Object.assign(new Error(`the board did not come back: ${(lastError && lastError.message) || 'unknown'}`), { code: 'NOT_BACK' });
   }
 
   registerFlowCards() {

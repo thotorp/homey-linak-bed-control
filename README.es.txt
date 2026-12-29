@@ -1,0 +1,3 @@
+Tu cama articulada ya sabe levantar la cabecera y subir las piernas. Con esta aplicación también puede hacerlo Homey, para que la cama siga al resto de la casa en lugar de esperar a que alguien encuentre el mando. Leer en la cama, levantarse por la mañana, apagar la luz de debajo cuando la casa se va a dormir: todo puede ocurrir por sí solo.
+
+Todo funciona en tu propia red, por Bluetooth, mediante un ESP32 que colocas cerca de la cama. No se envía nada a ningún fabricante, no hace falta ninguna cuenta y el mando de la cama sigue funcionando como antes. Desarrollada para las centralitas LINAK TD4 y TD5, probada en camas Svane Zefir.

@@ -77,7 +77,7 @@ test('motor command: first write with response, the rest raw frames, final stop'
   const { proxy, client } = makeProxy();
   const result = await proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 0.35 });
 
-  assert.equal(result.stoppedBy, 'tidsgrense');
+  assert.equal(result.stoppedBy, 'timeout');
   assert.ok(result.repeats >= 3, `expected several repetitions, got ${result.repeats}`);
   assert.equal(client.count('buildFrame'), 1, 'the frame is built exactly once');
   assert.ok(client.count('writeRaw') >= 2, 'repetitions are sent as raw frames');
@@ -97,8 +97,8 @@ test('a new press replaces the one that is running', async () => {
   const second = proxy.sendCommand(MAC, 'legDown', { ...OPTS, durationSeconds: 0.25 });
 
   const [a, b] = await Promise.all([first, second]);
-  assert.equal(a.stoppedBy, 'erstattet', 'the old movement was replaced');
-  assert.equal(b.stoppedBy, 'tidsgrense', 'the new one ran to completion');
+  assert.equal(a.stoppedBy, 'replaced', 'the old movement was replaced');
+  assert.equal(b.stoppedBy, 'timeout', 'the new one ran to completion');
 });
 
 test('only the newest of several queued presses runs', async () => {
@@ -108,10 +108,10 @@ test('only the newest of several queued presses runs', async () => {
   const third = proxy.sendCommand(MAC, 'bothDown', { ...OPTS, durationSeconds: 0.25 });
 
   const [a, b, c] = await Promise.all([first, second, third]);
-  assert.equal(a.stoppedBy, 'erstattet');
+  assert.equal(a.stoppedBy, 'replaced');
   assert.equal(b.repeats, 0, 'the middle press never ran');
-  assert.equal(b.stoppedBy, 'erstattet');
-  assert.equal(c.stoppedBy, 'tidsgrense');
+  assert.equal(b.stoppedBy, 'replaced');
+  assert.equal(c.stoppedBy, 'timeout');
 });
 
 test('stop with nothing to stop is a no-op without connecting', async () => {
@@ -130,7 +130,7 @@ test('stop interrupts what is running', async () => {
   const result = await moving;
 
   assert.equal(stop.interrupted, true);
-  assert.equal(result.stoppedBy, 'stopp');
+  assert.equal(result.stoppedBy, 'stopped');
 });
 
 test('after stop nothing moves, neither running nor queued presses', async () => {
@@ -143,8 +143,8 @@ test('after stop nothing moves, neither running nor queued presses', async () =>
   await proxy.stop(MAC, { lingerMs: 0 });
 
   const [a, b] = await Promise.all([first, second]);
-  assert.notEqual(a.stoppedBy, 'tidsgrense', 'the first press did not run out its time');
-  assert.notEqual(b.stoppedBy, 'tidsgrense', 'the second press did not run out its time');
+  assert.notEqual(a.stoppedBy, 'timeout', 'the first press did not run out its time');
+  assert.notEqual(b.stoppedBy, 'timeout', 'the second press did not run out its time');
 
   // And no more movement frames are written after the stop has landed.
   const writesAtStop = client.count('writeRaw');
@@ -165,7 +165,7 @@ test('light during movement goes through the side channel, not queued behind it'
   assert.ok(lightDoneAfter < 500, `the light did not wait for the movement (${lightDoneAfter} ms)`);
 
   const result = await moving;
-  assert.equal(result.stoppedBy, 'tidsgrense', 'the movement was NOT interrupted by the light');
+  assert.equal(result.stoppedBy, 'timeout', 'the movement was NOT interrupted by the light');
   const writes = client.calls.filter(([n]) => n === 'gattWrite').map(([, , hex]) => hex);
   assert.ok(writes.includes('9200'), 'the light command was actually written');
 });
@@ -234,9 +234,9 @@ test('two beds are isolated: commands do not cross, and one does not interrupt t
   const b = proxy.sendCommand(OTHER, 'backDown', { ...OPTS, durationSeconds: 0.4 });
   const [ra, rb] = await Promise.all([a, b]);
 
-  // The ticket logic is per bed: neither of them should have been "erstattet".
-  assert.equal(ra.stoppedBy, 'tidsgrense');
-  assert.equal(rb.stoppedBy, 'tidsgrense');
+  // The ticket logic is per bed: neither of them should have been "replaced".
+  assert.equal(ra.stoppedBy, 'timeout');
+  assert.equal(rb.stoppedBy, 'timeout');
 
   // And each bed got only its own bytes.
   const forA = client.writes.concat(client.frames).filter((w) => w.mac === MAC).map((w) => w.hex);
@@ -255,8 +255,8 @@ test('stop on one bed does not touch the other', async () => {
   await new Promise((r) => setTimeout(r, 120));
   await proxy.stop(MAC, { lingerMs: 0 });
 
-  assert.equal((await a).stoppedBy, 'stopp');
-  assert.equal((await b).stoppedBy, 'tidsgrense', 'the other bed ran to completion');
+  assert.equal((await a).stoppedBy, 'stopped');
+  assert.equal((await b).stoppedBy, 'timeout', 'the other bed ran to completion');
 });
 
 test('two simultaneous commands give ONE TCP connection, not two', async () => {
@@ -288,7 +288,7 @@ test('100 rapid presses: all settle, only the last one runs, the queue does not 
 
   assert.equal(results.length, 100);
   assert.equal(ran.length, 1, 'exactly one press moved the bed');
-  assert.equal(results[99].stoppedBy, 'tidsgrense', 'the last press is the one that ran');
+  assert.equal(results[99].stoppedBy, 'timeout', 'the last press is the one that ran');
   assert.ok(client.count('bleConnect') <= 2, `few connections, not 100 (${client.count('bleConnect')})`);
 
   // The queue is per bed: one chain, not 100 accumulated ones.
@@ -352,7 +352,7 @@ test('forget() stops the movement at once and releases the session', async () =>
   proxy.forget(MAC);
 
   const result = await moving;
-  assert.equal(result.stoppedBy, 'slettet');
+  assert.equal(result.stoppedBy, 'removed');
 
   // No writes after the bed has been released.
   const at = client.count('writeRaw');
@@ -377,7 +377,7 @@ test('forget() is idempotent', async () => {
   await new Promise((r) => setTimeout(r, 120));
 
   assert.doesNotThrow(() => { proxy.forget(MAC); proxy.forget(MAC); proxy.forget(MAC); });
-  assert.equal((await moving).stoppedBy, 'slettet');
+  assert.equal((await moving).stoppedBy, 'removed');
   assert.doesNotThrow(() => proxy.forget(MAC));
 });
 
@@ -392,8 +392,8 @@ test('deletion in the middle of a series of presses lets none of them keep runni
   proxy.forget(MAC);
   const [a, b] = await Promise.all([first, second]);
 
-  assert.notEqual(a.stoppedBy, 'tidsgrense', 'the first press did not run out its time');
-  assert.equal(b.stoppedBy, 'slettet', 'the running press was interrupted by the deletion');
+  assert.notEqual(a.stoppedBy, 'timeout', 'the first press did not run out its time');
+  assert.equal(b.stoppedBy, 'removed', 'the running press was interrupted by the deletion');
 
   const at = client.count('writeRaw');
   await new Promise((r) => setTimeout(r, 250));
@@ -424,8 +424,8 @@ test('deleting bed A does not touch bed B', async () => {
 
   proxy.forget(MAC);
 
-  assert.equal((await a).stoppedBy, 'slettet');
-  assert.equal((await b).stoppedBy, 'tidsgrense', 'bed B ran to completion as normal');
+  assert.equal((await a).stoppedBy, 'removed');
+  assert.equal((await b).stoppedBy, 'timeout', 'bed B ran to completion as normal');
 
   // B got its own bytes all the way, and only A was disconnected.
   assert.ok(client.writes.some((w) => w.mac === OTHER && w.hex === 'ff00'), 'B got its final stop');
@@ -438,7 +438,7 @@ test('deleting a bed that is standing still does not touch the other', async () 
   const { proxy } = makeProxy();
   const b = proxy.sendCommand(OTHER, 'legUp', { ...OPTS, durationSeconds: 0.4 });
   proxy.forget(MAC);                       // A has never done anything
-  assert.equal((await b).stoppedBy, 'tidsgrense');
+  assert.equal((await b).stoppedBy, 'timeout');
 });
 
 // The address type is a guess when the advertisement does not state it, and a

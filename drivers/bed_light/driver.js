@@ -57,8 +57,8 @@ class BedLightDriver extends Homey.Driver {
   }
 
   async onPairListDevices() {
-    const sprak = this._language();
-    const lightWord = LIGHT_WORD[sprak] || LIGHT_WORD.en;
+    const language = this._language();
+    const lightWord = LIGHT_WORD[language] || LIGHT_WORD.en;
 
     let beds = [];
     try {
@@ -77,7 +77,7 @@ class BedLightDriver extends Homey.Driver {
       return { bed, mac, id: `${mac}-light` };
     }).filter(({ id }) => !taken.has(id));
 
-    const liste = candidates.map(({ bed, mac, id }) => ({
+    const offered = candidates.map(({ bed, mac, id }) => ({
       name: `${bed.getName()} ${lightWord}`,
       data: { id },
       store: { mac },
@@ -86,15 +86,15 @@ class BedLightDriver extends Homey.Driver {
     // The group light first in the list: it is what most people are after when
     // they have two beds. With fewer than two beds there is no group to make.
     if (beds.length > 1 && !taken.has(GROUP_ID)) {
-      liste.unshift({
-        name: GROUP_NAME[sprak] || GROUP_NAME.en,
+      offered.unshift({
+        name: GROUP_NAME[language] || GROUP_NAME.en,
         data: { id: GROUP_ID },
         store: { group: true },
       });
     }
 
-    this.log(`${beds.length} bed(s) paired, ${liste.length} light device(s) to offer`);
-    return liste;
+    this.log(`${beds.length} bed(s) paired, ${offered.length} light device(s) to offer`);
+    return offered;
   }
 }
 

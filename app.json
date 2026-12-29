@@ -581,7 +581,7 @@
             },
             "example": {
               "en": "back up",
-              "no": "back up",
+              "no": "øvre del opp",
               "ar": "رفع طرف الرأس",
               "da": "hovedende op",
               "de": "Kopfende hoch",
@@ -657,7 +657,7 @@
             },
             "example": {
               "en": "back up",
-              "no": "back up",
+              "no": "øvre del opp",
               "ar": "رفع طرف الرأس",
               "da": "hovedende op",
               "de": "Kopfende hoch",
@@ -691,7 +691,7 @@
             },
             "example": {
               "en": "stop was pressed",
-              "no": "stop was pressed",
+              "no": "det ble trykket på stopp",
               "ar": "تم الضغط على إيقاف",
               "da": "der blev trykket på stop",
               "de": "Stopp wurde gedrückt",
@@ -767,7 +767,7 @@
             },
             "example": {
               "en": "back up",
-              "no": "back up",
+              "no": "øvre del opp",
               "ar": "رفع طرف الرأس",
               "da": "hovedende op",
               "de": "Kopfende hoch",
@@ -801,7 +801,7 @@
             },
             "example": {
               "en": "The bed did not accept the connection",
-              "no": "The bed did not accept the connection",
+              "no": "Sengen godtok ikke tilkoblingen",
               "ar": "لم يقبل السرير الاتصال",
               "da": "Sengen accepterede ikke forbindelsen",
               "de": "Das Bett hat die Verbindung nicht angenommen",

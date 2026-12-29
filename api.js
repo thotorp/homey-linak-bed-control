@@ -3,9 +3,13 @@
 // The codes from here are translated by the settings page, which has its own
 // language tables. That is why `code` is returned and not a finished sentence: an
 // error message in English inside a Norwegian page is worse than none.
-const failed = (error) => ({
+//
+// `text` is set for the errors the app itself can name, already translated: a
+// board that does not answer, a missing address, a wrong key.
+const failed = (homey, error) => ({
   ok: false,
   code: (error && error.code) || 'OTHER',
+  text: homey.app.describe(error),
   message: String((error && error.message) || error || ''),
 });
 
@@ -48,7 +52,7 @@ module.exports = {
     try {
       return { ok: true, ...await homey.app.proxyDiagnostics() };
     } catch (error) {
-      return failed(error);
+      return failed(homey, error);
     }
   },
 
@@ -58,7 +62,7 @@ module.exports = {
     try {
       return { ok: true, ...await homey.app.firmware().look() };
     } catch (error) {
-      return failed(error);
+      return failed(homey, error);
     }
   },
 
@@ -68,7 +72,7 @@ module.exports = {
     try {
       return { ok: true, ...homey.app.firmware().status() };
     } catch (error) {
-      return failed(error);
+      return failed(homey, error);
     }
   },
 
@@ -83,7 +87,7 @@ module.exports = {
       const version = body && body.version ? String(body.version) : null;
       return { ok: true, ...await homey.app.firmware().install(version) };
     } catch (error) {
-      return failed(error);
+      return failed(homey, error);
     }
   },
 
@@ -93,7 +97,7 @@ module.exports = {
       const hour = body && Number.isInteger(body.hour) ? body.hour : null;
       return { ok: true, ...homey.app.firmware().setAuto({ on: Boolean(body && body.on), hour }) };
     } catch (error) {
-      return failed(error);
+      return failed(homey, error);
     }
   },
 };

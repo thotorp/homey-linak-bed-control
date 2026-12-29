@@ -2,6 +2,7 @@
 
 const Homey = require('homey');
 const { migrateCapabilities } = require('../../lib/capability-migration');
+const { problem, say } = require('../../lib/messages');
 
 // Homey has no "press and hold" event: a button gives a single press, with no
 // signal that the user let go. So the buttons run until stop is pressed,
@@ -17,30 +18,14 @@ const MOTOR_CAPABILITIES = Object.freeze({
   linak_bed_leg_relief: 'legRelief',
 });
 
-// What the Flow token says about which section moved. English, like the rest
-// of what the user sees.
 // A label that starts a log line reads better with a capital.
 const sentence = (text) => String(text).charAt(0).toUpperCase() + String(text).slice(1);
 
-const SECTION_LABELS = Object.freeze({
-  legUp: 'legs up',
-  legDown: 'legs down',
-  backUp: 'back up',
-  backDown: 'back down',
-  bothUp: 'both up',
-  bothDown: 'both down',
-  sitUp: 'sitting up',
-  legRelief: 'leg relief',
-});
-
-// Why the movement ended. The proxy uses Norwegian internal names, and this is
-// the translation into what ends up in a Flow. 'erstattet' (replaced) is not
-// listed: a newer press took over then, and the bed is still moving.
-const STOP_REASONS = Object.freeze({
-  stopp: 'stop was pressed',
-  tidsgrense: 'the maximum run time was reached',
-  slettet: 'the bed was removed',
-});
+// Why the movement ended, as the proxy names it. The texts are in
+// lib/messages.js. 'replaced' is not listed: a newer press took over then, and
+// the bed is still moving.
+const STOP_REASONS = new Set(['stopped', 'timeout', 'removed']);
+const stopReason = (stoppedBy) => (STOP_REASONS.has(stoppedBy) ? stoppedBy : 'finished');
 
 // The buttons run until the user presses stop. The limit is a safety net, not
 // a normal run time: it only kicks in if the stop never arrives.
@@ -190,7 +175,7 @@ class BedDevice extends Homey.Device {
     const wifi = await this._measureWifiOnce().catch(() => null);
 
     if (!entry && wifi === null) {
-      throw new Error('Neither the bed nor the proxy answered. Check that the proxy is powered and on the network.');
+      throw problem('nothingAnswered');
     }
 
     this.log(`Status measurement done: bed ${entry ? `${entry.rssi} dBm` : 'did not answer'}, `
@@ -337,7 +322,12 @@ class BedDevice extends Homey.Device {
   // bond with this particular bed. The stored handles belong to the session
   // that is now gone, so they are thrown away at the same time.
   async forgetBond() {
-    await this._proxy().forgetBond(this._mac);
+    try {
+      await this._proxy().forgetBond(this._mac);
+    } catch (error) {
+      this.error('Could not forget the bond', error.message);
+      throw this.homey.app.userError(error);
+    }
     await this.forgetStoredHandles();
     this.log('Forgot the bond with the bed: the next connection bonds again');
     return true;
@@ -534,7 +524,7 @@ class BedDevice extends Homey.Device {
       : limit;
 
     await this._setConnection('moving');
-    const section = SECTION_LABELS[command] || command;
+    const section = this.homey.app.say(command) || command;
     // If we never reported a start, we must not report a stop either. A command
     // that fails during the connection has not moved anything at all.
     let started = false;
@@ -553,20 +543,20 @@ class BedDevice extends Homey.Device {
           },
         }));
 
-      if (result.stoppedBy === 'erstattet') {
+      if (result.stoppedBy === 'replaced') {
         // A newer press took over. That press owns the state now: setting
         // 'idle' here would overwrite its 'moving' while the bed is moving.
-        this.log(`${sentence(SECTION_LABELS[command] || command)}: replaced by a newer press`);
+        this.log(`${sentence(say(command, 'en') || command)}: replaced by a newer press`);
         return true;
       }
 
-      this.log(`${sentence(SECTION_LABELS[command] || command)}: ${result.repeats} writes,`
-        + ` stopped because ${STOP_REASONS[result.stoppedBy] || 'the command finished'},`
+      this.log(`${sentence(say(command, 'en') || command)}: ${result.repeats} writes,`
+        + ` stopped because ${say(stopReason(result.stoppedBy), 'en')},`
         + ` RSSI ${result.rssi} dBm`);
       if (announce) {
         this._trigger('linak_bed_stopped_moving', {
           section,
-          reason: STOP_REASONS[result.stoppedBy] || 'the command finished',
+          reason: this.homey.app.say(stopReason(result.stoppedBy)),
         });
       }
       await this._rememberHandles(result);
@@ -580,14 +570,15 @@ class BedDevice extends Homey.Device {
       await this._setConnection('error');
       this.error(`${command} failed`, error.message);
       if (started && announce) {
-        this._trigger('linak_bed_stopped_moving', { section, reason: 'the command failed' });
+        this._trigger('linak_bed_stopped_moving', { section, reason: this.homey.app.say('failed') });
       }
       // A separate trigger, and deliberately not the same one: a command that
       // failed DURING the connection never moved anything, and so reports no
       // stop at all. That is exactly the one worth an alert.
-      this._trigger('linak_bed_command_failed', { command: section, reason: error.message });
+      const shown = this.homey.app.userError(error);
+      this._trigger('linak_bed_command_failed', { command: section, reason: shown.message });
       // The error is rethrown so that the Flow card shows it to the user.
-      throw error;
+      throw shown;
     }
   }
 
@@ -609,7 +600,7 @@ class BedDevice extends Homey.Device {
     if (!total) return true;
 
     const limit = this.maxRunSeconds();
-    const section = SECTION_LABELS[command] || command;
+    const section = this.homey.app.say(command) || command;
     let announced = false;
     let done = 0;
 
@@ -627,12 +618,12 @@ class BedDevice extends Homey.Device {
       }
     } catch (error) {
       if (announced) {
-        this._trigger('linak_bed_stopped_moving', { section, reason: 'the command failed' });
+        this._trigger('linak_bed_stopped_moving', { section, reason: this.homey.app.say('failed') });
       }
       throw error;
     }
 
-    this._trigger('linak_bed_stopped_moving', { section, reason: 'the position was reached' });
+    this._trigger('linak_bed_stopped_moving', { section, reason: this.homey.app.say('reached') });
     return true;
   }
 
@@ -675,7 +666,7 @@ class BedDevice extends Homey.Device {
       return true;
     } catch (error) {
       this.error('Stop failed', error.message);
-      throw error;
+      throw this.homey.app.userError(error);
     }
   }
 
@@ -706,11 +697,12 @@ class BedDevice extends Homey.Device {
       this._onCommandError(error);
       if (!moving) await this._setConnection('error');
       this.error('Light command failed', error.message);
+      const shown = this.homey.app.userError(error);
       this._trigger('linak_bed_command_failed', {
-        command: on ? 'light on' : 'light off',
-        reason: error.message,
+        command: this.homey.app.say(on ? 'lightOn' : 'lightOff'),
+        reason: shown.message,
       });
-      throw error;
+      throw shown;
     }
   }
 }

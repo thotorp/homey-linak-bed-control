@@ -1,0 +1,3 @@
+Dein verstellbares Bett weiß längst, wie es das Kopfende hebt und die Beine hochlegt. Mit dieser App kann Homey das auch, und das Bett folgt dem Rest deines Zuhauses, statt darauf zu warten, dass jemand die Fernbedienung findet. Lesen im Bett, Aufstehen am Morgen, das Licht unter dem Bett ausschalten, wenn das Haus schlafen geht: All das kann von selbst geschehen.
+
+Alles läuft in deinem eigenen Netzwerk, über Bluetooth und einen ESP32, den du in der Nähe des Bettes aufstellst. Nichts wird an einen Hersteller gesendet, es ist kein Konto nötig, und die Fernbedienung des Bettes funktioniert wie bisher. Entwickelt für die Steuerungen LINAK TD4 und TD5, getestet mit Svane-Zefir-Betten.

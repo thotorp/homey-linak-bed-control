@@ -1,6 +1,7 @@
 'use strict';
 
 const Homey = require('homey');
+const { problem } = require('../../lib/messages');
 
 class BedLightDevice extends Homey.Device {
   async onInit() {
@@ -63,7 +64,7 @@ class BedLightDevice extends Homey.Device {
     const bed = this._bed();
     if (!bed) {
       await this.bedGone();
-      throw new Error('The bed this light belongs to is no longer paired.');
+      throw this.homey.app.userError(problem('bedGone'));
     }
 
     // The bed does the whole BLE job: queue, linger, bonding and reconnection
@@ -80,7 +81,7 @@ class BedLightDevice extends Homey.Device {
     const beds = this._beds();
     if (!beds.length) {
       await this.bedGone();
-      throw new Error('No beds have been added yet.');
+      throw this.homey.app.userError(problem('noBeds'));
     }
 
     const results = await Promise.allSettled(beds.map((bed) => bed.setLight(Boolean(on))));
@@ -105,8 +106,8 @@ class BedLightDevice extends Homey.Device {
   async syncFromBed(on) {
     if (this._group) {
       const beds = this._beds();
-      const alle = beds.length > 0 && beds.every((bed) => bed.lightIsOn());
-      await this.setCapabilityValue('onoff', alle).catch(() => {});
+      const allOn = beds.length > 0 && beds.every((bed) => bed.lightIsOn());
+      await this.setCapabilityValue('onoff', allOn).catch(() => {});
       return;
     }
     await this.setCapabilityValue('onoff', Boolean(on)).catch(() => {});
@@ -120,11 +121,7 @@ class BedLightDevice extends Homey.Device {
       return;
     }
 
-    const norsk = this.homey.i18n.getLanguage() === 'no';
-    const message = this._group
-      ? (norsk ? 'Ingen senger er lagt til.' : 'No beds have been added.')
-      : (norsk ? 'Sengen dette lyset hører til er ikke paret lenger.'
-        : 'The bed this light belongs to is no longer paired.');
+    const message = this.homey.app.say(this._group ? 'noBeds' : 'bedGone');
     await this.setUnavailable(message).catch(() => {});
   }
 }

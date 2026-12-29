@@ -46,7 +46,7 @@
   <input type="number" id="port" placeholder="6053" min="1" max="65535" />
 
   <label data-i18n="keyLabel">Encryption key</label>
-  <input type="text" id="key" autocapitalize="off" spellcheck="false" />
+  <input type="password" id="key" autocomplete="new-password" autocapitalize="off" spellcheck="false" />
 
   <div class="row">
     <button id="test" data-i18n="test">Test connection</button>
@@ -92,8 +92,8 @@
       en: {
         bedsMeasure: "Measure now",
         bedsMeasuring: "Measuring…",
-        fwConfirm: "Install version {{version}} on the board now?",
-        fwConfirmBack: "Go back to version {{version}}? It is older than the one the board runs now.",
+        fwConfirm: "Install version {version} on the board now?",
+        fwConfirmBack: "Go back to version {version}? It is older than the one the board runs now.",
         fwReinstall: "Install the same version again",
         bedsTitle: "Beds",
         bedsHint: "The Bluetooth signal each bed had the last time the app heard it. This is not a fresh measurement: taking one holds the bed's own remote for twelve seconds.",
@@ -106,7 +106,7 @@
         fwAutoNo: "Off",
         fwAutoYes: "On",
         fwAutoAny: "Any time of day",
-        fwAutoHint: "The app looks once an hour and installs a new version on its own. It never installs while a bed is moving, and it leaves a version alone after three failed attempts.",
+        fwAutoHint: "The app looks once an hour and installs a new version on its own. It never installs while a bed is moving, and it leaves a version alone after three failed attempts. The hour follows the time zone of your Homey.",
         fwEarlierTitle: "Earlier versions",
         fwInstalledNow: "on the board now",
         fwInstallThis: "Install",
@@ -167,8 +167,8 @@
       no: {
         bedsMeasure: "Mål nå",
         bedsMeasuring: "Måler…",
-        fwConfirm: "Installere versjon {{version}} på kortet nå?",
-        fwConfirmBack: "Gå tilbake til versjon {{version}}? Den er eldre enn den kortet kjører nå.",
+        fwConfirm: "Installere versjon {version} på kortet nå?",
+        fwConfirmBack: "Gå tilbake til versjon {version}? Den er eldre enn den kortet kjører nå.",
         fwReinstall: "Installer samme versjon på nytt",
         bedsTitle: "Senger",
         bedsHint: "Bluetooth-signalet hver seng hadde sist appen hørte den. Dette er ingen fersk måling: å ta en holder sengens egen fjernkontroll opptatt i tolv sekunder.",
@@ -181,7 +181,7 @@
         fwAutoNo: "Av",
         fwAutoYes: "På",
         fwAutoAny: "Når som helst på døgnet",
-        fwAutoHint: "Appen ser etter én gang i timen og installerer en ny versjon selv. Den installerer aldri mens en seng er i bevegelse, og lar en versjon ligge etter tre mislykkede forsøk.",
+        fwAutoHint: "Appen ser etter én gang i timen og installerer en ny versjon selv. Den installerer aldri mens en seng er i bevegelse, og lar en versjon ligge etter tre mislykkede forsøk. Klokkeslettet følger tidssonen til Homeyen din.",
         fwEarlierTitle: "Eldre versjoner",
         fwInstalledNow: "på kortet nå",
         fwInstallThis: "Installer",
@@ -242,8 +242,8 @@
       ar: {
         bedsMeasure: "قس الآن",
         bedsMeasuring: "جارٍ القياس…",
-        fwConfirm: "تثبيت الإصدار {{version}} على اللوحة الآن؟",
-        fwConfirmBack: "العودة إلى الإصدار {{version}}؟ إنه أقدم من الإصدار الذي تشغّله اللوحة الآن.",
+        fwConfirm: "تثبيت الإصدار {version} على اللوحة الآن؟",
+        fwConfirmBack: "العودة إلى الإصدار {version}؟ إنه أقدم من الإصدار الذي تشغّله اللوحة الآن.",
         fwReinstall: "أعد تثبيت الإصدار نفسه",
         bedsTitle: "الأسرّة",
         bedsHint: "إشارة البلوتوث لكل سرير آخر مرة سمعه التطبيق. ليس هذا قياسًا جديدًا: القياس يشغل جهاز التحكم الخاص بالسرير اثنتي عشرة ثانية.",
@@ -256,7 +256,7 @@
         fwAutoNo: "إيقاف",
         fwAutoYes: "تشغيل",
         fwAutoAny: "في أي وقت من اليوم",
-        fwAutoHint: "يتحقق التطبيق مرة كل ساعة ويثبّت الإصدار الجديد من تلقاء نفسه. ولا يثبّت أبدًا أثناء حركة السرير، ويترك الإصدار بعد ثلاث محاولات فاشلة.",
+        fwAutoHint: "يتحقق التطبيق مرة كل ساعة ويثبّت الإصدار الجديد من تلقاء نفسه. ولا يثبّت أبدًا أثناء حركة السرير، ويترك الإصدار بعد ثلاث محاولات فاشلة. تتبع الساعة المنطقة الزمنية لجهاز Homey لديك.",
         fwEarlierTitle: "الإصدارات السابقة",
         fwInstalledNow: "على اللوحة الآن",
         fwInstallThis: "تثبيت",
@@ -317,8 +317,8 @@
       da: {
         bedsMeasure: "Mål nu",
         bedsMeasuring: "Måler…",
-        fwConfirm: "Installer version {{version}} på printet nu?",
-        fwConfirmBack: "Gå tilbage til version {{version}}? Den er ældre end den, printet kører nu.",
+        fwConfirm: "Installer version {version} på printet nu?",
+        fwConfirmBack: "Gå tilbage til version {version}? Den er ældre end den, printet kører nu.",
         fwReinstall: "Installer samme version igen",
         bedsTitle: "Senge",
         bedsHint: "Bluetooth-signalet hver seng havde, sidst appen hørte den. Det er ikke en ny måling: en måling optager sengens egen fjernbetjening i tolv sekunder.",
@@ -331,7 +331,7 @@
         fwAutoNo: "Fra",
         fwAutoYes: "Til",
         fwAutoAny: "Når som helst på døgnet",
-        fwAutoHint: "Appen ser efter én gang i timen og installerer en ny version selv. Den installerer aldrig, mens en seng er i bevægelse, og lader en version ligge efter tre mislykkede forsøg.",
+        fwAutoHint: "Appen ser efter én gang i timen og installerer en ny version selv. Den installerer aldrig, mens en seng er i bevægelse, og lader en version ligge efter tre mislykkede forsøg. Klokkeslættet følger tidszonen på din Homey.",
         fwEarlierTitle: "Tidligere versioner",
         fwInstalledNow: "på printet nu",
         fwInstallThis: "Installér",
@@ -392,8 +392,8 @@
       de: {
         bedsMeasure: "Jetzt messen",
         bedsMeasuring: "Wird gemessen…",
-        fwConfirm: "Version {{version}} jetzt auf der Platine installieren?",
-        fwConfirmBack: "Zurück zu Version {{version}}? Sie ist älter als die, die die Platine jetzt ausführt.",
+        fwConfirm: "Version {version} jetzt auf der Platine installieren?",
+        fwConfirmBack: "Zurück zu Version {version}? Sie ist älter als die, die die Platine jetzt ausführt.",
         fwReinstall: "Dieselbe Version erneut installieren",
         bedsTitle: "Betten",
         bedsHint: "Das Bluetooth-Signal, das jedes Bett hatte, als die App es zuletzt gehört hat. Das ist keine neue Messung: eine Messung belegt die Fernbedienung des Betts zwölf Sekunden lang.",
@@ -406,7 +406,7 @@
         fwAutoNo: "Aus",
         fwAutoYes: "Ein",
         fwAutoAny: "Zu jeder Tageszeit",
-        fwAutoHint: "Die App sieht einmal pro Stunde nach und installiert eine neue Version von selbst. Sie installiert nie, während ein Bett in Bewegung ist, und lässt eine Version nach drei Fehlversuchen liegen.",
+        fwAutoHint: "Die App sieht einmal pro Stunde nach und installiert eine neue Version von selbst. Sie installiert nie, während ein Bett in Bewegung ist, und lässt eine Version nach drei Fehlversuchen liegen. Die Uhrzeit folgt der Zeitzone deiner Homey.",
         fwEarlierTitle: "Frühere Versionen",
         fwInstalledNow: "jetzt auf der Platine",
         fwInstallThis: "Installieren",
@@ -467,8 +467,8 @@
       es: {
         bedsMeasure: "Medir ahora",
         bedsMeasuring: "Midiendo…",
-        fwConfirm: "¿Instalar la versión {{version}} en la placa ahora?",
-        fwConfirmBack: "¿Volver a la versión {{version}}? Es más antigua que la que ejecuta la placa ahora.",
+        fwConfirm: "¿Instalar la versión {version} en la placa ahora?",
+        fwConfirmBack: "¿Volver a la versión {version}? Es más antigua que la que ejecuta la placa ahora.",
         fwReinstall: "Instalar de nuevo la misma versión",
         bedsTitle: "Camas",
         bedsHint: "La señal Bluetooth que tenía cada cama la última vez que la aplicación la oyó. No es una medición nueva: hacerla ocupa el mando de la cama durante doce segundos.",
@@ -481,7 +481,7 @@
         fwAutoNo: "Apagado",
         fwAutoYes: "Encendido",
         fwAutoAny: "A cualquier hora del día",
-        fwAutoHint: "La aplicación mira una vez por hora e instala una versión nueva por su cuenta. Nunca instala mientras una cama está en movimiento, y deja en paz una versión tras tres intentos fallidos.",
+        fwAutoHint: "La aplicación mira una vez por hora e instala una versión nueva por su cuenta. Nunca instala mientras una cama está en movimiento, y deja en paz una versión tras tres intentos fallidos. La hora sigue la zona horaria de tu Homey.",
         fwEarlierTitle: "Versiones anteriores",
         fwInstalledNow: "ahora en la placa",
         fwInstallThis: "Instalar",
@@ -542,8 +542,8 @@
       fr: {
         bedsMeasure: "Mesurer maintenant",
         bedsMeasuring: "Mesure en cours…",
-        fwConfirm: "Installer la version {{version}} sur la carte maintenant ?",
-        fwConfirmBack: "Revenir à la version {{version}} ? Elle est plus ancienne que celle que la carte exécute actuellement.",
+        fwConfirm: "Installer la version {version} sur la carte maintenant ?",
+        fwConfirmBack: "Revenir à la version {version} ? Elle est plus ancienne que celle que la carte exécute actuellement.",
         fwReinstall: "Réinstaller la même version",
         bedsTitle: "Lits",
         bedsHint: "Le signal Bluetooth de chaque lit lors de la dernière fois que l’application l’a entendu. Ce n’est pas une nouvelle mesure : en faire une occupe la télécommande du lit pendant douze secondes.",
@@ -556,7 +556,7 @@
         fwAutoNo: "Désactivé",
         fwAutoYes: "Activé",
         fwAutoAny: "À n'importe quelle heure",
-        fwAutoHint: "L'application regarde une fois par heure et installe une nouvelle version toute seule. Elle n'installe jamais pendant qu'un lit bouge, et laisse une version de côté après trois tentatives manquées.",
+        fwAutoHint: "L'application regarde une fois par heure et installe une nouvelle version toute seule. Elle n'installe jamais pendant qu'un lit bouge, et laisse une version de côté après trois tentatives manquées. L'heure suit le fuseau horaire de votre Homey.",
         fwEarlierTitle: "Versions précédentes",
         fwInstalledNow: "sur la carte en ce moment",
         fwInstallThis: "Installer",
@@ -617,8 +617,8 @@
       it: {
         bedsMeasure: "Misura ora",
         bedsMeasuring: "Misurazione…",
-        fwConfirm: "Installare la versione {{version}} sulla scheda adesso?",
-        fwConfirmBack: "Tornare alla versione {{version}}? È più vecchia di quella che la scheda esegue ora.",
+        fwConfirm: "Installare la versione {version} sulla scheda adesso?",
+        fwConfirmBack: "Tornare alla versione {version}? È più vecchia di quella che la scheda esegue ora.",
         fwReinstall: "Installa di nuovo la stessa versione",
         bedsTitle: "Letti",
         bedsHint: "Il segnale Bluetooth di ogni letto l’ultima volta che l’app lo ha sentito. Non è una misura nuova: farne una occupa il telecomando del letto per dodici secondi.",
@@ -631,7 +631,7 @@
         fwAutoNo: "Spento",
         fwAutoYes: "Acceso",
         fwAutoAny: "A qualsiasi ora del giorno",
-        fwAutoHint: "L'app controlla una volta all'ora e installa da sola una nuova versione. Non installa mai mentre un letto è in movimento, e lascia stare una versione dopo tre tentativi falliti.",
+        fwAutoHint: "L'app controlla una volta all'ora e installa da sola una nuova versione. Non installa mai mentre un letto è in movimento, e lascia stare una versione dopo tre tentativi falliti. L'ora segue il fuso orario della tua Homey.",
         fwEarlierTitle: "Versioni precedenti",
         fwInstalledNow: "ora sulla scheda",
         fwInstallThis: "Installa",
@@ -692,8 +692,8 @@
       ko: {
         bedsMeasure: "지금 측정",
         bedsMeasuring: "측정 중…",
-        fwConfirm: "버전 {{version}}을(를) 지금 보드에 설치할까요?",
-        fwConfirmBack: "버전 {{version}}(으)로 되돌릴까요? 보드가 지금 실행 중인 것보다 오래된 버전입니다.",
+        fwConfirm: "버전 {version}을(를) 지금 보드에 설치할까요?",
+        fwConfirmBack: "버전 {version}(으)로 되돌릴까요? 보드가 지금 실행 중인 것보다 오래된 버전입니다.",
         fwReinstall: "같은 버전 다시 설치",
         bedsTitle: "침대",
         bedsHint: "앱이 마지막으로 감지했을 때 각 침대의 블루투스 신호입니다. 새로 측정한 값이 아닙니다. 측정하면 침대 리모콘이 12초 동안 점유됩니다.",
@@ -706,7 +706,7 @@
         fwAutoNo: "꺼짐",
         fwAutoYes: "켜짐",
         fwAutoAny: "하루 중 아무 때나",
-        fwAutoHint: "앱이 한 시간에 한 번 확인하고 새 버전을 스스로 설치합니다. 침대가 움직이는 동안에는 절대 설치하지 않으며, 세 번 실패한 버전은 더 시도하지 않습니다.",
+        fwAutoHint: "앱이 한 시간에 한 번 확인하고 새 버전을 스스로 설치합니다. 침대가 움직이는 동안에는 절대 설치하지 않으며, 세 번 실패한 버전은 더 시도하지 않습니다. 시간은 Homey의 시간대를 따릅니다.",
         fwEarlierTitle: "이전 버전",
         fwInstalledNow: "현재 보드에 설치됨",
         fwInstallThis: "설치",
@@ -767,8 +767,8 @@
       nl: {
         bedsMeasure: "Nu meten",
         bedsMeasuring: "Bezig met meten…",
-        fwConfirm: "Versie {{version}} nu op het bord installeren?",
-        fwConfirmBack: "Terug naar versie {{version}}? Die is ouder dan de versie die het bord nu draait.",
+        fwConfirm: "Versie {version} nu op het bord installeren?",
+        fwConfirmBack: "Terug naar versie {version}? Die is ouder dan de versie die het bord nu draait.",
         fwReinstall: "Dezelfde versie opnieuw installeren",
         bedsTitle: "Bedden",
         bedsHint: "Het bluetooth-signaal dat elk bed had toen de app het voor het laatst hoorde. Dit is geen nieuwe meting: een meting bezet de afstandsbediening van het bed twaalf seconden lang.",
@@ -781,7 +781,7 @@
         fwAutoNo: "Uit",
         fwAutoYes: "Aan",
         fwAutoAny: "Op elk moment van de dag",
-        fwAutoHint: "De app kijkt één keer per uur en installeert zelf een nieuwe versie. Hij installeert nooit terwijl een bed beweegt, en laat een versie liggen na drie mislukte pogingen.",
+        fwAutoHint: "De app kijkt één keer per uur en installeert zelf een nieuwe versie. Hij installeert nooit terwijl een bed beweegt, en laat een versie liggen na drie mislukte pogingen. Het tijdstip volgt de tijdzone van je Homey.",
         fwEarlierTitle: "Eerdere versies",
         fwInstalledNow: "nu op het bord",
         fwInstallThis: "Installeren",
@@ -842,8 +842,8 @@
       pl: {
         bedsMeasure: "Zmierz teraz",
         bedsMeasuring: "Mierzenie…",
-        fwConfirm: "Zainstalować wersję {{version}} na płytce teraz?",
-        fwConfirmBack: "Wrócić do wersji {{version}}? Jest starsza niż ta, którą płytka ma teraz.",
+        fwConfirm: "Zainstalować wersję {version} na płytce teraz?",
+        fwConfirmBack: "Wrócić do wersji {version}? Jest starsza niż ta, którą płytka ma teraz.",
         fwReinstall: "Zainstaluj ponownie tę samą wersję",
         bedsTitle: "Łóżka",
         bedsHint: "Sygnał Bluetooth każdego łóżka z chwili, gdy aplikacja słyszała je ostatnio. To nie jest nowy pomiar: pomiar zajmuje pilota łóżka na dwanaście sekund.",
@@ -856,7 +856,7 @@
         fwAutoNo: "Wyłączone",
         fwAutoYes: "Włączone",
         fwAutoAny: "O dowolnej porze doby",
-        fwAutoHint: "Aplikacja sprawdza raz na godzinę i sama instaluje nową wersję. Nigdy nie instaluje, gdy łóżko jest w ruchu, i zostawia wersję po trzech nieudanych próbach.",
+        fwAutoHint: "Aplikacja sprawdza raz na godzinę i sama instaluje nową wersję. Nigdy nie instaluje, gdy łóżko jest w ruchu, i zostawia wersję po trzech nieudanych próbach. Godzina jest zgodna ze strefą czasową Homey.",
         fwEarlierTitle: "Wcześniejsze wersje",
         fwInstalledNow: "teraz na płytce",
         fwInstallThis: "Zainstaluj",
@@ -917,8 +917,8 @@
       ru: {
         bedsMeasure: "Измерить сейчас",
         bedsMeasuring: "Измерение…",
-        fwConfirm: "Установить версию {{version}} на плату сейчас?",
-        fwConfirmBack: "Вернуться к версии {{version}}? Она старше той, что плата выполняет сейчас.",
+        fwConfirm: "Установить версию {version} на плату сейчас?",
+        fwConfirmBack: "Вернуться к версии {version}? Она старше той, что плата выполняет сейчас.",
         fwReinstall: "Установить ту же версию заново",
         bedsTitle: "Кровати",
         bedsHint: "Сигнал Bluetooth каждой кровати на момент, когда приложение слышало её в последний раз. Это не новое измерение: оно занимает пульт кровати на двенадцать секунд.",
@@ -931,7 +931,7 @@
         fwAutoNo: "Выключено",
         fwAutoYes: "Включено",
         fwAutoAny: "В любое время суток",
-        fwAutoHint: "Приложение проверяет раз в час и само устанавливает новую версию. Оно никогда не устанавливает, пока кровать движется, и оставляет версию в покое после трёх неудачных попыток.",
+        fwAutoHint: "Приложение проверяет раз в час и само устанавливает новую версию. Оно никогда не устанавливает, пока кровать движется, и оставляет версию в покое после трёх неудачных попыток. Время соответствует часовому поясу вашего Homey.",
         fwEarlierTitle: "Прежние версии",
         fwInstalledNow: "сейчас на плате",
         fwInstallThis: "Установить",
@@ -992,8 +992,8 @@
       sv: {
         bedsMeasure: "Mät nu",
         bedsMeasuring: "Mäter…",
-        fwConfirm: "Installera version {{version}} på kortet nu?",
-        fwConfirmBack: "Gå tillbaka till version {{version}}? Den är äldre än den kortet kör nu.",
+        fwConfirm: "Installera version {version} på kortet nu?",
+        fwConfirmBack: "Gå tillbaka till version {version}? Den är äldre än den kortet kör nu.",
         fwReinstall: "Installera samma version igen",
         bedsTitle: "Sängar",
         bedsHint: "Bluetooth-signalen varje säng hade senast appen hörde den. Det här är ingen ny mätning: en mätning upptar sängens egen fjärrkontroll i tolv sekunder.",
@@ -1006,7 +1006,7 @@
         fwAutoNo: "Av",
         fwAutoYes: "På",
         fwAutoAny: "När som helst på dygnet",
-        fwAutoHint: "Appen ser efter en gång i timmen och installerar en ny version själv. Den installerar aldrig medan en säng är i rörelse, och låter en version vara efter tre misslyckade försök.",
+        fwAutoHint: "Appen ser efter en gång i timmen och installerar en ny version själv. Den installerar aldrig medan en säng är i rörelse, och låter en version vara efter tre misslyckade försök. Klockslaget följer tidszonen på din Homey.",
         fwEarlierTitle: "Tidigare versioner",
         fwInstalledNow: "på kortet nu",
         fwInstallThis: "Installera",
@@ -1070,18 +1070,18 @@
     let languageTag = 'en';
     // Last response from firmwareLook. The confirmation needs to know which
     // version the board is on in order to choose its wording.
-    let siste = null;
+    let lastFound = null;
 
     function onHomeyReady(Homey) {
       // English at the bottom: a key missing in a language falls back to
       // English instead of showing the word undefined.
       function useLanguage(tag) {
-        const valgt = STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag];
-        if (!valgt) return;
+        const chosen = STRINGS[tag === 'nb' || tag === 'nn' ? 'no' : tag];
+        if (!chosen) return;
         // Intl needs the real tag, not "no" for nb: both exist, but the date
         // formats differ.
         languageTag = tag;
-        T = Object.assign({}, STRINGS.en, valgt);
+        T = Object.assign({}, STRINGS.en, chosen);
         document.querySelectorAll('[data-i18n]').forEach(function (el) {
           const key = el.getAttribute('data-i18n');
           if (T[key]) el.textContent = T[key];
@@ -1121,7 +1121,7 @@
         try {
           return new Intl.RelativeTimeFormat(languageTag, { numeric: 'auto' }).format(-value, unit);
         } catch (error) {
-          return new Date(at).toLocaleString();
+          return new Date(at).toLocaleString(languageTag);
         }
       }
 
@@ -1262,16 +1262,16 @@
           });
       }
 
-      function fill(mal, verdier) {
-        return String(mal || '').replace(/\{(\w+)\}/g, function (hele, navn) {
-          return verdier[navn] === null || verdier[navn] === undefined ? '' : verdier[navn];
+      function fill(template, values) {
+        return String(template || '').replace(/\{(\w+)\}/g, function (match, name) {
+          return values[name] === null || values[name] === undefined ? '' : values[name];
         });
       }
 
       // The error codes come from the app, the text lives here. A code without
       // text falls back to the generic one, never to a raw code word.
-      function errorText(code) {
-        return T['err_' + code] || T.err_OTHER;
+      function errorText(res) {
+        return (res && (T['err_' + res.code] || res.text)) || T.err_OTHER;
       }
 
       function fwShow(html, cls) {
@@ -1282,16 +1282,16 @@
       // `found` is what the last search found, and is null before anyone has
       // looked.
       function renderDiag(d, found) {
-        const rader = [
+        const rows = [
           [T.fwBoard, [d.name, d.model].filter(Boolean).join(' · ')],
           [T.fwFirmware, d.firmwareVersion || '—'],
         ];
-        if (found && found.latest) rader.push([T.fwLatest, found.latest]);
-        if (d.signal !== null && d.signal !== undefined) rader.push([T.fwSignal, d.signal + ' dBm']);
-        rader.push([T.fwTemp, (d.temperature === null || d.temperature === undefined)
-          ? T.fwNoTemp : (String(d.temperature).replace('.', ',') + ' °C')]);
-        return rader.map(function (rad) {
-          return '<div class="diag"><span>' + esc(rad[0]) + '</span><b>' + esc(rad[1]) + '</b></div>';
+        if (found && found.latest) rows.push([T.fwLatest, found.latest]);
+        if (d.signal !== null && d.signal !== undefined) rows.push([T.fwSignal, d.signal + ' dBm']);
+        rows.push([T.fwTemp, (d.temperature === null || d.temperature === undefined)
+          ? T.fwNoTemp : (new Intl.NumberFormat(languageTag).format(d.temperature) + ' °C')]);
+        return rows.map(function (row) {
+          return '<div class="diag"><span>' + esc(row[0]) + '</span><b>' + esc(row[1]) + '</b></div>';
         }).join('');
       }
 
@@ -1320,11 +1320,11 @@
           installEl.dataset.version = found.installed;
           installEl.style.display = '';
         }
-        const nokler = {
+        const keys = {
           same: 'fwSame', ahead: 'fwAhead', own_build: 'fwOwnBuild', test_build: 'fwTestBuild', chip: 'fwChip',
         };
-        const tekst = fill(T[nokler[found.state]] || T.err_OTHER, { installed: found.installed || '?' });
-        return '<p class="verdict">' + esc(tekst) + '</p>';
+        const message = fill(T[keys[found.state]] || T.err_OTHER, { installed: found.installed || '?' });
+        return '<p class="verdict">' + esc(message) + '</p>';
       }
 
       checkEl.addEventListener('click', function () {
@@ -1337,7 +1337,7 @@
         Homey.api('GET', '/proxyDiagnostics', null, function (err, diag) {
           if (err || !diag || !diag.ok) {
             checkEl.disabled = false;
-            fwShow('<p class="bad">' + esc(err ? (err.message || err) : errorText(diag && diag.code)) + '</p>', '');
+            fwShow('<p class="bad">' + esc(err ? (err.message || err) : errorText(diag)) + '</p>', '');
             return;
           }
           head = renderDiag(diag);
@@ -1347,10 +1347,10 @@
             if (err2 || !res || !res.ok) {
               renderAuto(null);
               renderVersions(null);
-              fwShow(head + '<p class="bad">' + esc(err2 ? (err2.message || err2) : errorText(res && res.code)) + '</p>', '');
+              fwShow(head + '<p class="bad">' + esc(err2 ? (err2.message || err2) : errorText(res)) + '</p>', '');
               return;
             }
-            siste = res.found || null;
+            lastFound = res.found || null;
             head = renderDiag(diag, res.found);
             fwShow(head + renderFound(res.found), '');
             renderAuto(res.auto);
@@ -1374,17 +1374,17 @@
       const closeEl = document.getElementById('fwClose');
       const beforeEl = document.getElementById('fwBefore');
 
-      function showBar(andel) {
-        barEl.style.display = andel === null ? 'none' : '';
-        closeEl.style.display = andel === null ? 'none' : '';
-        fillEl.style.width = Math.round((andel || 0) * 100) + '%';
+      function showBar(fraction) {
+        barEl.style.display = fraction === null ? 'none' : '';
+        closeEl.style.display = fraction === null ? 'none' : '';
+        fillEl.style.width = Math.round((fraction || 0) * 100) + '%';
       }
 
       // Numeric comparison, not text: "1.10" is newer than "1.9", but sorts
       // before it as a string. Only used to choose the confirmation wording.
       function olderThanBoard(version) {
         const a = String(version || '').split('.').map(Number);
-        const b = String((siste && siste.installed) || '').split('.').map(Number);
+        const b = String((lastFound && lastFound.installed) || '').split('.').map(Number);
         if (!a.length || !b.length || a.some(isNaN) || b.some(isNaN)) return false;
         for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
           const d = (a[i] || 0) - (b[i] || 0);
@@ -1394,18 +1394,18 @@
       }
 
       // Homey.confirm has had both a callback and a promise signature. Both are
-      // handled, and `svart` makes sure a double answer does not start two
+      // handled, and `answered` makes sure a double answer does not start two
       // installations.
       function confirmThen(text, done) {
-        let svart = false;
-        const en = function (ja) { if (svart) return; svart = true; if (ja) done(); };
+        let answered = false;
+        const settle = function (yes) { if (answered) return; answered = true; if (yes) done(); };
         try {
-          const svar = Homey.confirm(text, null, function (err, ja) { en(!err && ja); });
-          if (svar && typeof svar.then === 'function') {
-            svar.then(function (ja) { en(Boolean(ja)); }, function () { en(false); });
+          const reply = Homey.confirm(text, null, function (err, yes) { settle(!err && yes); });
+          if (reply && typeof reply.then === 'function') {
+            reply.then(function (yes) { settle(Boolean(yes)); }, function () { settle(false); });
           }
         } catch (error) {
-          en(window.confirm(text));
+          settle(window.confirm(text));
         }
       }
 
@@ -1413,9 +1413,9 @@
       // runs. So it asks first, with its own wording when the choice is a
       // downgrade.
       function askThenInstall(version) {
-        const vist = version || (siste && siste.latest) || '';
+        const shown = version || (lastFound && lastFound.latest) || '';
         const back = version && olderThanBoard(version);
-        confirmThen(fill(back ? T.fwConfirmBack : T.fwConfirm, { version: vist }),
+        confirmThen(fill(back ? T.fwConfirmBack : T.fwConfirm, { version: shown }),
           function () { startInstall(version); });
       }
 
@@ -1429,7 +1429,7 @@
             installEl.disabled = false;
             checkEl.disabled = false;
             showBar(null);
-            fwShow(head + '<p class="bad">' + esc(err ? (err.message || err) : errorText(res && res.code)) + '</p>', '');
+            fwShow(head + '<p class="bad">' + esc(err ? (err.message || err) : errorText(res)) + '</p>', '');
             return;
           }
           followJob();
@@ -1437,6 +1437,13 @@
       }
 
       installEl.addEventListener('click', function () { askThenInstall(installEl.dataset.version || null); });
+
+      // 04:00 or 4:00 AM, whatever the language writes. The date is only there to
+      // carry the hour, so it is formatted in the zone it was made in.
+      function hourText(hour) {
+        return new Intl.DateTimeFormat(languageTag, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' })
+          .format(new Date(Date.UTC(2026, 0, 1, hour)));
+      }
 
       // Automation only exists for a board that is on the published track.
       function renderAuto(auto) {
@@ -1447,11 +1454,11 @@
         if (!autoOnEl.options.length) {
           autoOnEl.innerHTML = '<option value="off">' + esc(T.fwAutoNo) + '</option>'
             + '<option value="on">' + esc(T.fwAutoYes) + '</option>';
-          let timer = '<option value="">' + esc(T.fwAutoAny) + '</option>';
+          let hours = '<option value="">' + esc(T.fwAutoAny) + '</option>';
           for (let t = 0; t < 24; t += 1) {
-            timer += '<option value="' + t + '">' + (t < 10 ? '0' : '') + t + ':00</option>';
+            hours += '<option value="' + t + '">' + esc(hourText(t)) + '</option>';
           }
-          autoHourEl.innerHTML = timer;
+          autoHourEl.innerHTML = hours;
         }
         autoOnEl.value = auto.on ? 'on' : 'off';
         autoHourEl.value = (auto.hour === null || auto.hour === undefined) ? '' : String(auto.hour);
@@ -1465,7 +1472,7 @@
         autoHourEl.style.display = on ? '' : 'none';
         Homey.api('POST', '/firmwareAuto', { on: on, hour: hour }, function (err, res) {
           if (err || !res || !res.ok) {
-            fwShow(head + '<p class="bad">' + esc(err ? (err.message || err) : errorText(res && res.code)) + '</p>', '');
+            fwShow(head + '<p class="bad">' + esc(err ? (err.message || err) : errorText(res)) + '</p>', '');
             return;
           }
           renderAuto(res.auto);
@@ -1478,8 +1485,8 @@
       // The page keeps the latest versions. The one on the board now gets no
       // button: sending a board the version it already runs is wasted.
       function renderVersions(found) {
-        const liste = (found && found.versions) || [];
-        if (!liste.length) {
+        const list = (found && found.versions) || [];
+        if (!list.length) {
           earlierEl.style.display = 'none';
           return;
         }
@@ -1487,7 +1494,7 @@
         // covers what the board would gain, so it says nothing at all once the
         // board is up to date, which is when this list is most worth reading.
         const texts = (found && found.texts) || {};
-        versionsEl.innerHTML = liste.map(function (v) {
+        versionsEl.innerHTML = list.map(function (v) {
           const text = texts[v] ? '<p class="hint">' + esc(texts[v]) + '</p>' : '';
           if (v === found.installed) {
             return '<p class="hint"><b>' + esc(v) + '</b> ' + esc(T.fwInstalledNow) + '</p>' + text;
@@ -1526,7 +1533,7 @@
               installEl.style.display = 'none';
               fwShow(head + '<p class="verdict ok">' + esc(fill(T.fwDone, { version: job.version })) + '</p>', '');
             } else {
-              fwShow(head + '<p class="bad">' + esc(T.fwFail) + ': ' + esc(errorText(job.code)) + '</p>', '');
+              fwShow(head + '<p class="bad">' + esc(T.fwFail) + ': ' + esc(errorText(job)) + '</p>', '');
             }
           });
         }, 2000);

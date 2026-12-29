@@ -2,6 +2,7 @@
 
 const Homey = require('homey');
 const { isLinakBed } = require('../../lib/linak-bed-protocol');
+const { problem } = require('../../lib/messages');
 const {
   SETTING_HOST, SETTING_PORT, SETTING_KEY,
   cleanKey, isValidHost, isValidKey, isValidPort, resolveProxyConfig,
@@ -29,10 +30,9 @@ class BedDriver extends Homey.Driver {
       const address = String(host || '').trim();
       const number = Number(port);
       const secret = cleanKey(key);
-      // English: shown verbatim in the pairing view, and English is the base.
-      if (!isValidHost(address)) throw new Error('That address does not look valid.');
-      if (!isValidPort(number)) throw new Error('That port does not look valid.');
-      if (!isValidKey(secret)) throw new Error('That does not look like an ESPHome encryption key.');
+      if (!isValidHost(address)) throw this.homey.app.userError(problem('badAddress'));
+      if (!isValidPort(number)) throw this.homey.app.userError(problem('badPort'));
+      if (!isValidKey(secret)) throw this.homey.app.userError(problem('badKey'));
       // Writing these two settings makes app.js throw away the cached client,
       // so the scan that follows goes to the address that was just set.
       await this.homey.settings.set(SETTING_HOST, address);
@@ -110,9 +110,9 @@ class BedDriver extends Homey.Driver {
       const address = String(host || '').trim();
       const number = Number(port);
       const secret = cleanKey(key);
-      if (!isValidHost(address)) throw new Error('That address does not look valid.');
-      if (!isValidPort(number)) throw new Error('That port does not look valid.');
-      if (!isValidKey(secret)) throw new Error('That does not look like an ESPHome encryption key.');
+      if (!isValidHost(address)) throw this.homey.app.userError(problem('badAddress'));
+      if (!isValidPort(number)) throw this.homey.app.userError(problem('badPort'));
+      if (!isValidKey(secret)) throw this.homey.app.userError(problem('badKey'));
       await this.homey.settings.set(SETTING_HOST, address);
       await this.homey.settings.set(SETTING_PORT, number);
       await this.homey.settings.set(SETTING_KEY, secret);
@@ -126,8 +126,13 @@ class BedDriver extends Homey.Driver {
   }
 
   async onPairListDevices({ includeUnknown = false } = {}) {
-    const proxy = this.homey.app.getProxy();
-    const advertisements = await proxy.discover({ durationMs: 12000 });
+    let advertisements;
+    try {
+      advertisements = await this.homey.app.getProxy().discover({ durationMs: 12000 });
+    } catch (error) {
+      this.error('The search for beds failed', error.message);
+      throw this.homey.app.userError(error);
+    }
     const beds = includeUnknown ? advertisements : advertisements.filter(isLinakBed);
 
     this.log(
@@ -138,7 +143,7 @@ class BedDriver extends Homey.Driver {
     );
 
     for (const bed of beds) {
-      this.log('Bed candidate', { navn: bed.localName, mac: bed.mac, rssi: bed.rssi });
+      this.log('Bed candidate', { name: bed.localName, mac: bed.mac, rssi: bed.rssi });
     }
 
     // Beds that are already paired must be filtered out here. The list_devices

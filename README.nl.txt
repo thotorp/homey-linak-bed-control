@@ -1,0 +1,3 @@
+Je verstelbare bed weet al hoe het je hoofd omhoog brengt en je benen optilt. Met deze app kan Homey dat ook, zodat het bed de rest van je huis kan volgen in plaats van te wachten tot iemand de afstandsbediening vindt. Lezen in bed, 's ochtends opstaan, het licht onder het bed uit wanneer het huis gaat slapen: het kan allemaal vanzelf gebeuren.
+
+Alles draait op je eigen netwerk, via bluetooth en een ESP32 die je bij het bed plaatst. Er wordt niets naar een fabrikant gestuurd, je hebt geen account nodig, en de afstandsbediening van het bed blijft gewoon werken. Ontwikkeld voor de besturingen LINAK TD4 en TD5, getest op Svane Zefir-bedden.
