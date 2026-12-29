@@ -1,6 +1,7 @@
 'use strict';
 
 const Homey = require('homey');
+const { problem } = require('../../lib/messages');
 
 // The under-bed light as a SEPARATE device, with Homey's standard onoff.
 //
@@ -66,6 +67,9 @@ class BedLightDriver extends Homey.Driver {
     } catch (error) {
       this.error('Could not find the bed driver', error.message);
     }
+
+    // An empty list would not say that the bed has to come first.
+    if (!beds.length) throw this.homey.app.userError(problem('noBeds'));
 
     // One light device per bed. Without this filtering the beds would show up
     // again every time, and a duplicate would control the same light as the

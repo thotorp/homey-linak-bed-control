@@ -75,10 +75,19 @@ class BedDriver extends Homey.Driver {
     // user got to the first button press. Now a real connection is tried while
     // the user is still standing by the bed, and the error shows up where it
     // can be fixed.
+    //
+    // A failure is an answer, not an exception: the advice depends on what went
+    // wrong, and only the text of an exception reaches the view.
     session.setHandler('probe_bed', async ({ mac, addressType }) => {
-      const result = await this.homey.app.getProxy().probe(mac, { addressType });
-      this.log('Pairing probe ok', { mac, rssi: result.rssi, addressType: result.addressType });
-      return result;
+      try {
+        const result = await this.homey.app.getProxy().probe(mac, { addressType });
+        this.log('Pairing probe ok', { mac, rssi: result.rssi, addressType: result.addressType });
+        return { ok: true, rssi: result.rssi };
+      } catch (error) {
+        this.error('The pairing probe failed', error.message);
+        const shown = this.homey.app.userError(error);
+        return { ok: false, reason: shown.messageKey || null, message: shown.message };
+      }
     });
   }
 

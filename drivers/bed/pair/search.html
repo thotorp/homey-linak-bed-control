@@ -139,9 +139,9 @@
         signal: (n) => "إشارة البلوتوث " + n + " dBm.",
         signalWeak: (n) => "إشارة البلوتوث " + n + " dBm، وهذا ضعيف. قرّب وحدة ESP32 من السرير إذا صارت الأوامر غير موثوقة.",
         showAll: "لا أرى سريري",
-        allTitle: "كل ما يسمعه الوسيط",
+        allTitle: "كل ما يسمعه الوكيل",
         allSub: "انقر على سريرك. يتصل التطبيق به للتحقق، ويخبرك إن لم يكن سريرًا يستطيع التحكم فيه.",
-        allEmpty: "لم يسمع الوسيط شيئًا على الإطلاق. تأكد من وصول الكهرباء إليه ومن قربه الكافي من السرير.",
+        allEmpty: "لم يسمع الوكيل شيئًا على الإطلاق. تأكد من وصول الكهرباء إليه ومن قربه الكافي من السرير.",
         allHint: "هذه القائمة غير مُرشَّحة، لذا تضم أيضًا الهواتف والساعات وكل ما هو قريب. وعادةً يسمي السرير نفسه بشيء مثل \"Bed 5406\".",
       },
       da: {
@@ -553,6 +553,7 @@
         if (error) {
           note(T.addFailed + (error.message || error), 'bad');
           retryEl.style.display = '';
+          allEl.style.display = '';
           return;
         }
         Homey.done();
@@ -566,34 +567,73 @@
     function add(device) {
       listEl.innerHTML = '';
       retryEl.style.display = 'none';
+      allEl.style.display = 'none';
       titleEl.textContent = T.checking;
       subtitleEl.textContent = T.checkingSub;
       note('');
 
       const store = device.store || {};
       Homey.emit('probe_bed', { mac: store.mac, addressType: store.addressType }, (error, info) => {
-        if (error) {
-          titleEl.textContent = T.probeFailedTitle;
+        if (error || !info || !info.ok) {
+          const message = String((info && info.message) || (error && error.message) || error || '');
+          // Only a bed that said no, or said nothing, is helped by a power cut.
+          const aboutTheBed = !info || BED_REASONS.indexOf(info.reason) >= 0 || !info.reason;
+          titleEl.textContent = aboutTheBed ? T.probeFailedTitle : device.name;
           subtitleEl.textContent = '';
-          note(String(error.message || error) + ' ' + T.probeHint, 'bad');
+          note(aboutTheBed ? message + ' ' + T.probeHint : message, 'bad');
 
+          // The hint says to press the bed again here, so it has to be here.
+          listEl.appendChild(bedButton(device));
           // Adding anyway is a valid choice: the address is right, and the
           // Repair screen can reset the connection later.
-          const anyway = document.createElement('button');
-          anyway.className = 'retry';
-          anyway.textContent = T.addAnyway;
-          anyway.addEventListener('click', () => { note(''); create(device); });
-          listEl.appendChild(anyway);
+          if (aboutTheBed) listEl.appendChild(anywayButton(device));
           retryEl.style.display = '';
+          allEl.style.display = '';
           return;
         }
 
-        const rssi = info && info.rssi;
-        if (typeof rssi === 'number' && isFinite(rssi)) {
-          note(rssi < -75 ? T.signalWeak(rssi) : T.signal(rssi), rssi < -75 ? 'bad' : 'ok');
+        // The search heard the signal; the test only does when it had to listen
+        // again.
+        const rssi = Number.isFinite(info.rssi) ? info.rssi : device.rssi;
+        if (Number.isFinite(rssi) && rssi < -75) {
+          // Creating the bed closes this window, so the advice waits for a press.
+          titleEl.textContent = device.name;
+          subtitleEl.textContent = '';
+          note(T.signalWeak(rssi), 'bad');
+          listEl.appendChild(anywayButton(device));
+          retryEl.style.display = '';
+          return;
         }
         create(device);
       });
+    }
+
+    // The errors a power cut and a new try can help with; see lib/messages.js.
+    const BED_REASONS = ['bedRefused', 'bedSilent', 'bedRejected', 'pairingRefused'];
+
+    function anywayButton(device) {
+      const button = document.createElement('button');
+      button.className = 'retry';
+      button.textContent = T.addAnyway;
+      button.addEventListener('click', () => {
+        listEl.innerHTML = '';
+        retryEl.style.display = 'none';
+        allEl.style.display = 'none';
+        note('');
+        create(device);
+      });
+      return button;
+    }
+
+    function bedButton(device) {
+      const button = document.createElement('button');
+      button.className = 'bed';
+      button.appendChild(document.createTextNode(device.name));
+      const small = document.createElement('small');
+      small.textContent = (device.store && device.store.mac) || '';
+      button.appendChild(small);
+      button.addEventListener('click', () => add(device));
+      return button;
     }
 
     function render(result) {
@@ -609,17 +649,7 @@
         titleEl.textContent = devices.length === 1 ? T.foundOne : T.foundMany(devices.length);
         subtitleEl.textContent = T.pickOne;
 
-        for (const device of devices) {
-          const button = document.createElement('button');
-          button.className = 'bed';
-          button.innerHTML = '';
-          button.appendChild(document.createTextNode(device.name));
-          const small = document.createElement('small');
-          small.textContent = (device.store && device.store.mac) || '';
-          button.appendChild(small);
-          button.addEventListener('click', () => add(device));
-          listEl.appendChild(button);
-        }
+        for (const device of devices) listEl.appendChild(bedButton(device));
 
         if (known) {
           note(known === 1 ? T.alsoKnownOne : T.alsoKnownMany(known), 'ok');

@@ -77,6 +77,7 @@ test('an error is translated, and keeps what the code looks at', () => {
 test('a board that is not there is explained, whatever the network calls it', () => {
   const refused = Object.assign(new Error('connect ECONNREFUSED 10.0.0.2:6053'), { code: 'ECONNREFUSED' });
   assert.equal(localize(refused, 'fr').message, TEXTS.proxySilent.fr);
+  assert.equal(localize(refused, 'en').message, TEXTS.proxySilent.en, 'the raw words of the network help nobody');
   const unknown = new Error('something nobody planned for');
   assert.equal(localize(unknown, 'fr'), unknown, 'an unknown error is shown, not hidden');
 });
@@ -168,4 +169,15 @@ test('the settings page gets a translated reason when the board is off or not se
 test('no text on the settings page is left with a placeholder the page does not fill', () => {
   const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '../settings/index.html'), 'utf8');
   assert.doesNotMatch(page, /\{\{\w+\}\}/);
+});
+
+test('the settings page shows the reason the app gives, not the generic sentence', () => {
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '../settings/index.html'), 'utf8');
+  const source = page.match(/function errorText\(res\) \{[\s\S]*?\n {6}\}/)[0];
+  const errorText = new Function('T', `${source}; return errorText;`)({ err_OTHER: 'Generic', err_OFFLINE: 'Offline' });
+  assert.equal(errorText({ code: 'OTHER', text: TEXTS.wrongKey.no }), TEXTS.wrongKey.no);
+  assert.equal(errorText({ code: 'OFFLINE', text: 'something' }), 'Offline');
+  assert.equal(errorText({ code: 'ECONNREFUSED', text: TEXTS.proxySilent.no }), TEXTS.proxySilent.no);
+  assert.equal(errorText({ code: 'OTHER', text: null }), 'Generic');
+  assert.equal(errorText(null), 'Generic');
 });

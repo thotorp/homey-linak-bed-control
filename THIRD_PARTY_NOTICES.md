@@ -7,7 +7,7 @@ The capability icons in `assets/capability-icons/` use path data from
 Pictogrammers, licensed under the Apache License 2.0.
 
 Icons used: `chevron-double-up`, `chevron-double-down`,
-`stop-circle-outline`, `bluetooth`, `lightbulb-on-outline`. The bed-profile
+`stop-circle-outline`, `bluetooth`, `lightbulb-on-outline`, `refresh`, `wifi`. The bed-profile
 pictograms they are composed with are original work.
 
 ```

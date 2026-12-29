@@ -1101,6 +1101,21 @@
           "ru": "Двигать [[section]] в течение [[duration]] секунд",
           "sv": "Kör [[section]] i [[duration]] sekunder"
         },
+        "hint": {
+          "en": "The movement never lasts longer than Maximum run time in the settings of the bed, which is 45 seconds unless you change it.",
+          "no": "Bevegelsen varer aldri lenger enn Maksimal kjøretid i innstillingene til sengen, som er 45 sekunder til du endrer den.",
+          "ar": "لا تستمر الحركة أبدًا أطول من أقصى زمن تشغيل في إعدادات السرير، وهو 45 ثانية ما لم تغيّره.",
+          "da": "Bevægelsen varer aldrig længere end Maksimal køretid i sengens indstillinger, som er 45 sekunder, medmindre du ændrer den.",
+          "de": "Die Bewegung dauert nie länger als die Maximale Laufzeit in den Einstellungen des Betts. Das sind 45 Sekunden, wenn du sie nicht änderst.",
+          "es": "El movimiento nunca dura más que el Tiempo máximo de marcha de los ajustes de la cama, que es de 45 segundos si no lo cambias.",
+          "fr": "Le mouvement ne dure jamais plus longtemps que la Durée de marche maximale des réglages du lit, soit 45 secondes si vous ne la modifiez pas.",
+          "it": "Il movimento non dura mai più del Tempo di marcia massimo nelle impostazioni del letto, che è di 45 secondi se non lo cambi.",
+          "ko": "움직임은 침대 설정의 최대 작동 시간보다 오래 지속되지 않습니다. 변경하지 않으면 45초입니다.",
+          "nl": "De beweging duurt nooit langer dan de Maximale looptijd in de instellingen van het bed. Dat is 45 seconden, tenzij je die wijzigt.",
+          "pl": "Ruch nigdy nie trwa dłużej niż Maksymalny czas pracy w ustawieniach łóżka, czyli 45 sekund, jeśli go nie zmienisz.",
+          "ru": "Движение никогда не длится дольше, чем Максимальное время хода в настройках кровати: 45 секунд, если вы его не меняли.",
+          "sv": "Rörelsen varar aldrig längre än Maximal körtid i sängens inställningar, som är 45 sekunder om du inte ändrar den."
+        },
         "args": [
           {
             "name": "device",
@@ -1580,7 +1595,7 @@
         "hint": {
           "en": "Listens for the bed and reads the proxy, which updates the Bluetooth signal, the WiFi signal and whether the bed answers at all. The card returns at once and the measurement finishes in the background, because it takes twelve seconds. Use it to choose when measuring happens instead of leaving it to the interval in the device settings.",
           "no": "Lytter etter sengen og leser av proxyen, som oppdaterer Bluetooth-signalet, WiFi-signalet og om sengen svarer i det hele tatt. Kortet svarer med én gang og målingen fullføres i bakgrunnen, siden den tar tolv sekunder. Bruk den til å bestemme selv når det måles, i stedet for å overlate det til intervallet i enhetsinnstillingene.",
-          "ar": "ينصت إلى السرير ويقرأ الوسيط، فيحدّث إشارة البلوتوث وإشارة الواي فاي وما إذا كان السرير يستجيب أصلًا. تنتهي البطاقة فورًا ويكتمل القياس في الخلفية، لأنه يستغرق اثنتي عشرة ثانية. استخدمها لتختار بنفسك وقت القياس بدلًا من ترك الأمر للفاصل الزمني في إعدادات الجهاز.",
+          "ar": "ينصت إلى السرير ويقرأ الوكيل، فيحدّث إشارة البلوتوث وإشارة الواي فاي وما إذا كان السرير يستجيب أصلًا. تنتهي البطاقة فورًا ويكتمل القياس في الخلفية، لأنه يستغرق اثنتي عشرة ثانية. استخدمها لتختار بنفسك وقت القياس بدلًا من ترك الأمر للفاصل الزمني في إعدادات الجهاز.",
           "da": "Lytter efter sengen og læser proxyen, hvilket opdaterer Bluetooth-signalet, WiFi-signalet og om sengen overhovedet svarer. Kortet svarer med det samme, og målingen bliver færdig i baggrunden, for den tager tolv sekunder. Brug det til selv at vælge, hvornår der måles, i stedet for at overlade det til intervallet i enhedsindstillingerne.",
           "de": "Lauscht auf das Bett und liest den Proxy aus, was das Bluetooth-Signal, das WLAN-Signal und die Frage, ob das Bett überhaupt antwortet, aktualisiert. Die Karte kehrt sofort zurück und die Messung läuft im Hintergrund zu Ende, denn sie dauert zwölf Sekunden. Damit bestimmst du selbst, wann gemessen wird, statt es dem Intervall in den Geräteeinstellungen zu überlassen.",
           "es": "Escucha a la cama y consulta el proxy, lo que actualiza la señal Bluetooth, la señal WiFi y si la cama responde siquiera. La tarjeta devuelve el control enseguida y la medición termina en segundo plano, porque tarda doce segundos. Úsala para elegir tú cuándo se mide en lugar de dejarlo al intervalo de los ajustes del dispositivo.",
@@ -1620,7 +1635,7 @@
         "hint": {
           "en": "Drops the Bluetooth session and the connection to the proxy, so the next command builds both again. This is what the Repair screen does, and what restarting the app does, available to a flow so the app can recover without you opening anything.",
           "no": "Slipper Bluetooth-økten og forbindelsen til proxyen, så neste kommando bygger begge på nytt. Det er det Reparer-skjermen gjør, og det en appomstart gjør, tilgjengelig for en flow slik at appen kan hente seg inn uten at du åpner noe.",
-          "ar": "يُسقط جلسة البلوتوث والاتصال بالوسيط، فيعيد الأمر التالي بناءهما معًا. هذا ما تفعله شاشة الإصلاح وما تفعله إعادة تشغيل التطبيق، متاحًا هنا للتدفقات كي يتعافى التطبيق من دون أن تفتح شيئًا.",
+          "ar": "يُسقط جلسة البلوتوث والاتصال بالوكيل، فيعيد الأمر التالي بناءهما معًا. هذا ما تفعله شاشة الإصلاح وما تفعله إعادة تشغيل التطبيق، متاحًا هنا للتدفقات كي يتعافى التطبيق من دون أن تفتح شيئًا.",
           "da": "Slipper Bluetooth-sessionen og forbindelsen til proxyen, så den næste kommando bygger begge op igen. Det er det, Reparer-skærmen gør, og det en genstart af appen gør, nu tilgængeligt for et flow, så appen kan komme sig uden at du åbner noget.",
           "de": "Verwirft die Bluetooth-Sitzung und die Verbindung zum Proxy, sodass der nächste Befehl beides neu aufbaut. Das ist dasselbe, was der Reparieren-Bildschirm und ein Neustart der App tun, hier für einen Flow verfügbar, damit die App sich erholt, ohne dass du etwas öffnest.",
           "es": "Abandona la sesión Bluetooth y la conexión con el proxy, de modo que la siguiente orden reconstruye ambas. Es lo que hace la pantalla Reparar y lo que hace reiniciar la app, aquí disponible para un flow para que la app se recupere sin que abras nada.",
@@ -2113,19 +2128,19 @@
                 "sv": "Mät Bluetooth automatiskt"
               },
               "hint": {
-                "en": "Measure the Bluetooth signal every six hours. The measurement is a short scan; it does not connect to the bed, so the remote control keeps working. Turn this off to only measure when you press the button.",
-                "no": "Mål Bluetooth-signalet hver sjette time. Målingen er et kort skann; den kobler seg ikke til sengen, så fjernkontrollen virker som vanlig. Slå av for å kun måle når du trykker på knappen.",
-                "ar": "يقيس إشارة البلوتوث كل ست ساعات. القياس مسح قصير ولا يتصل بالسرير، فيظل جهاز التحكم يعمل. أوقفه لتقيس فقط عند الضغط على الزر.",
-                "da": "Måler Bluetooth-signalet hver sjette time. Målingen er en kort scanning; den forbinder ikke til sengen, så fjernbetjeningen bliver ved med at virke. Slå fra for kun at måle, når du trykker på knappen.",
-                "de": "Misst das Bluetooth-Signal alle sechs Stunden. Die Messung ist ein kurzer Scan; sie verbindet sich nicht mit dem Bett, die Fernbedienung funktioniert also weiter. Schalte das aus, um nur auf Tastendruck zu messen.",
-                "es": "Mide la señal Bluetooth cada seis horas. La medición es un escaneo corto; no se conecta a la cama, así que el mando sigue funcionando. Desactívalo para medir solo cuando pulses el botón.",
-                "fr": "Mesure le signal Bluetooth toutes les six heures. La mesure est un court balayage ; elle ne se connecte pas au lit, donc la télécommande continue de fonctionner. Désactivez pour ne mesurer qu'en appuyant sur le bouton.",
-                "it": "Misura il segnale Bluetooth ogni sei ore. La misurazione è una breve scansione; non si collega al letto, quindi il telecomando continua a funzionare. Disattiva per misurare solo quando premi il pulsante.",
-                "ko": "여섯 시간마다 블루투스 신호를 측정합니다. 측정은 짧은 스캔이며 침대에 연결하지 않으므로 리모컨은 계속 작동합니다. 버튼을 누를 때만 측정하려면 끄세요.",
-                "nl": "Meet het Bluetooth-signaal elke zes uur. De meting is een korte scan; er wordt niet met het bed verbonden, dus de afstandsbediening blijft werken. Zet dit uit om alleen te meten wanneer je op de knop drukt.",
-                "pl": "Mierzy sygnał Bluetooth co sześć godzin. Pomiar to krótkie skanowanie; nie łączy się z łóżkiem, więc pilot dalej działa. Wyłącz, aby mierzyć tylko po naciśnięciu przycisku.",
-                "ru": "Измеряет сигнал Bluetooth каждые шесть часов. Измерение — это короткое сканирование; подключения к кровати нет, поэтому пульт продолжает работать. Выключите, чтобы измерять только по нажатию кнопки.",
-                "sv": "Mäter Bluetooth-signalen var sjätte timme. Mätningen är en kort skanning; den ansluter inte till sängen, så fjärrkontrollen fortsätter fungera. Stäng av för att bara mäta när du trycker på knappen."
+                "en": "Measure the Bluetooth signal at the interval below. The measurement is a short scan; it does not connect to the bed, so the remote control keeps working. Turn this off to only measure when you press the button.",
+                "no": "Mål Bluetooth-signalet med intervallet under. Målingen er et kort skann; den kobler seg ikke til sengen, så fjernkontrollen virker som vanlig. Slå av for å kun måle når du trykker på knappen.",
+                "ar": "يقيس إشارة البلوتوث بالفاصل الزمني المحدد أدناه. القياس مسح قصير ولا يتصل بالسرير، فيظل جهاز التحكم يعمل. أوقفه لتقيس فقط عند الضغط على الزر.",
+                "da": "Måler Bluetooth-signalet med intervallet nedenfor. Målingen er en kort scanning; den forbinder ikke til sengen, så fjernbetjeningen bliver ved med at virke. Slå fra for kun at måle, når du trykker på knappen.",
+                "de": "Misst das Bluetooth-Signal im unten eingestellten Abstand. Die Messung ist ein kurzer Scan; sie verbindet sich nicht mit dem Bett, die Fernbedienung funktioniert also weiter. Schalte das aus, um nur auf Tastendruck zu messen.",
+                "es": "Mide la señal Bluetooth con el intervalo de abajo. La medición es un escaneo corto; no se conecta a la cama, así que el mando sigue funcionando. Desactívalo para medir solo cuando pulses el botón.",
+                "fr": "Mesure le signal Bluetooth à l'intervalle ci-dessous. La mesure est un court balayage ; elle ne se connecte pas au lit, donc la télécommande continue de fonctionner. Désactivez pour ne mesurer qu'en appuyant sur le bouton.",
+                "it": "Misura il segnale Bluetooth all'intervallo indicato sotto. La misurazione è una breve scansione; non si collega al letto, quindi il telecomando continua a funzionare. Disattiva per misurare solo quando premi il pulsante.",
+                "ko": "아래 간격으로 블루투스 신호를 측정합니다. 측정은 짧은 스캔이며 침대에 연결하지 않으므로 리모컨은 계속 작동합니다. 버튼을 누를 때만 측정하려면 끄세요.",
+                "nl": "Meet het Bluetooth-signaal met het interval hieronder. De meting is een korte scan; er wordt niet met het bed verbonden, dus de afstandsbediening blijft werken. Zet dit uit om alleen te meten wanneer je op de knop drukt.",
+                "pl": "Mierzy sygnał Bluetooth w odstępach podanych niżej. Pomiar to krótkie skanowanie; nie łączy się z łóżkiem, więc pilot dalej działa. Wyłącz, aby mierzyć tylko po naciśnięciu przycisku.",
+                "ru": "Измеряет сигнал Bluetooth с интервалом, указанным ниже. Измерение представляет собой короткое сканирование; подключения к кровати нет, поэтому пульт продолжает работать. Выключите, чтобы измерять только по нажатию кнопки.",
+                "sv": "Mäter Bluetooth-signalen med intervallet nedan. Mätningen är en kort skanning; den ansluter inte till sängen, så fjärrkontrollen fortsätter fungera. Stäng av för att bara mäta när du trycker på knappen."
               },
               "value": true
             },
@@ -2148,19 +2163,19 @@
                 "sv": "Mät WiFi automatiskt"
               },
               "hint": {
-                "en": "Read the WiFi signal of the ESP32 running the proxy every six hours. This is the proxy on your network, not the bed.",
-                "no": "Les WiFi-signalet til ESP32-en som kjører proxyen hver sjette time. Dette er proxyen på nettet ditt, ikke sengen.",
-                "ar": "يقرأ كل ست ساعات إشارة الواي فاي لوحدة ESP32 التي تشغّل الوسيط. المقصود هو الوسيط في شبكتك لا السرير.",
-                "da": "Læser hver sjette time WiFi-signalet for den ESP32, der kører proxyen. Det er proxyen på dit netværk, ikke sengen.",
-                "de": "Liest alle sechs Stunden das WLAN-Signal des ESP32, auf dem der Proxy läuft. Gemeint ist der Proxy in deinem Netzwerk, nicht das Bett.",
-                "es": "Lee cada seis horas la señal WiFi del ESP32 que ejecuta el proxy. Se refiere al proxy de tu red, no a la cama.",
-                "fr": "Lit toutes les six heures le signal WiFi de l'ESP32 qui fait tourner le proxy. Il s'agit du proxy sur votre réseau, pas du lit.",
-                "it": "Legge ogni sei ore il segnale WiFi dell'ESP32 su cui gira il proxy. Si tratta del proxy sulla tua rete, non del letto.",
-                "ko": "여섯 시간마다 프록시가 돌아가는 ESP32의 WiFi 신호를 읽습니다. 침대가 아니라 네트워크상의 프록시를 가리킵니다.",
-                "nl": "Lees elke zes uur het WiFi-signaal van de ESP32 waarop de proxy draait. Dit is de proxy op je netwerk, niet het bed.",
-                "pl": "Co sześć godzin odczytuje sygnał WiFi układu ESP32, na którym działa proxy. Chodzi o proxy w twojej sieci, nie o łóżko.",
-                "ru": "Каждые шесть часов считывает сигнал WiFi у ESP32, на которой работает прокси. Речь о прокси в вашей сети, а не о кровати.",
-                "sv": "Läser var sjätte timme av WiFi-signalen för den ESP32 som kör proxyn. Det gäller proxyn i ditt nätverk, inte sängen."
+                "en": "Read the WiFi signal of the ESP32 running the proxy at the interval below. This is the proxy on your network, not the bed.",
+                "no": "Les WiFi-signalet til ESP32-en som kjører proxyen med intervallet under. Dette er proxyen på nettet ditt, ikke sengen.",
+                "ar": "يقرأ بالفاصل الزمني المحدد أدناه إشارة الواي فاي لوحدة ESP32 التي تشغّل الوكيل. المقصود هو الوكيل في شبكتك لا السرير.",
+                "da": "Læser med intervallet nedenfor WiFi-signalet for den ESP32, der kører proxyen. Det er proxyen på dit netværk, ikke sengen.",
+                "de": "Liest im unten eingestellten Abstand das WLAN-Signal des ESP32, auf dem der Proxy läuft. Gemeint ist der Proxy in deinem Netzwerk, nicht das Bett.",
+                "es": "Lee con el intervalo de abajo la señal WiFi del ESP32 que ejecuta el proxy. Se refiere al proxy de tu red, no a la cama.",
+                "fr": "Lit à l'intervalle ci-dessous le signal WiFi de l'ESP32 qui fait tourner le proxy. Il s'agit du proxy sur votre réseau, pas du lit.",
+                "it": "Legge all'intervallo indicato sotto il segnale WiFi dell'ESP32 su cui gira il proxy. Si tratta del proxy sulla tua rete, non del letto.",
+                "ko": "아래 간격으로 프록시가 돌아가는 ESP32의 WiFi 신호를 읽습니다. 침대가 아니라 네트워크상의 프록시를 가리킵니다.",
+                "nl": "Lees met het interval hieronder het WiFi-signaal van de ESP32 waarop de proxy draait. Dit is de proxy op je netwerk, niet het bed.",
+                "pl": "W odstępach podanych niżej odczytuje sygnał WiFi układu ESP32, na którym działa proxy. Chodzi o proxy w twojej sieci, nie o łóżko.",
+                "ru": "С интервалом, указанным ниже считывает сигнал WiFi у ESP32, на которой работает прокси. Речь о прокси в вашей сети, а не о кровати.",
+                "sv": "Läser med intervallet nedan av WiFi-signalen för den ESP32 som kör proxyn. Det gäller proxyn i ditt nätverk, inte sängen."
               },
               "value": true
             },

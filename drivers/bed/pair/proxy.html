@@ -86,14 +86,14 @@
         untested: "Lagret uten en vellykket test. Søket finner kanskje ingenting.",
       },
       ar: {
-        title: "وسيط البلوتوث",
+        title: "وكيل البلوتوث",
         lead: "أدخل عنوان وحدة ESP32 التي تشغّل ESPHome. استخدم عنوان IP ثابتًا أو حجزًا في DHCP كي لا يتغير لاحقًا.",
         hostLabel: "العنوان",
         portLabel: "المنفذ (واجهة API الأصلية، عادة 6053)",
-        keyLabel: "مفتاح التشفير (اتركه فارغًا إذا كان الوسيط لا يستخدم مفتاحًا)",
+        keyLabel: "مفتاح التشفير (اتركه فارغًا إذا كان الوكيل لا يستخدم مفتاحًا)",
         test: "اختبر الاتصال",
         next: "احفظ وتابع",
-        testing: "جارٍ الاتصال بالوسيط…",
+        testing: "جارٍ الاتصال بالوكيل…",
         invalidHost: "أدخل عنوان IP أو اسم مضيف صالحًا.",
         invalidPort: "يجب أن يكون المنفذ بين 1 و65535.",
         invalidKey: "مفتاح التشفير 32 بايت بترميز base64، منسوخ من السطر api: encryption: key: في إعدادات ESPHome.",
@@ -338,6 +338,12 @@
     }
 
     let tested = false;
+    let warned = false;
+
+    // A test only counts for the values it was run with.
+    for (const field of [hostEl, portEl, keyEl]) {
+      field.addEventListener('input', () => { tested = false; warned = false; });
+    }
 
     testBtn.addEventListener('click', () => {
       const input = readInputs();
@@ -367,7 +373,8 @@
     });
 
     // Moving on without a green test is allowed (the proxy may be asleep), but
-    // the warning explains an empty bed list in advance.
+    // the warning explains an empty bed list in advance. It needs a second press:
+    // the next view would otherwise replace it before anyone has read it.
     nextBtn.addEventListener('click', () => {
       const input = readInputs();
       if (!input) return;
@@ -375,7 +382,7 @@
       Homey.emit('saveProxy', input, (error) => {
         nextBtn.disabled = false;
         if (error) { show(String(error.message || error), 'bad'); return; }
-        if (!tested) show(T.untested, 'bad');
+        if (!tested && !warned) { warned = true; show(T.untested, 'bad'); return; }
         Homey.showView('prepare');
       });
     });

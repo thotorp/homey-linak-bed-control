@@ -33,6 +33,34 @@ same from a browser: add the config, compile, download the **factory** binary
 and write it with [web.esphome.io](https://web.esphome.io) over USB. Every flash
 after the first one goes over WiFi on its own.
 
+## Locking the board
+
+Nothing in the config asks for a password, so anyone on the same network can control the beds
+through the board or put other firmware on it. To close it, add these to the blocks that are
+already there, with the values in `secrets.yaml`:
+
+```yaml
+api:
+  encryption:
+    key: !secret api_encryption_key       # 32 random bytes in base64
+
+ota:
+  - platform: esphome
+    encryption:                           # uses the API key above
+  - platform: web_server                  # protected by web_server: auth: below
+
+web_server:
+  auth:
+    type: digest
+    username: admin
+    password: !secret web_password
+```
+
+Enter the same encryption key in the app, below the proxy address. The app's own firmware
+updates are for the published firmware, so a board with your own build is left alone.
+
+## After flashing
+
 On an ESP32-C3 the USB port is the chip's own native USB. If the board comes up
 unresponsive after flashing, it is sitting in the ROM bootloader. A reset over
 the serial line does not always get it out, so unplug it and plug it back in.

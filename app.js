@@ -128,7 +128,8 @@ class LinakBedApp extends Homey.App {
   }
 
   resetProxy() {
-    this._firmware = null;
+    // A running update keeps its updater: the settings page follows the job there.
+    if (!this._firmware || !this._firmware.busy) this._firmware = null;
     const pending = this._destroyProxy('Proxy setting changed, disconnecting the existing client');
     // Fire-and-forget is fine here: a settings change is not urgent.
     pending.catch((error) => this.error('Disconnecting the proxy client failed', error));
@@ -200,8 +201,8 @@ class LinakBedApp extends Homey.App {
   }
 
   // The beds' Bluetooth signal as the app last saw it. No BLE happens here: these
-  // are stored values, so the call is free and does not lock the bed's own remote
-  // the way a fresh measurement would.
+  // are stored values, so the call is free, while a fresh measurement occupies the
+  // proxy for twelve seconds per bed.
   //
   // The board's own page cannot show this. The beds advertise no service UUID,
   // only the name "Bed 9062" (measured 28.12.2026), and ESPHome's ble_rssi cannot

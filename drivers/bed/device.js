@@ -167,6 +167,12 @@ class BedDevice extends Homey.Device {
   // Bluetooth number and the ready status: scanning twice for the same thing
   // would be 24 seconds to no purpose.
   async measureStatus() {
+    // A moving bed is not scanned, and that is not the same as a silent bed.
+    if (this.isMoving()) {
+      this.log('Status measurement skipped: the bed is moving');
+      return true;
+    }
+
     const entry = await this._scanForBed();
     if (entry) await this._reportSignal(entry.rssi);
     else this._trigger('linak_bed_no_answer', {});
@@ -195,7 +201,8 @@ class BedDevice extends Homey.Device {
   // If the proxy address is not set, _proxy() throws, and that is the right
   // answer here too, just silently.
   async _refreshSignal() {
-    if (this._bluetoothAutoEnabled() || this._readyAutoEnabled()) {
+    // Do not steal the socket from a movement in progress.
+    if (!this.isMoving() && (this._bluetoothAutoEnabled() || this._readyAutoEnabled())) {
       try {
         const entry = await this._scanForBed();
         if (entry && this._bluetoothAutoEnabled()) {
@@ -236,32 +243,14 @@ class BedDevice extends Homey.Device {
     return rounded;
   }
 
-  // Returns the measured RSSI, or null when the bed did not answer. No
+  // Returns the advertisement, or null when the bed did not answer. No
   // advertisement means out of range or silent: then it is more correct to
-  // leave the previous number than to invent a new one.
+  // leave the previous number than to invent a new one. The callers check that
+  // the bed is not moving: null must only ever mean silent.
   async _scanForBed() {
-    // Do not steal the socket from a movement in progress.
-    if (this.getCapabilityValue('linak_bed_connection') === 'moving') return null;
-
     const seen = await this._proxy().discover({ durationMs: SIGNAL_SCAN_MS });
     return seen.find((entry) =>
       String(entry.mac).toUpperCase() === String(this._mac).toUpperCase()) || null;
-  }
-
-  async _measureSignalOnce() {
-    const mine = await this._scanForBed();
-
-    if (!mine || !Number.isFinite(mine.rssi)) {
-      // Without this line "the bed did not answer" and "the measurement was
-      // never made" are equally silent in the log, and they mean very different
-      // things.
-      this.log(`The bed did not advertise within ${SIGNAL_SCAN_MS} ms: signal left unchanged`);
-      return null;
-    }
-
-    await this._reportSignal(mine.rssi);
-    this.log(`Signal strength updated: ${mine.rssi} dBm`);
-    return mine.rssi;
   }
 
   // When the user turns the automation on or off, it must work without a restart.
@@ -280,6 +269,7 @@ class BedDevice extends Homey.Device {
   // it a movement in progress keeps running in the proxy, which knows nothing
   // about Homey devices and would only stop at the safety limit.
   async onDeleted() {
+    this._newRun();
     this._stopSignalRefresh();
     this.homey.app.forgetBed(this._mac);
     this.log(`Bed deleted: ${this._mac} released`);
@@ -510,11 +500,27 @@ class BedDevice extends Homey.Device {
     });
   }
 
+  // Every press, Flow card and stop gets a number. A position is several
+  // movements in a row, and it must give up as soon as anything newer has
+  // happened: otherwise it carries on with the next step after a stop.
+  _newRun() {
+    this._run = (this._run || 0) + 1;
+    return this._run;
+  }
+
   // Common path for both buttons and Flow cards. Waits until the movement is
   // completely done: the Flow cards must block until "run for X seconds" has
-  // actually happened. `announce` is off when runFor is in charge: the triggers
-  // must then fire once for the whole run, not once per slice.
-  async runMotor(command, durationSeconds, { announce = true, ...extraOptions } = {}) {
+  // actually happened.
+  async runMotor(command, durationSeconds, options = {}) {
+    this._newRun();
+    await this._drive(command, durationSeconds, options);
+    return true;
+  }
+
+  // One movement. Returns why it ended, as the proxy names it. `announce` is off
+  // when runFor is in charge: the triggers must then fire once for the whole
+  // run, not once per slice.
+  async _drive(command, durationSeconds, { announce = true, ...extraOptions } = {}) {
     // The safety limit applies to ALL ways in, Flow cards too: it used to apply
     // only to the buttons, so a Flow could run longer than the limit the user
     // had set. NaN (a missing Flow argument) also falls safely into this.
@@ -547,7 +553,7 @@ class BedDevice extends Homey.Device {
         // A newer press took over. That press owns the state now: setting
         // 'idle' here would overwrite its 'moving' while the bed is moving.
         this.log(`${sentence(say(command, 'en') || command)}: replaced by a newer press`);
-        return true;
+        return 'replaced';
       }
 
       this.log(`${sentence(say(command, 'en') || command)}: ${result.repeats} writes,`
@@ -564,7 +570,7 @@ class BedDevice extends Homey.Device {
       await this._reportSignal(result.rssi);
       await this._markAvailable();
       await this._setConnection('idle');
-      return true;
+      return stopReason(result.stoppedBy);
     } catch (error) {
       this._onCommandError(error);
       await this._setConnection('error');
@@ -595,19 +601,23 @@ class BedDevice extends Homey.Device {
   //
   // The slices are an implementation detail, so the triggers fire once for the
   // whole run.
-  async runFor(command, seconds) {
+  //
+  // `run` is the number from _newRun() this movement belongs to. Returns true
+  // when the whole time was driven, and false when something newer ended it.
+  async runFor(command, seconds, run = this._newRun()) {
     const total = Math.max(0, Math.min(Number(seconds) || 0, 120));
-    if (!total) return true;
+    if (!total) return this._run === run;
 
     const limit = this.maxRunSeconds();
     const section = this.homey.app.say(command) || command;
     let announced = false;
     let done = 0;
+    let ended = 'timeout';
 
     try {
-      while (done < total) {
+      while (done < total && ended === 'timeout' && this._run === run) {
         const slice = Math.min(limit, total - done);
-        await this.runMotor(command, slice, {
+        ended = await this._drive(command, slice, {
           announce: false,
           onStarted: announced ? undefined : () => {
             announced = true;
@@ -623,8 +633,14 @@ class BedDevice extends Homey.Device {
       throw error;
     }
 
-    this._trigger('linak_bed_stopped_moving', { section, reason: this.homey.app.say('reached') });
-    return true;
+    const complete = done >= total && ended === 'timeout' && this._run === run;
+    // Replaced by a newer press: the bed is still moving, and that press reports.
+    if (ended === 'replaced') return false;
+    if (announced) {
+      const reason = complete ? 'reached' : (ended === 'timeout' ? 'stopped' : ended);
+      this._trigger('linak_bed_stopped_moving', { section, reason: this.homey.app.say(reason) });
+    }
+    return complete;
   }
 
   // Flat is the ONLY position the bed can hit exactly without reporting where
@@ -638,10 +654,13 @@ class BedDevice extends Homey.Device {
   // A position is flat plus two known run times. Without the starting point the
   // same numbers would give a different position every time.
   async goToPosition({ back = 0, leg = 0 } = {}) {
-    await this.goFlat();
-    if (back > 0) await this.runFor('backUp', back);
-    if (leg > 0) await this.runFor('legUp', leg);
-    this.log(`Position reached: back ${back} s, legs ${leg} s`);
+    const run = this._newRun();
+    const complete = await this.runFor('bothDown', this.flatSeconds(), run)
+      && await this.runFor('backUp', back, run)
+      && await this.runFor('legUp', leg, run);
+    this.log(complete
+      ? `Position reached: back ${back} s, legs ${leg} s`
+      : 'Position abandoned: stopped, or replaced by a newer press');
     return true;
   }
 
@@ -660,6 +679,8 @@ class BedDevice extends Homey.Device {
   }
 
   async stopMovement() {
+    // First, before anything can fail: no later step may start after this.
+    this._newRun();
     try {
       await this._proxy().stop(this._mac, { lingerMs: this._lingerMs() });
       await this._setConnection('idle');

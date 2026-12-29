@@ -35,6 +35,10 @@ dependency on the LINAK app.
 - **Both beds.** One device drives every paired bed in parallel.
 - **Under-bed light.** Its own device, used like any other lamp.
 - **Easy installation.** Flash the ESP32 from your browser. No ESPHome or command line.
+- **Firmware updates from Homey.** The app settings show the board's version, WiFi signal and
+  temperature, and can install a new version, go back to an earlier one, or update by itself at
+  an hour you choose, in the time zone of your Homey.
+- **Thirteen languages.** The app, its error messages and the install page follow your language.
 - **Shares an existing ESP32.** Encrypted ESPHome nodes are supported, so one that already
   serves Home Assistant can be used as it is.
 
@@ -53,6 +57,14 @@ on a computer, and works with classic ESP32, C3 and S3 boards.
 
 To build the configuration yourself, with WiFi and a fixed address baked in, see
 [ESP32 setup](docs/ESP32_SETUP.md).
+
+> [!NOTE]
+> **The board is open on your network.** The firmware from the page has no password: anyone on
+> the same network can move the beds through the board, restart it or put other firmware on it.
+> Keep it on a network you trust. If it loses its WiFi, it opens a hotspot without a password,
+> *LINAK Bed Proxy Setup*, until it is back. A shared password in public firmware would protect
+> nobody. To set your own, build the configuration yourself; see
+> [Locking the board](docs/ESP32_SETUP.md#locking-the-board).
 
 ### 2. Put the bed in pairing mode
 
@@ -98,6 +110,7 @@ is the normal case for a proxy that existed before this app.
 | Trigger | A command to the bed failed |
 | Trigger | The bed did not answer a measurement |
 | Trigger | The Bluetooth signal fell below a level |
+| Trigger | New firmware for the proxy is available, The proxy was updated |
 | Condition | The bed is / is not moving |
 | Condition | The under-bed light is / is not on |
 | Condition | The bed is / is not in an error state |
@@ -114,8 +127,8 @@ Homey Pro  ──TCP 6053──▶  ESP32-C3 (ESPHome)  ──BLE──▶  LINA
            native API          bluetooth_proxy           99fa0002 / 99fa0011
 ```
 
-The app speaks the ESPHome native API directly (plaintext protobuf, no external
-dependencies) and performs raw GATT through `bluetooth_proxy`. Homey's own
+The app speaks the ESPHome native API directly (protobuf, plaintext or encrypted, no
+external dependencies) and performs raw GATT through `bluetooth_proxy`. Homey's own
 Bluetooth radio is not used. The bed transmits at −8 dBm from under the bed
 frame, so a proxy placed nearby is what makes this reliable at all.
 

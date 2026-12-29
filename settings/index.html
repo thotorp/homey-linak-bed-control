@@ -80,11 +80,12 @@
   </div>
 
   <h2 class="section" data-i18n="bedsTitle">Beds</h2>
-  <p class="hint" data-i18n="bedsHint">The Bluetooth signal each bed had the last time the app heard it. This is not a fresh measurement: taking one holds the bed's own remote for twelve seconds.</p>
+  <p class="hint" data-i18n="bedsHint">The Bluetooth signal each bed had the last time the app heard it. A new measurement takes about twelve seconds per bed.</p>
   <div id="beds"></div>
   <div class="row">
     <button id="bedsMeasure" data-i18n="bedsMeasure">Measure now</button>
   </div>
+  <p id="bedsMeasured" class="bad"></p>
 
 
   <script type="text/javascript">
@@ -96,7 +97,7 @@
         fwConfirmBack: "Go back to version {version}? It is older than the one the board runs now.",
         fwReinstall: "Install the same version again",
         bedsTitle: "Beds",
-        bedsHint: "The Bluetooth signal each bed had the last time the app heard it. This is not a fresh measurement: taking one holds the bed's own remote for twelve seconds.",
+        bedsHint: "The Bluetooth signal each bed had the last time the app heard it. A new measurement takes about twelve seconds per bed.",
         bedsNone: "No beds have been added yet.",
         bedsNever: "not measured yet",
         fwLatest: "Newest",
@@ -171,7 +172,7 @@
         fwConfirmBack: "Gå tilbake til versjon {version}? Den er eldre enn den kortet kjører nå.",
         fwReinstall: "Installer samme versjon på nytt",
         bedsTitle: "Senger",
-        bedsHint: "Bluetooth-signalet hver seng hadde sist appen hørte den. Dette er ingen fersk måling: å ta en holder sengens egen fjernkontroll opptatt i tolv sekunder.",
+        bedsHint: "Bluetooth-signalet hver seng hadde sist appen hørte den. En ny måling tar omtrent tolv sekunder per seng.",
         bedsNone: "Ingen senger er lagt til ennå.",
         bedsNever: "ikke målt ennå",
         fwLatest: "Nyeste",
@@ -246,7 +247,7 @@
         fwConfirmBack: "العودة إلى الإصدار {version}؟ إنه أقدم من الإصدار الذي تشغّله اللوحة الآن.",
         fwReinstall: "أعد تثبيت الإصدار نفسه",
         bedsTitle: "الأسرّة",
-        bedsHint: "إشارة البلوتوث لكل سرير آخر مرة سمعه التطبيق. ليس هذا قياسًا جديدًا: القياس يشغل جهاز التحكم الخاص بالسرير اثنتي عشرة ثانية.",
+        bedsHint: "إشارة البلوتوث لكل سرير آخر مرة سمعه التطبيق. يستغرق القياس الجديد نحو اثنتي عشرة ثانية لكل سرير.",
         bedsNone: "لم تُضَف أي أسرّة بعد.",
         bedsNever: "لم يُقس بعد",
         fwLatest: "الأحدث",
@@ -261,22 +262,22 @@
         fwInstalledNow: "على اللوحة الآن",
         fwInstallThis: "تثبيت",
         fwAutoSaved: "تم الحفظ.",
-        title: "وسيط بلوتوث LINAK (ESPHome)",
+        title: "وكيل بلوتوث LINAK (ESPHome)",
         hint: "يصل هذا التطبيق إلى السرير عبر وحدة ESP32 تعمل بنظام ESPHome مع bluetooth_proxy، لا عبر بلوتوث Homey نفسه. أدخل عنوان تلك الوحدة. ضعها قرب السرير، فدون -70 dBm تصبح الوصلة غير موثوقة. استخدم عنوان IP ثابتًا كي لا يتغير.",
         hostLabel: "العنوان",
         portLabel: "المنفذ (واجهة API الأصلية، عادة 6053)",
-        keyLabel: "مفتاح التشفير (اتركه فارغًا إذا كان الوسيط لا يستخدم مفتاحًا)",
+        keyLabel: "مفتاح التشفير (اتركه فارغًا إذا كان الوكيل لا يستخدم مفتاحًا)",
         test: "اختبار الاتصال",
         save: "حفظ",
-        testing: "جارٍ الاتصال بالوسيط…",
+        testing: "جارٍ الاتصال بالوكيل…",
         saved: "تم الحفظ.",
         invalidHost: "أدخل عنوان IP أو اسم مضيف صالحًا.",
         invalidPort: "يجب أن يكون المنفذ بين 1 و65535.",
         invalidKey: "مفتاح التشفير 32 بايت بترميز base64، منسوخ من السطر api: encryption: key: في إعدادات ESPHome.",
         noProxy: "تم الاتصال، لكن bluetooth_proxy غير مفعّل على هذا الجهاز. أضف bluetooth_proxy وesp32_ble_tracker إلى إعدادات ESPHome الخاصة به.",
-        failed: "تعذّر الوصول إلى الوسيط",
+        failed: "تعذّر الوصول إلى الوكيل",
         fwTitle: "اللوحة والبرنامج الثابت",
-        fwHint: "وسيط البلوتوث هو ESP32 يشغّل ESPHome. تُقرأ حالته هنا، وإذا جرى تحميله من مثبّت الويب الخاص بهذا التطبيق فسيُعرض البرنامج الثابت المنشور. أما اللوحة التي تشغّل نسخة خاصة بك فتُترك كما هي، حتى لا يضيع شيء مما وضعته فيها.",
+        fwHint: "وكيل البلوتوث هو ESP32 يشغّل ESPHome. تُقرأ حالته هنا، وإذا جرى تحميله من مثبّت الويب الخاص بهذا التطبيق فسيُعرض البرنامج الثابت المنشور. أما اللوحة التي تشغّل نسخة خاصة بك فتُترك كما هي، حتى لا يضيع شيء مما وضعته فيها.",
         fwCheck: "افحص اللوحة",
         fwChecking: "جارٍ الاتصال باللوحة…",
         fwLooking: "جارٍ البحث عن تحديث…",
@@ -317,23 +318,23 @@
       da: {
         bedsMeasure: "Mål nu",
         bedsMeasuring: "Måler…",
-        fwConfirm: "Installer version {version} på printet nu?",
-        fwConfirmBack: "Gå tilbage til version {version}? Den er ældre end den, printet kører nu.",
+        fwConfirm: "Installer version {version} på kortet nu?",
+        fwConfirmBack: "Gå tilbage til version {version}? Den er ældre end den, kortet kører nu.",
         fwReinstall: "Installer samme version igen",
         bedsTitle: "Senge",
-        bedsHint: "Bluetooth-signalet hver seng havde, sidst appen hørte den. Det er ikke en ny måling: en måling optager sengens egen fjernbetjening i tolv sekunder.",
+        bedsHint: "Bluetooth-signalet hver seng havde, sidst appen hørte den. En ny måling tager cirka tolv sekunder pr. seng.",
         bedsNone: "Der er ikke tilføjet nogen senge endnu.",
         bedsNever: "ikke målt endnu",
         fwLatest: "Nyeste",
         fwMayClose: "Du kan lukke dette vindue. Opdateringen fortsætter.",
-        fwBefore: "Det tager et par minutter. Lad strømmen til ESP32'eren blive på. Sengen kan ikke styres imens. Wi-Fi og de øvrige indstillinger på printet bevares.",
+        fwBefore: "Det tager et par minutter. Lad strømmen til ESP32'eren blive på. Sengen kan ikke styres imens. Wi-Fi og de øvrige indstillinger på kortet bevares.",
         fwAutoTitle: "Opdatér af sig selv",
         fwAutoNo: "Fra",
         fwAutoYes: "Til",
         fwAutoAny: "Når som helst på døgnet",
         fwAutoHint: "Appen ser efter én gang i timen og installerer en ny version selv. Den installerer aldrig, mens en seng er i bevægelse, og lader en version ligge efter tre mislykkede forsøg. Klokkeslættet følger tidszonen på din Homey.",
         fwEarlierTitle: "Tidligere versioner",
-        fwInstalledNow: "på printet nu",
+        fwInstalledNow: "på kortet nu",
         fwInstallThis: "Installér",
         fwAutoSaved: "Gemt.",
         title: "LINAK Bluetooth-proxy (ESPHome)",
@@ -392,23 +393,23 @@
       de: {
         bedsMeasure: "Jetzt messen",
         bedsMeasuring: "Wird gemessen…",
-        fwConfirm: "Version {version} jetzt auf der Platine installieren?",
-        fwConfirmBack: "Zurück zu Version {version}? Sie ist älter als die, die die Platine jetzt ausführt.",
+        fwConfirm: "Version {version} jetzt auf dem Board installieren?",
+        fwConfirmBack: "Zurück zu Version {version}? Sie ist älter als die, die das Board jetzt ausführt.",
         fwReinstall: "Dieselbe Version erneut installieren",
         bedsTitle: "Betten",
-        bedsHint: "Das Bluetooth-Signal, das jedes Bett hatte, als die App es zuletzt gehört hat. Das ist keine neue Messung: eine Messung belegt die Fernbedienung des Betts zwölf Sekunden lang.",
+        bedsHint: "Das Bluetooth-Signal, das jedes Bett hatte, als die App es zuletzt gehört hat. Eine neue Messung dauert etwa zwölf Sekunden pro Bett.",
         bedsNone: "Es wurden noch keine Betten hinzugefügt.",
         bedsNever: "noch nicht gemessen",
         fwLatest: "Neueste",
         fwMayClose: "Du kannst dieses Fenster schließen. Die Aktualisierung läuft weiter.",
-        fwBefore: "Das dauert einige Minuten. Lass den ESP32 am Strom. Das Bett lässt sich währenddessen nicht steuern. WLAN und die übrigen Einstellungen auf der Platine bleiben erhalten.",
+        fwBefore: "Das dauert einige Minuten. Lass den ESP32 am Strom. Das Bett lässt sich währenddessen nicht steuern. WLAN und die übrigen Einstellungen auf dem Board bleiben erhalten.",
         fwAutoTitle: "Von selbst aktualisieren",
         fwAutoNo: "Aus",
         fwAutoYes: "Ein",
         fwAutoAny: "Zu jeder Tageszeit",
-        fwAutoHint: "Die App sieht einmal pro Stunde nach und installiert eine neue Version von selbst. Sie installiert nie, während ein Bett in Bewegung ist, und lässt eine Version nach drei Fehlversuchen liegen. Die Uhrzeit folgt der Zeitzone deiner Homey.",
+        fwAutoHint: "Die App sieht einmal pro Stunde nach und installiert eine neue Version von selbst. Sie installiert nie, während ein Bett in Bewegung ist, und lässt eine Version nach drei Fehlversuchen liegen. Die Uhrzeit folgt der Zeitzone deines Homey.",
         fwEarlierTitle: "Frühere Versionen",
-        fwInstalledNow: "jetzt auf der Platine",
+        fwInstalledNow: "jetzt auf dem Board",
         fwInstallThis: "Installieren",
         fwAutoSaved: "Gespeichert.",
         title: "LINAK-Bluetooth-Proxy (ESPHome)",
@@ -426,7 +427,7 @@
         noProxy: "Verbunden, aber auf diesem Gerät ist bluetooth_proxy nicht aktiviert. Ergänze bluetooth_proxy und esp32_ble_tracker in seiner ESPHome-Konfiguration.",
         failed: "Kein Kontakt zum Proxy",
         fwTitle: "Board und Firmware",
-        fwHint: "Der Bluetooth-Proxy ist ein ESP32 mit ESPHome. Hier wird sein Zustand gelesen, und wurde er über den Web-Installer dieser App geflasht, wird die veröffentlichte Firmware angeboten. Ein Board mit eigenem Build bleibt unberührt, damit nichts verloren geht, was Sie hineingebaut haben.",
+        fwHint: "Der Bluetooth-Proxy ist ein ESP32 mit ESPHome. Hier wird sein Zustand gelesen, und wurde er über den Web-Installer dieser App geflasht, wird die veröffentlichte Firmware angeboten. Ein Board mit eigenem Build bleibt unberührt, damit nichts verloren geht, was du hineingebaut hast.",
         fwCheck: "Board prüfen",
         fwChecking: "Board wird kontaktiert…",
         fwLooking: "Suche nach einer Aktualisierung…",
@@ -448,7 +449,7 @@
         fwRestart: "Warte darauf, dass das Board zurückkommt…",
         fwDone: "Fertig. Das Board läuft mit {version}.",
         fwFail: "Die Aktualisierung ist fehlgeschlagen",
-        err_OFFLINE: "Das Board hat nicht geantwortet. Prüfen Sie die Adresse und ob es Strom hat.",
+        err_OFFLINE: "Das Board hat nicht geantwortet. Prüfe die Adresse und ob es Strom hat.",
         err_DOWNLOAD: "Die Update-Seite war nicht erreichbar.",
         err_NOT_PUBLISHED: "Für dieses Board ist noch nichts veröffentlicht.",
         err_DAMAGED: "Die heruntergeladene Datei war nicht die, die die Seite nennt. An das Board wurde nichts gesendet.",
@@ -456,11 +457,11 @@
         err_OTA_CONNECT: "Auf dem Update-Port hat nichts geantwortet. Das Board läuft womöglich mit einer Firmware ohne OTA.",
         err_OTA_LOST: "Die Verbindung ging beim Senden verloren. Das Board behält seine bisherige Firmware.",
         err_OTA_REFUSED: "Das Board hat das Image abgelehnt.",
-        err_OTA_UNCERTAIN: "Die Verbindung ging direkt nach dem letzten Byte verloren. Das Board hat das Image möglicherweise übernommen, prüfen Sie es vor einem neuen Versuch.",
-        err_NOT_BACK: "Das Board ist nicht zurückgekommen. Geben Sie ihm eine Minute und prüfen Sie es dann.",
+        err_OTA_UNCERTAIN: "Die Verbindung ging direkt nach dem letzten Byte verloren. Das Board hat das Image möglicherweise übernommen, prüfe es vor einem neuen Versuch.",
+        err_NOT_BACK: "Das Board ist nicht zurückgekommen. Gib ihm eine Minute und prüfe es dann.",
         err_NOT_UPDATED: "Das Board kam mit der Version zurück, die es schon hatte.",
-        err_BUSY: "Ein Bett bewegt sich gerade. Versuchen Sie es erneut, wenn es stillsteht.",
-        err_NOT_LOOKED: "Prüfen Sie zuerst das Board.",
+        err_BUSY: "Ein Bett bewegt sich gerade. Versuche es erneut, wenn es stillsteht.",
+        err_NOT_LOOKED: "Prüfe zuerst das Board.",
         err_NOT_NEWER: "Es gibt keine neuere Version.",
         err_OTHER: "Etwas ist schiefgelaufen.",
       },
@@ -471,7 +472,7 @@
         fwConfirmBack: "¿Volver a la versión {version}? Es más antigua que la que ejecuta la placa ahora.",
         fwReinstall: "Instalar de nuevo la misma versión",
         bedsTitle: "Camas",
-        bedsHint: "La señal Bluetooth que tenía cada cama la última vez que la aplicación la oyó. No es una medición nueva: hacerla ocupa el mando de la cama durante doce segundos.",
+        bedsHint: "La señal Bluetooth que tenía cada cama la última vez que la aplicación la oyó. Una medición nueva tarda unos doce segundos por cama.",
         bedsNone: "Aún no se ha añadido ninguna cama.",
         bedsNever: "aún sin medir",
         fwLatest: "La más reciente",
@@ -546,7 +547,7 @@
         fwConfirmBack: "Revenir à la version {version} ? Elle est plus ancienne que celle que la carte exécute actuellement.",
         fwReinstall: "Réinstaller la même version",
         bedsTitle: "Lits",
-        bedsHint: "Le signal Bluetooth de chaque lit lors de la dernière fois que l’application l’a entendu. Ce n’est pas une nouvelle mesure : en faire une occupe la télécommande du lit pendant douze secondes.",
+        bedsHint: "Le signal Bluetooth de chaque lit lors de la dernière fois que l’application l’a entendu. Une nouvelle mesure prend environ douze secondes par lit.",
         bedsNone: "Aucun lit n’a encore été ajouté.",
         bedsNever: "pas encore mesuré",
         fwLatest: "La plus récente",
@@ -621,7 +622,7 @@
         fwConfirmBack: "Tornare alla versione {version}? È più vecchia di quella che la scheda esegue ora.",
         fwReinstall: "Installa di nuovo la stessa versione",
         bedsTitle: "Letti",
-        bedsHint: "Il segnale Bluetooth di ogni letto l’ultima volta che l’app lo ha sentito. Non è una misura nuova: farne una occupa il telecomando del letto per dodici secondi.",
+        bedsHint: "Il segnale Bluetooth di ogni letto l’ultima volta che l’app lo ha sentito. Una nuova misura richiede circa dodici secondi per letto.",
         bedsNone: "Non è stato ancora aggiunto nessun letto.",
         bedsNever: "non ancora misurato",
         fwLatest: "La più recente",
@@ -631,7 +632,7 @@
         fwAutoNo: "Spento",
         fwAutoYes: "Acceso",
         fwAutoAny: "A qualsiasi ora del giorno",
-        fwAutoHint: "L'app controlla una volta all'ora e installa da sola una nuova versione. Non installa mai mentre un letto è in movimento, e lascia stare una versione dopo tre tentativi falliti. L'ora segue il fuso orario della tua Homey.",
+        fwAutoHint: "L'app controlla una volta all'ora e installa da sola una nuova versione. Non installa mai mentre un letto è in movimento, e lascia stare una versione dopo tre tentativi falliti. L'ora segue il fuso orario del tuo Homey.",
         fwEarlierTitle: "Versioni precedenti",
         fwInstalledNow: "ora sulla scheda",
         fwInstallThis: "Installa",
@@ -696,7 +697,7 @@
         fwConfirmBack: "버전 {version}(으)로 되돌릴까요? 보드가 지금 실행 중인 것보다 오래된 버전입니다.",
         fwReinstall: "같은 버전 다시 설치",
         bedsTitle: "침대",
-        bedsHint: "앱이 마지막으로 감지했을 때 각 침대의 블루투스 신호입니다. 새로 측정한 값이 아닙니다. 측정하면 침대 리모콘이 12초 동안 점유됩니다.",
+        bedsHint: "앱이 마지막으로 감지했을 때 각 침대의 블루투스 신호입니다. 새로 측정하면 침대당 약 12초가 걸립니다.",
         bedsNone: "아직 추가된 침대가 없습니다.",
         bedsNever: "아직 측정되지 않음",
         fwLatest: "최신",
@@ -767,23 +768,23 @@
       nl: {
         bedsMeasure: "Nu meten",
         bedsMeasuring: "Bezig met meten…",
-        fwConfirm: "Versie {version} nu op het bord installeren?",
-        fwConfirmBack: "Terug naar versie {version}? Die is ouder dan de versie die het bord nu draait.",
+        fwConfirm: "Versie {version} nu op het board installeren?",
+        fwConfirmBack: "Terug naar versie {version}? Die is ouder dan de versie die het board nu draait.",
         fwReinstall: "Dezelfde versie opnieuw installeren",
         bedsTitle: "Bedden",
-        bedsHint: "Het bluetooth-signaal dat elk bed had toen de app het voor het laatst hoorde. Dit is geen nieuwe meting: een meting bezet de afstandsbediening van het bed twaalf seconden lang.",
+        bedsHint: "Het bluetooth-signaal dat elk bed had toen de app het voor het laatst hoorde. Een nieuwe meting duurt ongeveer twaalf seconden per bed.",
         bedsNone: "Er zijn nog geen bedden toegevoegd.",
         bedsNever: "nog niet gemeten",
         fwLatest: "Nieuwste",
         fwMayClose: "Je kunt dit venster sluiten. De update gaat door.",
-        fwBefore: "Dit duurt een paar minuten. Laat de ESP32 aan de stroom. Het bed kan ondertussen niet worden bediend. Wi-Fi en de overige instellingen op het bord blijven behouden.",
+        fwBefore: "Dit duurt een paar minuten. Laat de ESP32 aan de stroom. Het bed kan ondertussen niet worden bediend. Wi-Fi en de overige instellingen op het board blijven behouden.",
         fwAutoTitle: "Zelf bijwerken",
         fwAutoNo: "Uit",
         fwAutoYes: "Aan",
         fwAutoAny: "Op elk moment van de dag",
         fwAutoHint: "De app kijkt één keer per uur en installeert zelf een nieuwe versie. Hij installeert nooit terwijl een bed beweegt, en laat een versie liggen na drie mislukte pogingen. Het tijdstip volgt de tijdzone van je Homey.",
         fwEarlierTitle: "Eerdere versies",
-        fwInstalledNow: "nu op het bord",
+        fwInstalledNow: "nu op het board",
         fwInstallThis: "Installeren",
         fwAutoSaved: "Opgeslagen.",
         title: "LINAK Bluetooth-proxy (ESPHome)",
@@ -846,7 +847,7 @@
         fwConfirmBack: "Wrócić do wersji {version}? Jest starsza niż ta, którą płytka ma teraz.",
         fwReinstall: "Zainstaluj ponownie tę samą wersję",
         bedsTitle: "Łóżka",
-        bedsHint: "Sygnał Bluetooth każdego łóżka z chwili, gdy aplikacja słyszała je ostatnio. To nie jest nowy pomiar: pomiar zajmuje pilota łóżka na dwanaście sekund.",
+        bedsHint: "Sygnał Bluetooth każdego łóżka z chwili, gdy aplikacja słyszała je ostatnio. Nowy pomiar trwa około dwunastu sekund na łóżko.",
         bedsNone: "Nie dodano jeszcze żadnego łóżka.",
         bedsNever: "jeszcze niezmierzone",
         fwLatest: "Najnowsza",
@@ -921,7 +922,7 @@
         fwConfirmBack: "Вернуться к версии {version}? Она старше той, что плата выполняет сейчас.",
         fwReinstall: "Установить ту же версию заново",
         bedsTitle: "Кровати",
-        bedsHint: "Сигнал Bluetooth каждой кровати на момент, когда приложение слышало её в последний раз. Это не новое измерение: оно занимает пульт кровати на двенадцать секунд.",
+        bedsHint: "Сигнал Bluetooth каждой кровати на момент, когда приложение слышало её в последний раз. Новое измерение занимает около двенадцати секунд на кровать.",
         bedsNone: "Кровати ещё не добавлены.",
         bedsNever: "ещё не измерено",
         fwLatest: "Новейшая",
@@ -996,7 +997,7 @@
         fwConfirmBack: "Gå tillbaka till version {version}? Den är äldre än den kortet kör nu.",
         fwReinstall: "Installera samma version igen",
         bedsTitle: "Sängar",
-        bedsHint: "Bluetooth-signalen varje säng hade senast appen hörde den. Det här är ingen ny mätning: en mätning upptar sängens egen fjärrkontroll i tolv sekunder.",
+        bedsHint: "Bluetooth-signalen varje säng hade senast appen hörde den. En ny mätning tar ungefär tolv sekunder per säng.",
         bedsNone: "Inga sängar har lagts till än.",
         bedsNever: "inte mätt än",
         fwLatest: "Nyaste",
@@ -1147,6 +1148,7 @@
       // the app answers immediately and the page watches the timestamps instead
       // of holding a request open past Homey's own limit.
       const measureEl = document.getElementById('bedsMeasure');
+      const measuredEl = document.getElementById('bedsMeasured');
 
       measureEl.addEventListener('click', function () {
         measureEl.disabled = true;
@@ -1156,13 +1158,16 @@
           const was = {};
           before.forEach(function (bed) { was[bed.mac] = bed.at || 0; });
 
-          const done = function () {
+          const done = function (problem) {
             measureEl.disabled = false;
             measureEl.textContent = T.bedsMeasure;
+            measuredEl.textContent = problem || '';
           };
+          measuredEl.textContent = '';
 
           Homey.api('POST', '/measureBeds', null, function (err, res) {
-            if (err || !res || !res.ok) { done(); return; }
+            if (err || !res || !res.ok) { done(err ? (err.message || String(err)) : errorText(res)); return; }
+            if (!res.beds) { done(); return; }
 
             // Twenty seconds per bed (twelve for the scan, up to eight for the
             // WiFi reading in the same queue) and ten to spare. Stops as soon as
@@ -1170,13 +1175,14 @@
             let left = Math.ceil((res.beds * 20 + 10) / 2);
             const timer = setInterval(function () {
               renderBeds(function (now) {
-                const fresh = now.length > 0 && now.every(function (bed) {
-                  return (bed.at || 0) > (was[bed.mac] || 0);
+                const silent = now.filter(function (bed) {
+                  return (bed.at || 0) <= (was[bed.mac] || 0);
                 });
-                if (fresh || (left -= 1) <= 0) {
-                  clearInterval(timer);
-                  done();
-                }
+                left -= 1;
+                if (!measureEl.disabled || ((silent.length || !now.length) && left > 0)) return;
+                clearInterval(timer);
+                if (!now.length || silent.length === now.length) done(res.nothing);
+                else done(silent.map(function (bed) { return bed.name + ': ' + res.silent; }).join(' '));
               });
             }, 2000);
           });
@@ -1271,7 +1277,8 @@
       // The error codes come from the app, the text lives here. A code without
       // text falls back to the generic one, never to a raw code word.
       function errorText(res) {
-        return (res && (T['err_' + res.code] || res.text)) || T.err_OTHER;
+        if (!res) return T.err_OTHER;
+        return (res.code !== 'OTHER' && T['err_' + res.code]) || res.text || T.err_OTHER;
       }
 
       function fwShow(html, cls) {
@@ -1327,38 +1334,42 @@
         return '<p class="verdict">' + esc(message) + '</p>';
       }
 
-      checkEl.addEventListener('click', function () {
+      checkEl.addEventListener('click', function () { lookUp(''); });
+
+      // `outcome` is what an update that just finished has to say. It stays on
+      // screen, above a table and a version list that are read from the board again.
+      function lookUp(outcome) {
         checkEl.disabled = true;
         installEl.style.display = 'none';
         head = '';
         showBar(null);
         beforeEl.style.display = 'none';
-        fwShow(esc(T.fwChecking), '');
+        fwShow(outcome + esc(T.fwChecking), '');
         Homey.api('GET', '/proxyDiagnostics', null, function (err, diag) {
           if (err || !diag || !diag.ok) {
             checkEl.disabled = false;
-            fwShow('<p class="bad">' + esc(err ? (err.message || err) : errorText(diag)) + '</p>', '');
+            fwShow(outcome + '<p class="bad">' + esc(err ? (err.message || err) : errorText(diag)) + '</p>', '');
             return;
           }
           head = renderDiag(diag);
-          fwShow(head + '<p class="hint">' + esc(T.fwLooking) + '</p>', '');
+          fwShow(outcome + head + '<p class="hint">' + esc(T.fwLooking) + '</p>', '');
           Homey.api('GET', '/firmwareLook', null, function (err2, res) {
             checkEl.disabled = false;
             if (err2 || !res || !res.ok) {
               renderAuto(null);
               renderVersions(null);
-              fwShow(head + '<p class="bad">' + esc(err2 ? (err2.message || err2) : errorText(res)) + '</p>', '');
+              fwShow(outcome + head + '<p class="bad">' + esc(err2 ? (err2.message || err2) : errorText(res)) + '</p>', '');
               return;
             }
             lastFound = res.found || null;
             head = renderDiag(diag, res.found);
-            fwShow(head + renderFound(res.found), '');
+            fwShow(outcome + head + renderFound(res.found), '');
             renderAuto(res.auto);
             renderVersions(res.found);
             beforeEl.style.display = (res.found && res.found.state === 'newer') ? '' : 'none';
           });
         });
-      });
+      }
 
       const autoEl = document.getElementById('fwAuto');
       const autoOnEl = document.getElementById('fwAutoOn');
@@ -1513,25 +1524,38 @@
       // settings halfway, the update carries on.
       function followJob() {
         if (poller) clearInterval(poller);
+        const finished = function () {
+          showBar(null);
+          clearInterval(poller);
+          poller = null;
+          installEl.disabled = false;
+          checkEl.disabled = false;
+        };
+        let missing = 0;
         poller = setInterval(function () {
           Homey.api('GET', '/firmwareStatus', null, function (err, res) {
-            if (err || !res || !res.ok || !res.job) return;
+            if (!poller) return;
+            if (err || !res || !res.ok || !res.job) {
+              // The app was restarted and the job is gone, or it no longer answers.
+              // Half a minute of that, and the page stops waiting.
+              missing += 1;
+              if (missing < 15) return;
+              finished();
+              fwShow(head + '<p class="bad">' + esc(T.err_NOT_BACK) + '</p>', '');
+              return;
+            }
+            missing = 0;
             const job = res.job;
-            const fase = { download: 'fwDownload', send: 'fwSend', restart: 'fwRestart' }[job.phase];
-            if (fase) {
+            const phase = { download: 'fwDownload', send: 'fwSend', restart: 'fwRestart' }[job.phase];
+            if (phase) {
               showBar(job.percent || 0);
-              fwShow(head + '<p class="verdict">' + esc(T[fase]) + ' '
+              fwShow(head + '<p class="verdict">' + esc(T[phase]) + ' '
                 + Math.round((job.percent || 0) * 100) + ' %</p>', '');
               return;
             }
-            showBar(null);
-            clearInterval(poller);
-            poller = null;
-            installEl.disabled = false;
-            checkEl.disabled = false;
+            finished();
             if (job.phase === 'done') {
-              installEl.style.display = 'none';
-              fwShow(head + '<p class="verdict ok">' + esc(fill(T.fwDone, { version: job.version })) + '</p>', '');
+              lookUp('<p class="verdict ok">' + esc(fill(T.fwDone, { version: job.version })) + '</p>');
             } else {
               fwShow(head + '<p class="bad">' + esc(T.fwFail) + ': ' + esc(errorText(job)) + '</p>', '');
             }

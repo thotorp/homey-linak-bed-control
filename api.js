@@ -30,7 +30,13 @@ module.exports = {
 
   // Starts a measurement on every bed and answers at once; see app.js.
   async measureBeds({ homey }) {
-    return { ok: true, beds: homey.app.measureBeds() };
+    return {
+      ok: true,
+      beds: homey.app.measureBeds(),
+      // What the page shows if the answer never lands.
+      silent: homey.app.say('bedSilent'),
+      nothing: homey.app.say('nothingAnswered'),
+    };
   },
 
   // Used by the settings page to confirm the address before it is saved. The test
