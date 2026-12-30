@@ -11,6 +11,9 @@
 // new build of it differs (the cache of the build is gone, say), the published images are
 // used. And a version that lacks a chip the page has firmware for is not published.
 //
+// A version named in withdrawn.json, with the reason, is left behind: nobody should be
+// able to go back to it.
+//
 // Usage: node keep-versions.mjs <site/firmware> <https://.../firmware/> [how many]
 
 import { createHash } from 'node:crypto';
@@ -38,7 +41,7 @@ function check(file, body, md5) {
   if (found !== md5) throw new Error(`${file}: checksum ${found}, the manifest says ${md5}`);
 }
 
-export async function keepVersions({ dir, page, keep = 3, get }) {
+export async function keepVersions({ dir, page, keep = 3, get, withdrawn = [] }) {
   const must = async (url) => {
     const body = await get(url);
     if (!body) throw new Error(`${url} is not there`);
@@ -82,13 +85,14 @@ export async function keepVersions({ dir, page, keep = 3, get }) {
   const lost = (published ? published.builds : []).map(({ chipFamily }) => chipFamily).filter((chip) => !chips.includes(chip));
   if (lost.length) throw new Error(`no build for ${lost.join(', ')}, which the page has now`);
   if (!isVersion(current.version)) throw new Error(`"${current.version}" is not a version`);
+  if (withdrawn.includes(current.version)) throw new Error(`${current.version} is withdrawn`);
   write(current, (file) => readFileSync(join(dir, file)));
 
   const onlineBody = await get(`${page}versions.json`);
   const online = onlineBody ? JSON.parse(onlineBody.toString('utf8')).versions.filter(isVersion) : [];
   // Later than the current one: withdrawn on purpose, by publishing an older version again.
   const earlier = online
-    .filter((version) => newestFirst(current.version, version) < 0)
+    .filter((version) => newestFirst(current.version, version) < 0 && !withdrawn.includes(version))
     .sort(newestFirst)
     .slice(0, keep - 1);
   for (const version of earlier) {
@@ -116,6 +120,7 @@ async function fetchBody(url) {
 
 if (process.argv[1] && process.argv[1].endsWith('keep-versions.mjs')) {
   const [dir, page, keep] = process.argv.slice(2);
-  const versions = await keepVersions({ dir, page, keep: Number(keep) || 3, get: fetchBody });
+  const withdrawn = Object.keys(JSON.parse(readFileSync(new URL('./withdrawn.json', import.meta.url), 'utf8')));
+  const versions = await keepVersions({ dir, page, keep: Number(keep) || 3, get: fetchBody, withdrawn });
   console.log(`Versions on the page: ${versions.join(', ')}`);
 }
