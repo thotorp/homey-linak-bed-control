@@ -58,9 +58,8 @@ const DEFAULT_FLAT_SECONDS = 30;
 // — det er bare BLE-tilkobling som gjør det — så dette koster ingenting annet
 // enn noen sekunder med annonseringer.
 const DEFAULT_SIGNAL_INTERVAL_MINUTES = 6 * 60;
-// 12 sekunder, ikke 8. Paringen bruker 12, og det er den lengden som er bevist
-// å finne begge sengene her — den svakeste ligger på -87 dBm og rakk ikke å
-// annonsere innenfor 8 sekunder.
+// 12 seconds, not 8. Pairing uses 12, and that is the length proven to find
+// beds with a weak signal: some do not advertise within 8 seconds.
 const SIGNAL_SCAN_MS = 12000;
 const SIGNAL_FIRST_DELAY_MS = 90 * 1000;
 

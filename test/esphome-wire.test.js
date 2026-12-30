@@ -73,7 +73,7 @@ test('ramming: en stor nyttelast delt i to biter tolkes riktig', () => {
 // feil som ser ut som maskinvareproblemer. Derfor testes de eksplisitt.
 
 test('varint går rundtur for hele verdiområdet vi bruker', () => {
-  const values = [0n, 1n, 127n, 128n, 300n, 65535n, 2n ** 31n, 0xD7CCF2D78A4En];
+  const values = [0n, 1n, 127n, 128n, 300n, 65535n, 2n ** 31n, 0xC0005E005301n];
   for (const value of values) {
     const encoded = encodeVarint(value);
     const decoded = decodeVarint(encoded, 0);
@@ -83,8 +83,8 @@ test('varint går rundtur for hele verdiområdet vi bruker', () => {
 });
 
 test('varint: 48-bits BLE-adresse overlever uten presisjonstap', () => {
-  // Adressen til Bed 5406. Number ville mistet presisjon over 2^53.
-  const address = 0xD7CCF2D78A4En;
+  // Adressen til Bed 1234. Number ville mistet presisjon over 2^53.
+  const address = 0xC0005E005301n;
   assert.equal(decodeVarint(encodeVarint(address), 0).value, address);
 });
 
@@ -158,12 +158,12 @@ test('parseAdvertisementData leser navn, 16-bits og 128-bits tjenester', () => {
   const uuid128le = Buffer.from('8af715029c00498a2410a338010 0fa99'.replace(/ /g, ''), 'hex').reverse();
   const ad = Buffer.concat([
     Buffer.from([0x02, 0x01, 0x04]),                       // Flags: BR/EDR ikke støttet
-    Buffer.from([0x09, 0x09]), Buffer.from('Bed 5406'),    // Fullt navn
+    Buffer.from([0x09, 0x09]), Buffer.from('Bed 1234'),    // Fullt navn
     Buffer.from([0x03, 0x03, 0x0f, 0x18]),                 // 16-bit tjeneste 0x180f
     Buffer.concat([Buffer.from([0x11, 0x07]), Buffer.from(uuid128le).reverse()]),  // 128-bit
   ]);
   const parsed = parseAdvertisementData(ad);
-  assert.equal(parsed.localName, 'Bed 5406');
+  assert.equal(parsed.localName, 'Bed 1234');
   // 16-bits utvides med Bluetooth Base UUID slik Homey oppgir dem.
   assert.ok(parsed.serviceUuids.includes('0000180f00001000800000805f9b34fb'));
   assert.equal(parsed.serviceUuids.length, 2);
@@ -179,8 +179,8 @@ test('parseAdvertisementData tåler søppel uten å kaste', () => {
 // lesing, 78/79/84 for notify) og feltnumrene er hentet fra ESPHome sin egen
 // api_pb2, og en stille forveksling her ville gitt et abonnement som later som
 // det står mens ingenting kommer fram.
-const ADDRESS = 0xD7CCF2D78A4En;
-const MAC = 'D7:CC:F2:D7:8A:4E';
+const ADDRESS = 0xC0005E005301n;
+const MAC = 'C0:00:5E:00:53:01';
 
 // Plukker nyttelasten ut av en ramme klienten har skrevet til socketen.
 function unframe(buf) {

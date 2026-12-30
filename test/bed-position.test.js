@@ -12,14 +12,13 @@ const {
   resolveHandles,
 } = require('../lib/linak-bed-protocol');
 
-// Stillingsavlesning kan ikke prøves mot maskinvaren her: ingen av boksene i
-// huset har 99fa0020. Alle tallene under er derfor hentet fra en ekte logg fra
-// en TD5 Advanced (TwinDrive TDA, s.w. 1.22), 2026-10-25, og testene er det
-// eneste som holder parsingen ærlig.
+// Position reading needs a box that has 99fa0020. The numbers below are examples
+// from a TD5 Advanced box (TwinDrive TDA, s.w. 1.22), and these tests are what
+// keeps the parsing honest.
 
-const MAC = 'EC:F3:6F:4C:ED:5C';
+const MAC = 'C0:00:5E:00:53:03';
 
-// Tjenestetreet slik den boksen svarte. Forkortet til det som betyr noe.
+// The service tree of such a box, shortened to what matters.
 const SERVICES_WITH_POSITION = [
   {
     uuid: '99fa0001338a10248a49009c0215f78a',
@@ -39,7 +38,7 @@ const SERVICES_WITH_POSITION = [
   },
 ];
 
-// Boksene her hjemme: kommando og status, ingen posisjonstjeneste.
+// A box without the position service: command and status only.
 const SERVICES_WITHOUT_POSITION = [SERVICES_WITH_POSITION[0]];
 
 test('resolveHandles finner posisjonskarakteristikkene når tjenesten finnes', () => {
@@ -85,7 +84,7 @@ test('parsePosition avviser det som ikke er en stilling', () => {
 });
 
 test('positionAngle regner om med motorens egen skala', () => {
-  // De to avlesningene fra loggen, med fasiten integrasjonen viste.
+  // Two example readings with the angles they should give.
   assert.equal(positionAngle('back', 199), 16.5);
   assert.equal(positionAngle('legs', 51), 4.2);
   assert.equal(positionAngle('back', 0), 0);
@@ -119,7 +118,7 @@ class FakeClient extends EventEmitter {
   _acquireAdvertisements() { this._note('advAcquire'); }
   _releaseAdvertisements() { this._note('advRelease'); }
   async scan() { this._note('scan'); return []; }
-  async waitForDevice() { return { rssi: -87, addressType: 1 }; }
+  async waitForDevice() { return { rssi: -70, addressType: 1 }; }
   async bleConnect(mac, options) { this._note('bleConnect', mac, options); return { mtu: 23 }; }
   async blePair(mac) { this._note('blePair', mac); }
   bleDisconnect(mac) { this._note('bleDisconnect', mac); }

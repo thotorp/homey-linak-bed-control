@@ -24,8 +24,8 @@ test('ingen vert er satt før brukeren oppgir en', () => {
 });
 
 test('appinnstillinger overstyrer fallbacken', () => {
-  const config = resolveProxyConfig(settingsFrom({ proxyHost: '192.168.10.99', proxyPort: 6054 }));
-  assert.equal(config.host, '192.168.10.99');
+  const config = resolveProxyConfig(settingsFrom({ proxyHost: '192.0.2.99', proxyPort: 6054 }));
+  assert.equal(config.host, '192.0.2.99');
   assert.equal(config.port, 6054);
   assert.equal(config.source, 'settings');
 });
@@ -56,7 +56,7 @@ test('resolveProxyConfig tåler å bli kalt uten innstillinger', () => {
 
 test('validatorene er strenge om formatet', () => {
   assert.ok(isValidHost('esphome.local'));
-  assert.ok(isValidHost('192.168.10.14'));
+  assert.ok(isValidHost('192.0.2.14'));
   assert.ok(!isValidHost('a'.repeat(254)));
   assert.ok(isValidPort(6053));
   assert.ok(!isValidPort(70000));

@@ -36,7 +36,7 @@ function responder(psk, clientHello = EMPTY) {
 
   return {
     // Serveren svarer først med navn og MAC.
-    hello(name = 'linak-bed-proxy', mac = 'E8:3D:C1:83:E7:E4') {
+    hello(name = 'linak-bed-proxy', mac = '00:00:5E:00:53:10') {
       return frame(Buffer.concat([
         Buffer.from([0x01]),
         Buffer.from(name, 'utf8'), Buffer.from([0x00]),
@@ -88,7 +88,7 @@ test('håndtrykket fullfører og setter opp begge retninger', () => {
   const { session } = handshake();
   assert.equal(session.isReady, true);
   assert.equal(session.serverName, 'linak-bed-proxy');
-  assert.equal(session.serverMac, 'E8:3D:C1:83:E7:E4');
+  assert.equal(session.serverMac, '00:00:5E:00:53:10');
 });
 
 test('melding fra appen leses riktig av den andre siden', () => {
@@ -249,7 +249,7 @@ function fakeProxy(key, { name = 'linak-bed-proxy' } = {}) {
           ]));
         } else if (type === 9) {
           reply(10, Buffer.concat([
-            stringField(2, name), stringField(3, 'E8:3D:C1:83:E7:E4'),
+            stringField(2, name), stringField(3, '00:00:5E:00:53:10'),
             stringField(4, '2026.9.1'), stringField(6, 'esp32c3'),
             varintField(15, 1),
           ]));
@@ -279,7 +279,7 @@ test('klienten kobler til en kryptert proxy og snakker med den', async () => {
     assert.equal(client.isConnected, true);
 
     const info = await client.deviceInfo(5000);
-    assert.equal(info.macAddress, 'E8:3D:C1:83:E7:E4');
+    assert.equal(info.macAddress, '00:00:5E:00:53:10');
     assert.equal(info.model, 'esp32c3');
     assert.equal(info.bluetoothProxyFeatureFlags, 1);
   } finally {

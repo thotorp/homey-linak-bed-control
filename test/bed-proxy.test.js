@@ -9,7 +9,7 @@ const { BedProxy } = require('../lib/bed-proxy');
 // Kø-, billett- og dvele-logikken er der samtlige driftsfeil i appens historie
 // har bodd. Fake-klienten lar oss teste den uten seng og uten proxy.
 
-const MAC = 'D7:CC:F2:D7:8A:4E';
+const MAC = 'C0:00:5E:00:53:01';
 const HANDLES = { commandHandle: 16, statusHandle: 18, statusCccdHandle: 19, dpgHandle: 22 };
 
 class FakeClient extends EventEmitter {
@@ -171,7 +171,7 @@ test('lys under bevegelse går i side-kanalen, ikke i kø bak den', async () => 
 });
 
 test('annonseringsabonnementet følger BLE-økten, og slippes ETTER frakobling', async () => {
-  // Bevist mot maskinvare 2026-08-14: uten aktivt abonnement river ESPHome
+  // Bevist mot maskinvare: uten aktivt abonnement river ESPHome
   // tilkoblingsforsøket umiddelbart. Og slippes abonnementet FØR frakobling,
   // river det linken. Begge invariantene låses her.
   const { proxy, client } = makeProxy();
@@ -227,7 +227,7 @@ test('ATT 5 bonder på nytt og skriver om — den skrivingen ble avvist, ikke ut
 });
 
 test('to senger er isolert: kommandoer krysser ikke, og den ene avbryter ikke den andre', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy, client } = makeProxy();
 
   const a = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 0.4 });
@@ -247,7 +247,7 @@ test('to senger er isolert: kommandoer krysser ikke, og den ene avbryter ikke de
 });
 
 test('stopp på én seng rører ikke den andre', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy } = makeProxy();
 
   const a = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 });
@@ -260,7 +260,7 @@ test('stopp på én seng rører ikke den andre', async () => {
 });
 
 test('to samtidige kommandoer gir ÉN TCP-oppkobling, ikke to', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy, client, createdCount } = makeProxy();
 
   // Begge treffer _ensureClient før den første er ferdig — dette er racen som
@@ -308,7 +308,7 @@ test('ATT 1 forkaster de lagrede handles og replayer ikke kommandoen', async () 
 });
 
 test('handles fra én seng brukes aldri på en annen', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy, client } = makeProxy();
 
   // Seng A har lagrede handles på 16. Seng B oppdager sine egne, som ligger
@@ -415,7 +415,7 @@ test('et trykk som kommer ETTER sletting starter ikke bevegelsen på nytt', asyn
 });
 
 test('sletting av seng A rører ikke seng B', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy, client } = makeProxy();
 
   const a = proxy.sendCommand(MAC, 'legUp', { ...OPTS, durationSeconds: 5 });
@@ -434,7 +434,7 @@ test('sletting av seng A rører ikke seng B', async () => {
 });
 
 test('sletting av en seng som står stille rører ikke den andre', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy } = makeProxy();
   const b = proxy.sendCommand(OTHER, 'legUp', { ...OPTS, durationSeconds: 0.4 });
   proxy.forget(MAC);                       // A har aldri gjort noe
@@ -517,7 +517,7 @@ test('forgetBond legger ned økten først, så fjerner bindingen', async () => {
 });
 
 test('forgetBond rører ikke den andre sengen', async () => {
-  const OTHER = 'F9:A0:BE:5F:BF:A6';
+  const OTHER = 'C0:00:5E:00:53:02';
   const { proxy, client } = makeProxy();
   await proxy.sendCommand(OTHER, 'lightOn', { ...OPTS, lingerMs: 5000 });
 

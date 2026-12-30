@@ -15,7 +15,7 @@
 // LAGRE-kodene prøves IKKE. De ville overskrevet det brukeren har lagret med
 // håndkontrollen, og det er ikke vårt å røre. Hent-kodene endrer ingenting.
 //
-//   node tools/try-memory.js --host 192.168.10.14 --mac D7:CC:F2:D7:8A:4E
+//   node tools/try-memory.js --host <proxy ip> --mac <AA:BB:CC:DD:EE:FF>
 //
 // Sengen forteller selv hvilken kode som prøves, ved å blinke med
 // undersengslyset: ett blink før kode 1, to før kode 2, og så videre. Da kan

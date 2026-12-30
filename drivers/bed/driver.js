@@ -54,7 +54,7 @@ class BedDriver extends Homey.Driver {
     // «Jeg ser ikke sengen min»: vis ALT proxyen hører, ikke bare det som
     // matcher gjenkjenningen.
     //
-    // Navnemønsteret «Bed 5406» er bekreftet på TD5, men vi vet ikke at alle
+    // Navnemønsteret «Bed 1234» er bekreftet på TD5, men vi vet ikke at alle
     // LINAK-bokser annonserer slik, og en seng som ikke matcher er i dag
     // usynlig selv om den ville virket. Dette ble trygt først da paringen fikk
     // en ekte tilkoblingsprøve: velger brukeren noe som ikke er en LINAK-seng,

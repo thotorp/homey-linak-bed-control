@@ -1,13 +1,12 @@
 # Board: Generic ESP32-C3 Board (Generic)
 # Sett DHCP-reservasjon eller manual_ip på kortets MAC.
 #
-# BLE-proxy nr. 2, plassert ved sengene. Samme arkitektur som
-# geberit-aquaclean-proxy: Homey-appen snakker ESPHome native API på 6053 og
-# gjør rå GATT gjennom bluetooth_proxy.
+# BLE proxy, placed by the beds. The Homey app speaks the ESPHome native API on
+# 6053 and does raw GATT through bluetooth_proxy.
 #
-# C3-spesifikke hensyn arvet fra Geberit-oppsettet: én RISC-V-kjerne deles
-# mellom WiFi og BLE, 400 KB SRAM. Derfor esp-idf, BLE 5.0 avslått, og ingen
-# web_server/captive_portal — se kommentaren nederst.
+# C3-specific considerations: one RISC-V core is shared between WiFi and BLE,
+# 400 KB SRAM. Hence esp-idf, BLE 5.0 disabled, and no web_server/captive_portal;
+# see the comment at the bottom.
 
 esphome:
   name: linak-bed-proxy
@@ -21,18 +20,18 @@ esp32:
       CONFIG_BT_BLE_50_FEATURES_SUPPORTED: n   # BLE 5.0 av — frigjør ~40 KB RAM
       CONFIG_BT_BLE_42_FEATURES_SUPPORTED: y   # LINAK-tjenesten 99fa er BLE 4.x
 
-# Logger går over kortets native USB-CDC, ikke UART. Det er bevisst: første
-# flashing skjer over COM4, og da kan boot-loggen leses direkte for å bekrefte
-# WiFi-join og fange IP-adressen. Kan settes til baud_rate: 0 senere via OTA
-# hvis heap blir trangt.
+# The logger goes over the board's native USB-CDC, not UART. That is deliberate:
+# the first flash goes over USB, and the boot log can then be read directly to
+# confirm the WiFi join and catch the IP address. Can be set to baud_rate: 0
+# later over OTA if heap gets tight.
 logger:
   level: DEBUG
   hardware_uart: USB_SERIAL_JTAG
 
 # ---------------------------------------------------------------------------
 # Native API på port 6053 — hit kobler Homey-appen seg.
-# Ukryptert plaintext: API 1.14 har fjernet passord-autentisering, og dette er
-# bekreftet fungerende mot Geberit-proxyen.
+# Unencrypted plaintext: API 1.14 has removed password authentication, and this
+# is confirmed working against another ESP32-C3 proxy.
 # ---------------------------------------------------------------------------
 api:
   # Ingen reboot ved manglende klient. Homey-appen kobler til ved første
@@ -49,17 +48,16 @@ wifi:
   password: !secret wifi_password
   power_save_mode: NONE   # unngår WiFi/BLE-radiokonflikt på delt 2,4 GHz-radio
 
-  # Fast IP i firmwaren. DHCP-reservasjonen i Asus-ruteren slo ikke inn — kortet
-  # beholdt .5 også etter reboot — og ESPHome svarer ikke på ICMP, så ruteren
-  # regner den uansett som offline i klientlista. Da er dette den robuste veien.
+  # Fixed IP in the firmware. A DHCP reservation in the router also works, but
+  # ESPHome does not answer ICMP, so some routers list the board as offline.
   manual_ip:
     static_ip: 192.168.1.50   # tilpass ditt nett
     gateway: 192.168.1.1
     subnet: 255.255.255.0
     dns1: 192.168.1.1
 
-  # ESPHome-containeren på NAS-en kjører i bridge-nett, så mDNS når ikke fram og
-  # "linak-bed-proxy.local" løses ikke opp — OTA trenger en ren IP.
+  # If ESPHome runs in a container on a bridge network, mDNS does not get through
+  # and "linak-bed-proxy.local" does not resolve: OTA needs a plain IP.
   use_address: 192.168.1.50
 
   # Redningsvei hvis WiFi-oppsettet slår feil: kortet setter opp sitt eget nett
@@ -117,9 +115,9 @@ sensor:
   - platform: uptime
     name: "Bed Proxy Uptime"
 
-# IP-en står ikke noe annet sted på statussiden, og det er den appen spør etter
-# når en seng pares eller repareres. Lagt til 06.10.2026, etter at siden viste
-# alt annet enn adressen man faktisk trengte.
+# The IP is not shown anywhere else on the status page, and it is what the app
+# asks for when a bed is paired or repaired. Without this the page shows
+# everything but the address actually needed.
 #
 # Tekstsensorer er en annen meldingstype i API-et enn sensorene over, så appens
 # oppslag av WiFi-signalet ser dem ikke.
@@ -131,10 +129,10 @@ text_sensor:
       name: "Bed Proxy WiFi Network"
 
 # ---------------------------------------------------------------------------
-# web_server slått på 2026-08-14 etter måling: Max Free Block lå på 94 KB uten,
-# og GATT blir først upålitelig under ~25 KB (trygg grense ~40 KB). Marginen
-# holder altså. captive_portal er FORTSATT utelatt — det er den som sammen med
-# web_server presset Geberit-kortet under grensen.
+# web_server was turned on after measuring: Max Free Block was 94 KB without it,
+# and GATT only becomes unreliable below ~25 KB (safe limit ~40 KB). So the
+# margin holds. captive_portal is STILL left out: it is what, together with
+# web_server, pushed another ESP32-C3 board below the limit.
 #
 # Faller "Bed Proxy Max Free Block" under ~40 KB etter dette, eller BLE begynner
 # å vise connect → discovery → disconnect-løkker, er dette den første blokken

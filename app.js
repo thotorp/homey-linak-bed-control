@@ -24,8 +24,8 @@ class LinakBedApp extends Homey.App {
     this.log(`LINAK Bed v${this.manifest.version} initialized — proxy ${host || '(not set)'}:${port} (${source})`);
   }
 
-  // All BLE går gjennom ESPHome-proxyen, ikke Homeys egen radio. Homey Pro står
-  // for langt unna soverommet til at dens egen BLE er brukbar mot sengene.
+  // All BLE goes through the ESPHome proxy, not Homey's own radio. A Homey Pro is
+  // often too far from the bed for its own BLE to be usable.
   getProxy() {
     if (!this._proxy) {
       const { host, port, key } = resolveProxyConfig(this.homey.settings);

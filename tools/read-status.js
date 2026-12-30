@@ -12,7 +12,7 @@
 // Utskriften er på engelsk, for den sendes til brukere som rapporterer om
 // andre kontrollbokser enn vår.
 //
-//   node tools/read-status.js --host 192.168.10.14 --mac D7:CC:F2:D7:8A:4E
+//   node tools/read-status.js --host <proxy ip> --mac <AA:BB:CC:DD:EE:FF>
 //
 // Mens det kjører holder det BLE-økten åpen, og da er sengens egen
 // fjernkontroll utestengt. Derfor er hele kjøringen under et halvt minutt, og

@@ -37,7 +37,7 @@ test('0x03 er IKKE hodeenden på TD4 — den øvre delen er 0x0B', () => {
 });
 
 test('de kombinerte bevegelsene er egne koder i 0x3x', () => {
-  // Alle fire verifisert fysisk 2026-08-12. Fletting av enkeltkanaler ble
+  // Alle fire verifisert fysisk. Fletting av enkeltkanaler ble
   // prøvd først og ga ingen bevegelse i det hele tatt — hver ny kanalkommando
   // avbryter den forrige, så kombinert kjøring MÅ ha sin egen kode.
   assert.deepEqual([...encodeCommand('bothDown')], [0x34, 0x00]);
@@ -65,27 +65,27 @@ test('bare motorkommandoer gjentas', () => {
 
 test('den annonserte adressetypen vinner over gjetning', () => {
   // Dette er hele poenget: ESPHome rapporterer typen, og den er autoritativ.
-  assert.equal(resolveAddressType('94:A9:A8:2D:77:EF', ADDRESS_TYPE.PUBLIC), ADDRESS_TYPE.PUBLIC);
+  assert.equal(resolveAddressType('94:00:5E:00:53:03', ADDRESS_TYPE.PUBLIC), ADDRESS_TYPE.PUBLIC);
   assert.equal(resolveAddressType('00:11:22:33:44:55', ADDRESS_TYPE.RANDOM), ADDRESS_TYPE.RANDOM);
 });
 
 test('uten annonsert type faller vi tilbake på gjetning', () => {
   for (const missing of [null, undefined, 7, 'random']) {
-    assert.equal(resolveAddressType('D7:CC:F2:D7:8A:4E', missing), ADDRESS_TYPE.RANDOM);
+    assert.equal(resolveAddressType('C0:00:5E:00:53:01', missing), ADDRESS_TYPE.RANDOM);
   }
 });
 
 test('gjetningen treffer sengene, som er random static', () => {
-  // 0xD7 og 0xF9 har begge de to øverste bitene satt — random static.
-  assert.equal(guessAddressType('D7:CC:F2:D7:8A:4E'), ADDRESS_TYPE.RANDOM);
-  assert.equal(guessAddressType('F9:A0:BE:5F:BF:A6'), ADDRESS_TYPE.RANDOM);
+  // 0xC0 has the two top bits set: random static.
+  assert.equal(guessAddressType('C0:00:5E:00:53:01'), ADDRESS_TYPE.RANDOM);
+  assert.equal(guessAddressType('C0:00:5E:00:53:02'), ADDRESS_TYPE.RANDOM);
 });
 
 test('gjetningen er bevisst konservativ for alt annet', () => {
-  // Geberit-toalettet er 94:A9:… — public, selv om øverste bit er satt.
-  // Bitmønsteret definerer bare undertypen av RANDOM-adresser; for public
-  // adresser er det en del av OUI-en og betyr ingenting.
-  assert.equal(guessAddressType('94:A9:A8:2D:77:EF'), ADDRESS_TYPE.PUBLIC);
+  // A public address such as 94:… stays public, even though the top bit is set.
+  // The bit pattern only defines the subtype of RANDOM addresses; for public
+  // addresses it is part of the OUI and means nothing.
+  assert.equal(guessAddressType('94:00:5E:00:53:03'), ADDRESS_TYPE.PUBLIC);
   assert.equal(guessAddressType('00:11:22:33:44:55'), ADDRESS_TYPE.PUBLIC);
 });
 
@@ -94,9 +94,9 @@ test('ugyldig MAC gir en tydelig feil', () => {
 });
 
 test('senger kjennes igjen på navnemønsteret Bed NNNN', () => {
-  assert.ok(isLinakBed({ localName: 'Bed 5406' }));
-  assert.ok(isLinakBed({ localName: 'Bed 9062' }));
-  assert.ok(!isLinakBed({ localName: 'DESK 4601' }));
+  assert.ok(isLinakBed({ localName: 'Bed 1234' }));
+  assert.ok(isLinakBed({ localName: 'Bed 5678' }));
+  assert.ok(!isLinakBed({ localName: 'DESK 1234' }));
   assert.ok(!isLinakBed({ localName: 'Geberit AC PRO' }));
   assert.ok(!isLinakBed({ localName: '' }));
 });

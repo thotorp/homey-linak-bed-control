@@ -6,14 +6,13 @@ always on.
 
 ## The hardware split
 
-Neither of the two TD5 boxes this app was developed against has the position
-service at all. On those, `99fa0003` reads back zero bytes and never notifies,
+The standard TD5 box this app was developed against does not have the position
+service at all. On that one, `99fa0003` reads back zero bytes and never notifies,
 with or without the `0xFE` wake command — see the measurements in `README.md`.
 That is not a bug to be fixed: the box has nothing to say.
 
-A TD5 Advanced (TwinDrive TDA, s.w. 1.22) does have it. The numbers below come
-from a debug log captured on such a box on 2026-10-25 and shared in
-[issue #1](https://github.com/torp93/homey-linak-bed-control/issues/1).
+A TD5 Advanced (TwinDrive TDA, s.w. 1.22) does have it. The numbers below are
+examples from a TD5 Advanced box.
 
 ## What that box exposes
 
