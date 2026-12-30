@@ -41,8 +41,8 @@ test('the chip family is recognised from the ESPHome short name', () => {
 // ---- What is refused ----------------------------------------------------
 
 test("a board without a project name is someone's own build", () => {
-  // This is the owner's own board: own yaml without a project: block, with
-  // web_server and a static IP that the published image does not have.
+  // Someone's own yaml without a project: block, with web_server and a static IP
+  // that the published image does not have.
   assert.equal(refusal({ projectName: '', projectVersion: '', model: 'esp32-c3-devkitm-1' }), 'own_build');
   assert.equal(refusal({ projectName: 'someone.else', projectVersion: '1.0', model: 'esp32-c3-devkitm-1' }), 'own_build');
 });

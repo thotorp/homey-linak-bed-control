@@ -37,8 +37,8 @@ class LinakBedApp extends Homey.App {
     this.log(`LINAK Bed v${this.manifest.version} initialized — proxy ${host || '(not set)'}:${port} (${source})`);
   }
 
-  // All BLE goes through the ESPHome proxy, not Homey's own radio. The Homey Pro
-  // is too far from the bedroom for its own BLE to be usable against the beds.
+  // All BLE goes through the ESPHome proxy, not Homey's own radio. A Homey Pro
+  // is often too far from the bed for its own BLE to be usable.
   getProxy() {
     if (!this._proxy) {
       const { host, port, key } = resolveProxyConfig(this.homey.settings);
@@ -242,7 +242,7 @@ class LinakBedApp extends Homey.App {
   // proxy for twelve seconds per bed.
   //
   // The board's own page cannot show this. The beds advertise no service UUID,
-  // only the name "Bed 9062" (measured 28.12.2026), and ESPHome's ble_rssi cannot
+  // only a name like "Bed 5678", and ESPHome's ble_rssi cannot
   // look up by name. A published firmware knows no MAC addresses, so the list
   // belongs here.
   // Measures every bed now, instead of waiting for the next scheduled scan.
@@ -304,7 +304,7 @@ class LinakBedApp extends Homey.App {
             read: () => this.homey.settings.get(SETTING_AUTO) || null,
             write: (value) => this.homey.settings.set(SETTING_AUTO, value),
             // Homey's own time zone, not the container's. A user who picks 04 means four
-            // o'clock at home.
+            // o'clock where the Homey is.
             hour: () => this._hourHere(),
           },
           // An update that happens at night must not happen silently: without this the

@@ -171,7 +171,7 @@ test('light during movement goes through the side channel, not queued behind it'
 });
 
 test('the advertisement subscription follows the BLE session and is released AFTER disconnect', async () => {
-  // Proven against hardware 2026-08-14: without an active subscription ESPHome
+  // Proven against hardware: without an active subscription ESPHome
   // tears down the connection attempt immediately. And if the subscription is
   // released BEFORE disconnect, it tears down the link. Both invariants are locked here.
   const { proxy, client } = makeProxy();

@@ -42,7 +42,7 @@ class BedDriver extends Homey.Driver {
     // "I do not see my bed": show EVERYTHING the proxy hears, not only what
     // matches the recognition.
     //
-    // The name pattern "Bed 5406" is confirmed on TD5, but we do not know that
+    // The name pattern "Bed 1234" is confirmed on TD5, but we do not know that
     // every LINAK box advertises like this, and a bed that does not match is
     // invisible today even though it would have worked. This only became safe
     // once pairing got a real connection test: if the user picks something that

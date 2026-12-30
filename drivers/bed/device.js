@@ -48,8 +48,7 @@ const DEFAULT_FLAT_SECONDS = 30;
 // advertisements.
 const DEFAULT_SIGNAL_INTERVAL_MINUTES = 6 * 60;
 // 12 seconds, not 8. Pairing uses 12, and that is the length proven to find
-// both beds here: the weaker one is at -87 dBm and did not manage to
-// advertise within 8 seconds.
+// beds with a weak signal: some do not advertise within 8 seconds.
 const SIGNAL_SCAN_MS = 12000;
 const SIGNAL_FIRST_DELAY_MS = 90 * 1000;
 

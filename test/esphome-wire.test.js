@@ -83,7 +83,7 @@ test('varint round-trips over the whole value range we use', () => {
 });
 
 test('varint: a 48-bit BLE address survives without loss of precision', () => {
-  // The address of Bed 5406. Number would have lost precision above 2^53.
+  // The address of Bed 1234. Number would have lost precision above 2^53.
   const address = 0xC0005E005301n;
   assert.equal(decodeVarint(encodeVarint(address), 0).value, address);
 });
@@ -158,12 +158,12 @@ test('parseAdvertisementData reads name, 16-bit and 128-bit services', () => {
   const uuid128le = Buffer.from('8af715029c00498a2410a338010 0fa99'.replace(/ /g, ''), 'hex').reverse();
   const ad = Buffer.concat([
     Buffer.from([0x02, 0x01, 0x04]),                       // Flags: BR/EDR not supported
-    Buffer.from([0x09, 0x09]), Buffer.from('Bed 5406'),    // Complete name
+    Buffer.from([0x09, 0x09]), Buffer.from('Bed 1234'),    // Complete name
     Buffer.from([0x03, 0x03, 0x0f, 0x18]),                 // 16-bit service 0x180f
     Buffer.concat([Buffer.from([0x11, 0x07]), Buffer.from(uuid128le).reverse()]),  // 128-bit
   ]);
   const parsed = parseAdvertisementData(ad);
-  assert.equal(parsed.localName, 'Bed 5406');
+  assert.equal(parsed.localName, 'Bed 1234');
   // 16-bit ones are expanded with the Bluetooth Base UUID, the way Homey reports them.
   assert.ok(parsed.serviceUuids.includes('0000180f00001000800000805f9b34fb'));
   assert.equal(parsed.serviceUuids.length, 2);

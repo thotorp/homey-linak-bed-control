@@ -6,7 +6,7 @@
   action: the bed did not answer (redo the power cut), or the bed is already
   added (do nothing).
 
-  The mechanics follow the Geberit app, which is verified on this Homey:
+  The mechanics follow the Geberit app, where they are verified:
   callback style on Homey.emit and own CSS. Homey injects homey.js itself.
 
   Filtering out already paired beds is done in the driver: it is the template's
@@ -74,7 +74,7 @@
         allTitle: "Everything the proxy can hear",
         allSub: "Tap your bed. The app connects to it to check, and says so if it is not a bed it can control.",
         allEmpty: "The proxy heard nothing at all. Check that it has power, and that it is close enough to the bed.",
-        allHint: "This list is unfiltered, so it also holds phones, watches and anything else nearby. A bed usually calls itself something like \"Bed 5406\".",
+        allHint: "This list is unfiltered, so it also holds phones, watches and anything else nearby. A bed usually calls itself something like \"Bed 1234\".",
       },
       no: {
         searching: "Søker etter sengen",
@@ -108,7 +108,7 @@
         allTitle: "Alt proxyen hører",
         allSub: "Trykk på sengen din. Appen kobler til den for å sjekke, og sier fra hvis det ikke er en seng den kan styre.",
         allEmpty: "Proxyen hørte ingenting i det hele tatt. Sjekk at den har strøm, og at den står nært nok sengen.",
-        allHint: "Denne lista er ufiltrert, så den inneholder også telefoner, klokker og alt annet i nærheten. En seng kaller seg vanligvis noe som «Bed 5406».",
+        allHint: "Denne lista er ufiltrert, så den inneholder også telefoner, klokker og alt annet i nærheten. En seng kaller seg vanligvis noe som «Bed 1234».",
       },
       ar: {
         searching: "البحث عن السرير",
@@ -142,7 +142,7 @@
         allTitle: "كل ما يسمعه الوكيل",
         allSub: "انقر على سريرك. يتصل التطبيق به للتحقق، ويخبرك إن لم يكن سريرًا يستطيع التحكم فيه.",
         allEmpty: "لم يسمع الوكيل شيئًا على الإطلاق. تأكد من وصول الكهرباء إليه ومن قربه الكافي من السرير.",
-        allHint: "هذه القائمة غير مُرشَّحة، لذا تضم أيضًا الهواتف والساعات وكل ما هو قريب. وعادةً يسمي السرير نفسه بشيء مثل \"Bed 5406\".",
+        allHint: "هذه القائمة غير مُرشَّحة، لذا تضم أيضًا الهواتف والساعات وكل ما هو قريب. وعادةً يسمي السرير نفسه بشيء مثل \"Bed 1234\".",
       },
       da: {
         searching: "Søger efter sengen",
@@ -176,7 +176,7 @@
         allTitle: "Alt hvad proxyen kan høre",
         allSub: "Tryk på din seng. Appen forbinder for at tjekke og siger til, hvis det ikke er en seng, den kan styre.",
         allEmpty: "Proxyen hørte ingenting. Tjek, at den har strøm, og at den står tæt nok på sengen.",
-        allHint: "Listen er ufiltreret, så den rummer også telefoner, ure og alt andet i nærheden. En seng kalder sig som regel noget i retning af \"Bed 5406\".",
+        allHint: "Listen er ufiltreret, så den rummer også telefoner, ure og alt andet i nærheden. En seng kalder sig som regel noget i retning af \"Bed 1234\".",
       },
       de: {
         searching: "Suche nach dem Bett",
@@ -210,7 +210,7 @@
         allTitle: "Alles, was der Proxy hört",
         allSub: "Tippe auf dein Bett. Die App verbindet sich zur Prüfung und sagt Bescheid, wenn es kein Bett ist, das sie steuern kann.",
         allEmpty: "Der Proxy hat überhaupt nichts gehört. Prüfe, ob er Strom hat und nah genug am Bett steht.",
-        allHint: "Diese Liste ist ungefiltert, sie enthält also auch Handys, Uhren und alles andere in der Nähe. Ein Bett nennt sich meist so etwas wie \"Bed 5406\".",
+        allHint: "Diese Liste ist ungefiltert, sie enthält also auch Handys, Uhren und alles andere in der Nähe. Ein Bett nennt sich meist so etwas wie \"Bed 1234\".",
       },
       es: {
         searching: "Buscando la cama",
@@ -244,7 +244,7 @@
         allTitle: "Todo lo que el proxy puede oír",
         allSub: "Toca tu cama. La app se conecta para comprobarlo y te avisa si no es una cama que pueda controlar.",
         allEmpty: "El proxy no oyó absolutamente nada. Comprueba que tiene corriente y que está lo bastante cerca de la cama.",
-        allHint: "Esta lista no está filtrada, así que también incluye móviles, relojes y cualquier otra cosa cercana. Una cama suele llamarse algo parecido a \"Bed 5406\".",
+        allHint: "Esta lista no está filtrada, así que también incluye móviles, relojes y cualquier otra cosa cercana. Una cama suele llamarse algo parecido a \"Bed 1234\".",
       },
       fr: {
         searching: "Recherche du lit",
@@ -278,7 +278,7 @@
         allTitle: "Tout ce que le proxy entend",
         allSub: "Touchez votre lit. L'app s'y connecte pour vérifier et vous le dit si ce n'est pas un lit qu'elle peut commander.",
         allEmpty: "Le proxy n'a rien entendu du tout. Vérifiez qu'il est alimenté et assez proche du lit.",
-        allHint: "Cette liste n'est pas filtrée : elle contient aussi des téléphones, des montres et tout ce qui se trouve à proximité. Un lit s'appelle en général quelque chose comme \"Bed 5406\".",
+        allHint: "Cette liste n'est pas filtrée : elle contient aussi des téléphones, des montres et tout ce qui se trouve à proximité. Un lit s'appelle en général quelque chose comme \"Bed 1234\".",
       },
       it: {
         searching: "Ricerca del letto",
@@ -312,7 +312,7 @@
         allTitle: "Tutto ciò che il proxy riesce a sentire",
         allSub: "Tocca il tuo letto. L'app si collega per verificare e ti avvisa se non è un letto che può comandare.",
         allEmpty: "Il proxy non ha sentito proprio nulla. Verifica che sia alimentato e abbastanza vicino al letto.",
-        allHint: "Questo elenco non è filtrato, quindi contiene anche telefoni, orologi e qualsiasi altra cosa nelle vicinanze. Un letto di solito si chiama qualcosa come \"Bed 5406\".",
+        allHint: "Questo elenco non è filtrato, quindi contiene anche telefoni, orologi e qualsiasi altra cosa nelle vicinanze. Un letto di solito si chiama qualcosa come \"Bed 1234\".",
       },
       ko: {
         searching: "침대를 찾는 중",
@@ -346,7 +346,7 @@
         allTitle: "프록시가 들을 수 있는 모든 것",
         allSub: "당신의 침대를 누르세요. 앱이 연결해 확인하고, 제어할 수 없는 기기라면 그렇게 알려 줍니다.",
         allEmpty: "프록시가 아무것도 듣지 못했습니다. 전원이 들어와 있는지, 침대와 충분히 가까운지 확인하세요.",
-        allHint: "이 목록은 걸러지지 않아 근처의 휴대폰, 시계 등도 함께 나옵니다. 침대는 보통 \"Bed 5406\" 같은 이름을 씁니다.",
+        allHint: "이 목록은 걸러지지 않아 근처의 휴대폰, 시계 등도 함께 나옵니다. 침대는 보통 \"Bed 1234\" 같은 이름을 씁니다.",
       },
       nl: {
         searching: "Zoeken naar het bed",
@@ -380,7 +380,7 @@
         allTitle: "Alles wat de proxy kan horen",
         allSub: "Tik op je bed. De app maakt verbinding om te controleren en zegt het als het geen bed is dat ze kan besturen.",
         allEmpty: "De proxy hoorde helemaal niets. Controleer of hij stroom heeft en dicht genoeg bij het bed staat.",
-        allHint: "Deze lijst is ongefilterd, dus er staan ook telefoons, horloges en al het andere in de buurt in. Een bed noemt zichzelf meestal zoiets als \"Bed 5406\".",
+        allHint: "Deze lijst is ongefilterd, dus er staan ook telefoons, horloges en al het andere in de buurt in. Een bed noemt zichzelf meestal zoiets als \"Bed 1234\".",
       },
       pl: {
         searching: "Szukanie łóżka",
@@ -414,7 +414,7 @@
         allTitle: "Wszystko, co słyszy proxy",
         allSub: "Dotknij swojego łóżka. Aplikacja połączy się, aby sprawdzić, i powie, jeśli to nie jest łóżko, którym potrafi sterować.",
         allEmpty: "Proxy nie usłyszało zupełnie nic. Sprawdź, czy ma zasilanie i czy stoi dość blisko łóżka.",
-        allHint: "Ta lista jest niefiltrowana, więc są na niej także telefony, zegarki i wszystko inne w pobliżu. Łóżko zwykle nazywa się mniej więcej \"Bed 5406\".",
+        allHint: "Ta lista jest niefiltrowana, więc są na niej także telefony, zegarki i wszystko inne w pobliżu. Łóżko zwykle nazywa się mniej więcej \"Bed 1234\".",
       },
       ru: {
         searching: "Поиск кровати",
@@ -448,7 +448,7 @@
         allTitle: "Всё, что слышит прокси",
         allSub: "Нажмите на свою кровать. Приложение подключится для проверки и скажет, если это не та кровать, которой оно умеет управлять.",
         allEmpty: "Прокси не услышал вообще ничего. Проверьте, есть ли у него питание и достаточно ли он близко к кровати.",
-        allHint: "Этот список не отфильтрован, поэтому в нём есть и телефоны, и часы, и всё остальное поблизости. Кровать обычно называет себя примерно так: \"Bed 5406\".",
+        allHint: "Этот список не отфильтрован, поэтому в нём есть и телефоны, и часы, и всё остальное поблизости. Кровать обычно называет себя примерно так: \"Bed 1234\".",
       },
       sv: {
         searching: "Söker efter sängen",
@@ -482,7 +482,7 @@
         allTitle: "Allt proxyn hör",
         allSub: "Tryck på din säng. Appen ansluter för att kontrollera och säger till om det inte är en säng den kan styra.",
         allEmpty: "Proxyn hörde ingenting alls. Kontrollera att den har ström och står tillräckligt nära sängen.",
-        allHint: "Listan är ofiltrerad, så den innehåller även telefoner, klockor och allt annat i närheten. En säng brukar kalla sig något i stil med \"Bed 5406\".",
+        allHint: "Listan är ofiltrerad, så den innehåller även telefoner, klockor och allt annat i närheten. En säng brukar kalla sig något i stil med \"Bed 1234\".",
       },
     };
 

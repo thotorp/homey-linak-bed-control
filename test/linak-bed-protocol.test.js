@@ -37,7 +37,7 @@ test('0x03 is NOT the head end on TD4: the upper section is 0x0B', () => {
 });
 
 test('the combined movements are separate codes in 0x3x', () => {
-  // All four physically verified 2026-08-12. Interleaving single channels was
+  // All four physically verified. Interleaving single channels was
   // tried first and gave no movement at all: each new channel command
   // cancels the previous one, so combined movement MUST have its own code.
   assert.deepEqual([...encodeCommand('bothDown')], [0x34, 0x00]);
@@ -65,7 +65,7 @@ test('only motor commands are repeated', () => {
 
 test('the advertised address type wins over guessing', () => {
   // This is the whole point: ESPHome reports the type, and it is authoritative.
-  assert.equal(resolveAddressType('94:A9:A8:2D:77:EF', ADDRESS_TYPE.PUBLIC), ADDRESS_TYPE.PUBLIC);
+  assert.equal(resolveAddressType('94:00:5E:00:53:03', ADDRESS_TYPE.PUBLIC), ADDRESS_TYPE.PUBLIC);
   assert.equal(resolveAddressType('00:11:22:33:44:55', ADDRESS_TYPE.RANDOM), ADDRESS_TYPE.RANDOM);
 });
 
@@ -76,16 +76,16 @@ test('without an advertised type we fall back to guessing', () => {
 });
 
 test('the guess is right for the beds, which are random static', () => {
-  // 0xD7 and 0xF9 both have the two top bits set: random static.
+  // 0xC0 has the two top bits set: random static.
   assert.equal(guessAddressType('C0:00:5E:00:53:01'), ADDRESS_TYPE.RANDOM);
   assert.equal(guessAddressType('C0:00:5E:00:53:02'), ADDRESS_TYPE.RANDOM);
 });
 
 test('the guess is deliberately conservative for everything else', () => {
-  // The Geberit toilet is 94:A9:…, public, even though the top bit is set.
+  // A public address such as 94:… stays public, even though the top bit is set.
   // The bit pattern only defines the subtype of RANDOM addresses; for public
   // addresses it is part of the OUI and means nothing.
-  assert.equal(guessAddressType('94:A9:A8:2D:77:EF'), ADDRESS_TYPE.PUBLIC);
+  assert.equal(guessAddressType('94:00:5E:00:53:03'), ADDRESS_TYPE.PUBLIC);
   assert.equal(guessAddressType('00:11:22:33:44:55'), ADDRESS_TYPE.PUBLIC);
 });
 
@@ -94,9 +94,9 @@ test('an invalid MAC gives a clear error', () => {
 });
 
 test('beds are recognised by the name pattern Bed NNNN', () => {
-  assert.ok(isLinakBed({ localName: 'Bed 5406' }));
-  assert.ok(isLinakBed({ localName: 'Bed 9062' }));
-  assert.ok(!isLinakBed({ localName: 'DESK 4601' }));
+  assert.ok(isLinakBed({ localName: 'Bed 1234' }));
+  assert.ok(isLinakBed({ localName: 'Bed 5678' }));
+  assert.ok(!isLinakBed({ localName: 'DESK 1234' }));
   assert.ok(!isLinakBed({ localName: 'Geberit AC PRO' }));
   assert.ok(!isLinakBed({ localName: '' }));
 });
